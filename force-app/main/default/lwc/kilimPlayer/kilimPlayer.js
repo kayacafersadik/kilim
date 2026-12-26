@@ -77,7 +77,7 @@ export default class KilimPlayer extends NavigationMixin(LightningElement) {
             if (version === this._file?.versionId) {
                 this.src = URL.createObjectURL(blob);
             }
-        } catch (e) {
+        } catch {
             if (version === this._file?.versionId) {
                 this.failed = true;
             }
