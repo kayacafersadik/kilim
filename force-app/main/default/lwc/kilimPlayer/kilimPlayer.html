@@ -1,0 +1,22 @@
+<template>
+    <template lwc:if={file}>
+        <div class="stage">
+            <template lwc:if={isVideo}>
+                <video key={file.versionId} src={src} controls preload="metadata" aria-label={file.title} onerror={handleError}></video>
+            </template>
+            <template lwc:if={isAudio}>
+                <audio key={file.versionId} src={src} controls preload="metadata" aria-label={file.title} onerror={handleError}></audio>
+            </template>
+            <template lwc:if={isImage}>
+                <img key={file.versionId} src={src} alt={file.title} onerror={handleError} />
+            </template>
+            <template lwc:if={isPdf}>
+                <iframe key={file.versionId} src={src} title={file.title}></iframe>
+            </template>
+            <template lwc:if={unplayable}>
+                <p class="note">{message}</p>
+            </template>
+        </div>
+        <lightning-button label="Open Salesforce preview" icon-name="utility:preview" onclick={handlePreview}></lightning-button>
+    </template>
+</template>

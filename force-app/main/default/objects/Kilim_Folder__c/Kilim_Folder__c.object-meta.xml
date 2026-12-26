@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>Kilim Folder</label>
+    <pluralLabel>Kilim Folders</pluralLabel>
+    <description>The Kilim Folder object organises the files of one record into folders. It stores the record ID and an optional parent folder, up to three levels deep. Commonly used by the Kilim file shelf.</description>
+    <deploymentStatus>Deployed</deploymentStatus>
+    <sharingModel>ReadWrite</sharingModel>
+    <visibility>Public</visibility>
+    <nameField>
+        <label>Kilim Folder Name</label>
+        <type>Text</type>
+    </nameField>
+</CustomObject>

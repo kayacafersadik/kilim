@@ -1,0 +1,93 @@
+/* Colours come from SLDS 2 global hooks, so the org theme and dark themes apply. */
+.body {
+    position: relative;
+    padding: 0 var(--slds-g-spacing-4, 1rem);
+}
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--slds-g-spacing-2, 0.5rem);
+    align-items: flex-end;
+    margin-bottom: var(--slds-g-spacing-3, 0.75rem);
+}
+.toolbar lightning-input {
+    flex: 1 1 12rem;
+}
+ul {
+    list-style: none;
+    margin: 0 0 var(--slds-g-spacing-3, 0.75rem);
+    padding: 0;
+}
+button.folder,
+button.title {
+    background: none;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    text-align: left;
+}
+button.folder {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    padding: var(--slds-g-spacing-1, 0.25rem) var(--slds-g-spacing-2, 0.5rem);
+    border-radius: var(--slds-g-radius-border-1, 0.125rem);
+}
+button.folder[aria-current='true'] {
+    background: var(--slds-g-color-surface-container-2, #f3f3f3);
+    font-weight: 700;
+}
+button.depth-2 {
+    padding-left: var(--slds-g-spacing-5, 1.5rem);
+}
+button.depth-3 {
+    padding-left: var(--slds-g-spacing-7, 2.5rem);
+}
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--slds-g-spacing-2, 0.5rem);
+    padding: var(--slds-g-spacing-2, 0.5rem);
+    border-bottom: 1px solid var(--slds-g-color-border-1, #e5e5e5);
+}
+.row.selected {
+    background: var(--slds-g-color-surface-container-2, #f3f3f3);
+}
+button.title {
+    font-weight: 600;
+    padding: 0;
+}
+.meta {
+    margin-left: auto;
+    font-size: var(--slds-g-font-scale-neg-2, 0.75rem);
+}
+.badge {
+    border-radius: 999px;
+    padding: 0 var(--slds-g-spacing-2, 0.5rem);
+    font-size: var(--slds-g-font-scale-neg-2, 0.75rem);
+    border: 1px solid var(--slds-g-color-border-1, #e5e5e5);
+}
+.badge.type {
+    background: var(--slds-g-color-accent-container-1, #0176d3);
+    color: var(--slds-g-color-on-accent-1, #fff);
+    border-color: transparent;
+    min-width: 2.5rem;
+    text-align: center;
+}
+.badge.category {
+    background: var(--slds-g-color-success-container-1, #2e844a);
+    color: var(--slds-g-color-on-success-1, #fff);
+    border-color: transparent;
+}
+.error {
+    color: var(--slds-g-color-error-1, #ba0517);
+}
+.empty {
+    padding: var(--slds-g-spacing-4, 1rem) 0;
+    text-align: center;
+}
+.detail {
+    margin-bottom: var(--slds-g-spacing-4, 1rem);
+}

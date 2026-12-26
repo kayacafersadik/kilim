@@ -1,0 +1,88 @@
+<template>
+    <lightning-card title="Files" icon-name="standard:file">
+        <div class="body">
+            <template lwc:if={loading}>
+                <lightning-spinner alternative-text="Loading files"></lightning-spinner>
+            </template>
+            <template lwc:if={errorMessage}>
+                <p class="error" role="alert">{errorMessage}</p>
+            </template>
+            <template lwc:if={shelf}>
+                <template lwc:if={busy}>
+                    <lightning-spinner alternative-text="Saving" size="small"></lightning-spinner>
+                </template>
+                <div class="toolbar">
+                    <lightning-input type="search" label="Search" variant="label-hidden" placeholder="Search name, tag, category or owner" value={search} onchange={handleSearch}></lightning-input>
+                    <lightning-combobox label="Type" variant="label-hidden" options={kindOptions} value={kind} onchange={handleKind}></lightning-combobox>
+                </div>
+
+                <nav aria-label="Folders">
+                    <ul class="folders">
+                        <template for:each={folders} for:item="folder">
+                            <li key={folder.key}>
+                                <button type="button" class={folder.css} data-id={folder.value} aria-current={folder.current} onclick={openFolder} ondragover={handleDragOver} ondrop={handleDrop}>
+                                    <span>{folder.name}</span>
+                                    <span class="count">{folder.count}</span>
+                                </button>
+                            </li>
+                        </template>
+                    </ul>
+                </nav>
+
+                <template lwc:if={canEdit}>
+                    <div class="toolbar">
+                        <lightning-input label="Folder name" variant="label-hidden" placeholder="Folder name" value={folderName} max-length="80" onchange={handleFolderName}></lightning-input>
+                        <lightning-button label="New folder" data-action="create" onclick={handleCreate}></lightning-button>
+                        <template lwc:if={inFolder}>
+                            <lightning-button label="Rename" onclick={handleRename}></lightning-button>
+                            <lightning-button label="Delete folder" variant="destructive-text" onclick={handleDeleteFolder}></lightning-button>
+                        </template>
+                    </div>
+                    <template lwc:if={hasChecked}>
+                        <lightning-combobox class="move" label={checkedLabel} options={moveOptions} onchange={handleMove}></lightning-combobox>
+                    </template>
+                </template>
+
+                <ul class="files">
+                    <template for:each={files} for:item="file">
+                        <li key={file.documentId} class={file.css} draggable="true" data-id={file.documentId} ondragstart={handleDragStart} ondragend={handleDragEnd}>
+                            <template lwc:if={canEdit}>
+                                <input type="checkbox" aria-label={file.selectLabel} data-id={file.documentId} checked={file.checked} onchange={handleCheck} />
+                            </template>
+                            <span class="badge type">{file.extensionLabel}</span>
+                            <button type="button" class="title" data-id={file.documentId} onclick={handleSelect}>{file.title}</button>
+                            <template lwc:if={file.category}>
+                                <span class="badge category">{file.category}</span>
+                            </template>
+                            <template for:each={file.tagList} for:item="tag">
+                                <span key={tag} class="badge">{tag}</span>
+                            </template>
+                            <span class="meta">{file.sizeLabel} · {file.owner}</span>
+                        </li>
+                    </template>
+                </ul>
+                <template lwc:if={isEmpty}>
+                    <p class="empty">{emptyText}</p>
+                </template>
+
+                <template lwc:if={selected}>
+                    <section class="detail" aria-label="Selected file">
+                        <h3>{selected.title}</h3>
+                        <c-kilim-player file={selected}></c-kilim-player>
+                        <template lwc:if={canEdit}>
+                            <div class="toolbar">
+                                <lightning-input label="Category" data-field="category" value={category} max-length="80" onchange={handleDraft}></lightning-input>
+                                <lightning-input label="Tags (comma separated)" data-field="tags" value={tags} max-length="255" onchange={handleDraft}></lightning-input>
+                                <lightning-button label="Save details" data-action="details" onclick={handleDetails}></lightning-button>
+                            </div>
+                        </template>
+                    </section>
+                </template>
+
+                <template lwc:if={canEdit}>
+                    <lightning-file-upload label="Upload files" record-id={recordId} multiple onuploadfinished={handleUploadFinished}></lightning-file-upload>
+                </template>
+            </template>
+        </div>
+    </lightning-card>
+</template>
