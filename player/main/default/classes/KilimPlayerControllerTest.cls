@@ -44,6 +44,30 @@ private class KilimPlayerControllerTest {
     }
 
     @IsTest
+    static void listsTheMostRecentlyChangedFileFirst() {
+        // Inserted newest first, so insertion order cannot pass for the date order.
+        for (String title : new List<String>{ 'newer', 'older' }) {
+            insert new ContentVersion(
+                Title = title,
+                PathOnClient = title + '.txt',
+                VersionData = Blob.valueOf('sample'),
+                FirstPublishLocationId = accountId(),
+                ContentModifiedDate = Datetime.now().addDays(title == 'newer' ? -10 : -20)
+            );
+        }
+
+        List<String> titles = new List<String>();
+        for (KilimPlayerController.FileRow row : KilimPlayerController.getFiles(accountId()).files) {
+            titles.add(row.title);
+        }
+
+        String dates = JSON.serialize([SELECT Title, ContentModifiedDate FROM ContentDocument]);
+        Assert.areEqual(4, titles.size(), dates);
+        Assert.areEqual('newer', titles[2], dates);
+        Assert.areEqual('older', titles[3], dates);
+    }
+
+    @IsTest
     static void rejectsAUserWithoutAccessToTheRecord() {
         Id recordId = accountId();
         User stranger = new User(

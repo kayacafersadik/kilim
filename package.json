@@ -1,1 +1,1 @@
-{ "name": "kilim", "private": true, "scripts": { "test": "sfdx-lwc-jest" } }
+{"name": "kilim", "private": true, "scripts": {"test": "sfdx-lwc-jest"}, "devDependencies": {"@salesforce/sfdx-lwc-jest": "^8.0.2"}}

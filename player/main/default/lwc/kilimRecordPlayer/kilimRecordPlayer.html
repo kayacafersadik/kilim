@@ -1,5 +1,6 @@
 <template>
     <lightning-card title="Player" icon-name="standard:file">
+        <lightning-button-icon slot="actions" icon-name="utility:refresh" alternative-text="Refresh" title="Refresh" onclick={handleRefresh}></lightning-button-icon>
         <div class="body">
             <template lwc:if={loading}>
                 <lightning-spinner alternative-text="Loading files"></lightning-spinner>

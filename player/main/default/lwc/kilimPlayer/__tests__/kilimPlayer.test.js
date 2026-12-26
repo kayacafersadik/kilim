@@ -41,6 +41,17 @@ describe('c-kilim-player', () => {
         expect(element.shadowRoot.querySelector('.note').textContent).toContain('could not be shown');
     });
 
+    it('keeps no blob when the player is removed while it loads', async () => {
+        let answer;
+        global.fetch = jest.fn(() => new Promise((resolve) => (answer = resolve)));
+        const element = mount(video);
+        element.shadowRoot.querySelector('video').dispatchEvent(new CustomEvent('error'));
+        element.remove();
+        answer({ ok: true, blob: () => Promise.resolve({}) });
+        await flush();
+        expect(URL.createObjectURL).not.toHaveBeenCalled();
+    });
+
     it('offers only the preview for other types', () => {
         const element = mount({ ...video, extension: 'docx' });
         expect(element.shadowRoot.querySelector('.note').textContent).toContain('Salesforce preview');

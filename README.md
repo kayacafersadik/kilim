@@ -27,5 +27,6 @@ Then assign the permission set of the piece you use: `Kilim_Player` or `Kilim_Sh
 ## Test
 
 ```bash
+npm install
 npm test
 ```

@@ -31,7 +31,12 @@ export default class KilimPlayer extends NavigationMixin(LightningElement) {
         this.src = value ? this.url : undefined;
     }
 
+    connectedCallback() {
+        this.removed = false;
+    }
+
     disconnectedCallback() {
+        this.removed = true;
         this.revoke();
     }
 
@@ -74,7 +79,8 @@ export default class KilimPlayer extends NavigationMixin(LightningElement) {
                 throw new Error(response.statusText);
             }
             const blob = await response.blob();
-            if (version === this._file?.versionId) {
+            // A removed player would never release the blob.
+            if (!this.removed && version === this._file?.versionId) {
                 this.src = URL.createObjectURL(blob);
             }
         } catch {

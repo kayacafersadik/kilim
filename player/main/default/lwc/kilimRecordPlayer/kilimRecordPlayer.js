@@ -1,4 +1,5 @@
 import { LightningElement, api, wire } from 'lwc';
+import { refreshApex } from '@salesforce/apex';
 import getFiles from '@salesforce/apex/KilimPlayerController.getFiles';
 import { formatSize } from 'c/kilimFiles';
 
@@ -25,7 +26,9 @@ export default class KilimRecordPlayer extends LightningElement {
     }
 
     @wire(getFiles, { recordId: '$recordId' })
-    wired({ data, error }) {
+    wired(result) {
+        this.wiredFiles = result;
+        const { data, error } = result;
         if (data) {
             this.playlist = data;
             this.errorMessage = undefined;
@@ -52,6 +55,11 @@ export default class KilimRecordPlayer extends LightningElement {
     }
     get selected() {
         return this.playlist?.files.find((file) => file.documentId === this.selectedId);
+    }
+
+    // The list is cached, so a file added elsewhere on the page needs asking for.
+    handleRefresh() {
+        return refreshApex(this.wiredFiles);
     }
 
     handleSelect(event) {

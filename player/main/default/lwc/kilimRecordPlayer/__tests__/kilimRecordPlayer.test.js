@@ -1,7 +1,9 @@
 import { createElement } from 'lwc';
 import KilimRecordPlayer from 'c/kilimRecordPlayer';
+import { refreshApex } from '@salesforce/apex';
 import getFiles from '@salesforce/apex/KilimPlayerController.getFiles';
 
+jest.mock('@salesforce/apex', () => ({ refreshApex: jest.fn() }), { virtual: true });
 jest.mock(
     '@salesforce/apex/KilimPlayerController.getFiles',
     () => {
@@ -61,6 +63,11 @@ describe('c-kilim-record-player', () => {
         await flush();
 
         element.recordId = '001000000000002';
+        await flush();
+        expect(getFiles.getLastConfig()).toEqual({ recordId: '001000000000002' });
+        expect(titles(element)).toEqual([]);
+        expect(find(element, 'c-kilim-player')).toBeNull();
+
         getFiles.emit(playlist(TWO));
         await flush();
         expect(find(element, 'c-kilim-player')).toBeNull();
@@ -73,6 +80,15 @@ describe('c-kilim-record-player', () => {
         expect(find(element, '.error').textContent).toContain('access');
         expect(find(element, 'lightning-spinner')).toBeNull();
         expect(titles(element)).toEqual([]);
+    });
+
+    it('reads the list again on Refresh', async () => {
+        const element = mount();
+        getFiles.emit(playlist([]));
+        await flush();
+        find(element, 'lightning-button-icon').click();
+        await flush();
+        expect(refreshApex).toHaveBeenCalled();
     });
 
     it('says when only the newest files are shown', async () => {
