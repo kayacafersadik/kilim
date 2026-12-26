@@ -2,7 +2,10 @@ import { LightningElement, api } from 'lwc';
 import { NavigationMixin } from 'lightning/navigation';
 import { kindOf } from 'c/kilimFiles';
 
-const PLAYABLE = ['video', 'audio', 'image', 'pdf'];
+// PDF is left out: the download URL is served as an attachment, so a frame would download it.
+const PLAYABLE = ['video', 'audio', 'image'];
+// The blob fallback holds the whole file in memory.
+const MAX_BLOB_BYTES = 50 * 1024 * 1024;
 
 /**
  * Shows one file. Tries the direct download URL, then a blob of the same file,
@@ -53,9 +56,6 @@ export default class KilimPlayer extends NavigationMixin(LightningElement) {
     get isImage() {
         return this.playable && this.kind === 'image';
     }
-    get isPdf() {
-        return this.playable && this.kind === 'pdf';
-    }
     get message() {
         return this.failed
             ? 'This file could not be shown here.'
@@ -64,7 +64,7 @@ export default class KilimPlayer extends NavigationMixin(LightningElement) {
 
     async handleError() {
         const version = this._file.versionId;
-        if (this.src.startsWith('blob:')) {
+        if (this.src.startsWith('blob:') || this._file.size > MAX_BLOB_BYTES) {
             this.failed = true;
             return;
         }

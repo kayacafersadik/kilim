@@ -4,7 +4,7 @@
     <pluralLabel>Kilim File Info</pluralLabel>
     <description>The Kilim File Info object stores the folder, category and tags of one file on one record, identified by a unique key. The file itself stays in Salesforce Files. Commonly used by the Kilim file shelf.</description>
     <deploymentStatus>Deployed</deploymentStatus>
-    <sharingModel>ReadWrite</sharingModel>
+    <sharingModel>Private</sharingModel>
     <visibility>Public</visibility>
     <nameField>
         <label>Kilim File Info Name</label>

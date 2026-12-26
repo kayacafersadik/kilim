@@ -61,6 +61,9 @@
                         </li>
                     </template>
                 </ul>
+                <template lwc:if={shelf.truncated}>
+                    <p class="empty" role="status">Only the 500 most recently changed files are shown.</p>
+                </template>
                 <template lwc:if={isEmpty}>
                     <p class="empty">{emptyText}</p>
                 </template>

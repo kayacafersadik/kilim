@@ -13,7 +13,7 @@ import { KIND_OPTIONS, folderTree, formatSize, splitTags, visibleFiles } from 'c
 const ROOT = '';
 
 export default class KilimShelf extends LightningElement {
-    @api recordId;
+    _recordId;
     shelf;
     errorMessage;
     wiredShelf;
@@ -28,6 +28,26 @@ export default class KilimShelf extends LightningElement {
     busy = false;
 
     kindOptions = KIND_OPTIONS;
+
+    @api
+    get recordId() {
+        return this._recordId;
+    }
+    set recordId(value) {
+        if (value === this._recordId) {
+            return;
+        }
+        // Nothing chosen or typed on one record may reach another.
+        this._recordId = value;
+        this.shelf = undefined;
+        this.errorMessage = undefined;
+        this.folderId = null;
+        this.selectedId = undefined;
+        this.checked = new Set();
+        this.folderName = '';
+        this.category = '';
+        this.tags = '';
+    }
 
     @wire(getShelf, { recordId: '$recordId' })
     wired(result) {
@@ -154,7 +174,10 @@ export default class KilimShelf extends LightningElement {
         }
     }
     handleMove(event) {
-        this.move([...this.checked], event.detail.value || null);
+        const folderId = event.detail.value || null;
+        // Cleared so that the same folder can be chosen again after a failure.
+        event.target.value = null;
+        this.move([...this.checked], folderId);
     }
     move(documentIds, folderId) {
         return this.save(async () => {

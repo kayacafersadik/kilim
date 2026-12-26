@@ -1,15 +1,19 @@
 /**
  * Server side of the Kilim record file shelf. Files stay in Salesforce Files;
  * this class only reads them and keeps folder, category and tag information.
- * Every method first checks the caller's access to the record.
+ * Every method first checks the caller's access to the record. Users get no permission
+ * on the two Kilim objects, so their rows can only be reached through this class.
  */
 public with sharing class KilimShelfController {
     @TestVisible private static final Integer MAX_DEPTH = 3;
     private static final Integer MAX_NAME = 80;
+    private static final Integer MAX_FILES = 500;
+    private static final Store STORE = new Store();
     private static final Integer MAX_TAGS = 255;
 
     public class Shelf {
         @AuraEnabled public Boolean canEdit;
+        @AuraEnabled public Boolean truncated = false;
         @AuraEnabled public List<Folder> folders = new List<Folder>();
         @AuraEnabled public List<FileRow> files = new List<FileRow>();
     }
@@ -51,12 +55,7 @@ public with sharing class KilimShelfController {
         }
 
         Map<String, Kilim_File_Info__c> infoByDocument = new Map<String, Kilim_File_Info__c>();
-        for (Kilim_File_Info__c info : [
-            SELECT Document_Id__c, Folder__c, Category__c, Tags__c
-            FROM Kilim_File_Info__c
-            WHERE Record_Id__c = :String.valueOf(recordId)
-            WITH USER_MODE
-        ]) {
+        for (Kilim_File_Info__c info : STORE.infosOf(recordId)) {
             infoByDocument.put(info.Document_Id__c, info);
         }
 
@@ -68,8 +67,12 @@ public with sharing class KilimShelfController {
             WHERE LinkedEntityId = :recordId
             WITH USER_MODE
             ORDER BY ContentDocument.ContentModifiedDate DESC
-            LIMIT 500
+            LIMIT 501
         ]) {
+            if (shelf.files.size() == MAX_FILES) {
+                shelf.truncated = true;
+                break;
+            }
             FileRow row = new FileRow();
             row.documentId = link.ContentDocumentId;
             row.versionId = link.ContentDocument.LatestPublishedVersionId;
@@ -114,7 +117,7 @@ public with sharing class KilimShelfController {
             Record_Id__c = recordId,
             Parent__c = parentId
         );
-        insert as user folder;
+        STORE.add(folder);
         return folder.Id;
     }
 
@@ -122,7 +125,7 @@ public with sharing class KilimShelfController {
     public static void renameFolder(Id recordId, Id folderId, String name) {
         access(recordId, true);
         require(foldersOf(recordId), folderId);
-        update as user new Kilim_Folder__c(Id = folderId, Name = cleanName(name));
+        STORE.change(new List<SObject>{ new Kilim_Folder__c(Id = folderId, Name = cleanName(name)) });
     }
 
     /** Deletes a folder; its files and subfolders move one level up. No file is deleted. */
@@ -138,18 +141,13 @@ public with sharing class KilimShelfController {
                 children.add(new Kilim_Folder__c(Id = f.Id, Parent__c = parentId));
             }
         }
-        List<Kilim_File_Info__c> infos = [
-            SELECT Id
-            FROM Kilim_File_Info__c
-            WHERE Folder__c = :folderId
-            WITH USER_MODE
-        ];
+        List<Kilim_File_Info__c> infos = STORE.infosIn(folderId);
         for (Kilim_File_Info__c info : infos) {
             info.Folder__c = parentId;
         }
-        update as user children;
-        update as user infos;
-        delete as user new Kilim_Folder__c(Id = folderId);
+        STORE.change(children);
+        STORE.change(infos);
+        STORE.remove(new Kilim_Folder__c(Id = folderId));
     }
 
     /** Puts files into a folder; a null folder means the top level. */
@@ -165,7 +163,7 @@ public with sharing class KilimShelfController {
             info.Folder__c = folderId;
             infos.add(info);
         }
-        save(infos);
+        STORE.save(infos);
     }
 
     @AuraEnabled
@@ -175,7 +173,7 @@ public with sharing class KilimShelfController {
         Kilim_File_Info__c info = infoFor(recordId, documentId);
         info.Category__c = String.isBlank(category) ? null : category.trim().left(MAX_NAME);
         info.Tags__c = cleanTags(tags);
-        save(new List<Kilim_File_Info__c>{ info });
+        STORE.save(new List<Kilim_File_Info__c>{ info });
     }
 
     @TestVisible
@@ -215,14 +213,7 @@ public with sharing class KilimShelfController {
     }
 
     private static Map<Id, Kilim_Folder__c> foldersOf(Id recordId) {
-        return new Map<Id, Kilim_Folder__c>([
-            SELECT Id, Name, Parent__c
-            FROM Kilim_Folder__c
-            WHERE Record_Id__c = :String.valueOf(recordId)
-            WITH USER_MODE
-            ORDER BY Name
-            LIMIT 200
-        ]);
+        return new Map<Id, Kilim_Folder__c>(STORE.foldersOf(recordId));
     }
 
     private static Kilim_Folder__c require(Map<Id, Kilim_Folder__c> folders, Id folderId) {
@@ -258,10 +249,6 @@ public with sharing class KilimShelfController {
         );
     }
 
-    private static void save(List<Kilim_File_Info__c> infos) {
-        Database.upsert(infos, Kilim_File_Info__c.Key__c, true, AccessLevel.USER_MODE);
-    }
-
     private static String cleanName(String name) {
         if (String.isBlank(name)) {
             throw error('Enter a folder name.');
@@ -273,5 +260,50 @@ public with sharing class KilimShelfController {
         AuraHandledException e = new AuraHandledException(message);
         e.setMessage(message);
         return e;
+    }
+
+    /**
+     * The only access to the Kilim objects. It runs in system mode without sharing,
+     * so every caller must have passed access() for the record first.
+     */
+    @SuppressWarnings('PMD.ApexCRUDViolation')
+    private without sharing class Store {
+        List<Kilim_Folder__c> foldersOf(Id recordId) {
+            return [
+                SELECT Id, Name, Parent__c
+                FROM Kilim_Folder__c
+                WHERE Record_Id__c = :String.valueOf(recordId)
+                ORDER BY Name
+                LIMIT 200
+            ];
+        }
+
+        List<Kilim_File_Info__c> infosOf(Id recordId) {
+            return [
+                SELECT Document_Id__c, Folder__c, Category__c, Tags__c
+                FROM Kilim_File_Info__c
+                WHERE Record_Id__c = :String.valueOf(recordId)
+            ];
+        }
+
+        List<Kilim_File_Info__c> infosIn(Id folderId) {
+            return [SELECT Id FROM Kilim_File_Info__c WHERE Folder__c = :folderId];
+        }
+
+        void add(SObject row) {
+            insert row;
+        }
+
+        void change(List<SObject> rows) {
+            update rows;
+        }
+
+        void remove(SObject row) {
+            delete row;
+        }
+
+        void save(List<Kilim_File_Info__c> infos) {
+            upsert infos Key__c;
+        }
     }
 }

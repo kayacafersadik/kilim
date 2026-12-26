@@ -13,9 +13,8 @@ Deleting a folder moves its files and subfolders up one level. No file is ever d
 
 ## Security
 - Every Apex call first checks the caller's access to the record (`UserRecordAccess`); writes need edit access.
-- SOQL and DML run in user mode.
-- Writes accept a file only if it is linked to that record.
-- Limit: folder and tag rows are shared read/write between users of the permission set, so someone could read folder names of a record through the API even without access to it. A sharing rule tied to record access is not possible for any object; documented, not solved.
+- Files are read in user mode, so a user only sees files they may see. Writes accept only files linked to the record.
+- The two Kilim objects are Private and the permission set grants nothing on them. Their rows are read and written in system mode by one inner class, after the access check, so they cannot be reached through the API or reports. Administrators with View All Data still can.
 
 ## Limits in 1.0
 Up to 500 files and 200 folders per record; folders nest 3 deep.
@@ -24,4 +23,4 @@ Up to 500 files and 200 folders per record; folders nest 3 deep.
 Dense rows, hairline borders, small radius, pill-shaped tinted badges. Colours come from SLDS 2 global hooks with fallbacks, so dark themes follow. English strings in one module; Custom Labels and Turkish come later.
 
 ## Not yet verified
-Whether video plays and seeks inside an LWC (the 0.1 spike is deployed; nobody has watched it). The player falls back to a blob and then to Salesforce preview.
+Whether video plays and seeks inside an LWC (the 0.1 spike is deployed; nobody has watched it). The player falls back to a blob (up to 50 MB) and then to Salesforce preview. PDF opens in Salesforce preview.
