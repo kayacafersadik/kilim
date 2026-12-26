@@ -50,7 +50,7 @@ export function folderTree(folders, parentId = null, depth = 0) {
 }
 
 /**
- * A search looks through the whole record; without one only the open folder is listed.
+ * Without an open folder, and in a search, the whole record is listed; an open folder lists its own files.
  */
 export function visibleFiles(files, { folderId = null, search = '', kind = '' }) {
     const term = search.trim().toLowerCase();
@@ -59,7 +59,7 @@ export function visibleFiles(files, { folderId = null, search = '', kind = '' })
             return false;
         }
         if (!term) {
-            return (file.folderId || null) === folderId;
+            return folderId === null || file.folderId === folderId;
         }
         return [file.title, file.extension, file.category, file.tags, file.owner].some((value) =>
             (value || '').toLowerCase().includes(term)

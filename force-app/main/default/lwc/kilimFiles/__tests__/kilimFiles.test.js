@@ -33,7 +33,7 @@ describe('c-kilim-files', () => {
     });
 
     it('lists the open folder, and searches every folder', () => {
-        expect(visibleFiles(files, {}).map((f) => f.documentId)).toEqual(['1']);
+        expect(visibleFiles(files, {}).map((f) => f.documentId)).toEqual(['1', '2']);
         expect(visibleFiles(files, { folderId: 'f1' }).map((f) => f.documentId)).toEqual(['2']);
         expect(visibleFiles(files, { search: 'sales' }).map((f) => f.documentId)).toEqual(['2']);
         expect(visibleFiles(files, { search: 'o', kind: 'pdf' }).map((f) => f.documentId)).toEqual(['1']);

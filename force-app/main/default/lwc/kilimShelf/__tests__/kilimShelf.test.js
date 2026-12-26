@@ -54,11 +54,12 @@ describe('c-kilim-shelf', () => {
         jest.clearAllMocks();
     });
 
-    it('lists the top level and opens a folder', async () => {
+    it('lists every file under All files and only its own under a folder', async () => {
         const element = mount();
         getShelf.emit(shelf());
         await flush();
-        expect(titles(element)).toEqual(['Contract']);
+        expect(titles(element)).toEqual(['Contract', 'Scan']);
+        expect(all(element, 'button.folder .count').map((c) => c.textContent)).toEqual(['2', '1']);
 
         all(element, 'button.folder')[1].click();
         await flush();

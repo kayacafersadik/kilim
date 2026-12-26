@@ -72,7 +72,7 @@ export default class KilimShelf extends LightningElement {
         return this.shelf?.canEdit === true;
     }
     get folders() {
-        const count = (id) => this.shelf.files.filter((file) => (file.folderId || null) === id).length;
+        const count = (id) => visibleFiles(this.shelf.files, { folderId: id }).length;
         const rows = [{ id: null, name: 'All files', depth: -1 }, ...folderTree(this.shelf.folders)];
         return rows.map((folder) => ({
             key: folder.id || ROOT,
