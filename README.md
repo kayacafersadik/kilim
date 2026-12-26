@@ -81,3 +81,7 @@ npm test
 Apex tests are in `KilimPlayerControllerTest` and `KilimShelfControllerTest`.
 
 [Changes](CHANGELOG.md) · [What is next](ROADMAP.md)
+
+## License
+
+[MIT](LICENSE)
