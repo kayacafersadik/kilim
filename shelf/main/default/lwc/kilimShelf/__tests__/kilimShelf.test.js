@@ -66,6 +66,31 @@ describe('c-kilim-shelf', () => {
         expect(titles(element)).toEqual(['Scan']);
     });
 
+    it('closes the file panel when the list no longer holds the file', async () => {
+        const element = mount();
+        getShelf.emit(shelf());
+        await flush();
+        element.shadowRoot.querySelector('button.title').click();
+        await flush();
+        const panel = () => element.shadowRoot.querySelector('c-kilim-player');
+        expect(panel()).not.toBeNull();
+
+        all(element, 'button.folder')[1].click();
+        await flush();
+        expect(panel()).toBeNull();
+        all(element, 'button.folder')[0].click();
+        await flush();
+        expect(panel()).toBeNull();
+
+        element.shadowRoot.querySelector('button.title').click();
+        await flush();
+        const search = element.shadowRoot.querySelector('lightning-input'); // the search box comes first
+        search.value = 'scan';
+        search.dispatchEvent(new CustomEvent('change'));
+        await flush();
+        expect(panel()).toBeNull();
+    });
+
     it('moves checked files with the combobox', async () => {
         const element = mount();
         getShelf.emit(shelf());

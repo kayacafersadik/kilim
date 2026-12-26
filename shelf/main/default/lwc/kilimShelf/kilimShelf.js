@@ -59,6 +59,7 @@ export default class KilimShelf extends LightningElement {
             if (this.folderId && !data.folders.some((folder) => folder.id === this.folderId)) {
                 this.folderId = null;
             }
+            this.dropHiddenSelection();
         } else if (error) {
             this.shelf = undefined;
             this.errorMessage = error.body?.message || 'The files could not be loaded.';
@@ -122,17 +123,27 @@ export default class KilimShelf extends LightningElement {
         return this.folderId !== null;
     }
 
+    // The panel belongs to a listed file: one that left the list is no longer chosen.
+    dropHiddenSelection() {
+        if (this.selectedId && !visibleFiles(this.shelf.files, this).some((file) => file.documentId === this.selectedId)) {
+            this.selectedId = undefined;
+        }
+    }
+
     openFolder(event) {
         this.folderId = event.currentTarget.dataset.id || null;
         this.checked = new Set();
+        this.dropHiddenSelection();
     }
     handleSearch(event) {
         this.search = event.target.value;
         this.checked = new Set();
+        this.dropHiddenSelection();
     }
     handleKind(event) {
         this.kind = event.detail.value;
         this.checked = new Set();
+        this.dropHiddenSelection();
     }
     handleSelect(event) {
         this.selectedId = event.currentTarget.dataset.id;
