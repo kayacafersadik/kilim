@@ -77,7 +77,7 @@
         <name>Kilim_Search</name>
     </customLabels>
     <customLabels>
-        <label>Ad, etiket, kategori veya sahip ara</label>
+        <label>Ad, etiket, kategori veya dosya sahibi ara</label>
         <name>Kilim_SearchHint</name>
     </customLabels>
     <customLabels>
@@ -93,7 +93,7 @@
         <name>Kilim_AllFiles</name>
     </customLabels>
     <customLabels>
-        <label>En üst düzey</label>
+        <label>Ana klasör</label>
         <name>Kilim_TopLevel</name>
     </customLabels>
     <customLabels>
@@ -117,7 +117,7 @@
         <name>Kilim_DeleteFolderTitle</name>
     </customLabels>
     <customLabels>
-        <label>Dosyaları ve alt klasörleri bir üst düzeye taşınır. Hiçbir dosya silinmez.</label>
+        <label>Dosyaları ve alt klasörleri üst klasöre taşınır. Hiçbir dosya silinmez.</label>
         <name>Kilim_DeleteFolderBody</name>
     </customLabels>
     <customLabels>
@@ -125,7 +125,7 @@
         <name>Kilim_SelectFile</name>
     </customLabels>
     <customLabels>
-        <label>{0} seçiliyi şuraya taşı</label>
+        <label>Seçilen dosyaları taşı ({0})</label>
         <name>Kilim_MoveSelected</name>
     </customLabels>
     <customLabels>
@@ -161,7 +161,7 @@
         <name>Kilim_NotSaved</name>
     </customLabels>
     <customLabels>
-        <label>Raftaki değişiklik için bu kayıtta düzenleme yetkisi gerekir.</label>
+        <label>Bu kaydın dosyalarını değiştirmek için düzenleme yetkiniz olmalı.</label>
         <name>Kilim_NeedEdit</name>
     </customLabels>
     <customLabels>
