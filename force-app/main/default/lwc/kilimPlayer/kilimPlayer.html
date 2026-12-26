@@ -1,6 +1,6 @@
 <template>
     <template lwc:if={file}>
-        <div class="stage">
+        <div class="kilim-stage">
             <template lwc:if={isVideo}>
                 <video key={file.versionId} src={src} controls preload="metadata" aria-label={file.title} onerror={handleError}></video>
             </template>
