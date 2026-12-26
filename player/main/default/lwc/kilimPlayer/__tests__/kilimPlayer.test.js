@@ -38,7 +38,7 @@ describe('c-kilim-player', () => {
         player.dispatchEvent(new CustomEvent('error'));
         await flush();
         expect(element.shadowRoot.querySelector('video')).toBeNull();
-        expect(element.shadowRoot.querySelector('.note').textContent).toContain('could not be shown');
+        expect(element.shadowRoot.querySelector('.note').textContent).toContain('c.Kilim_NotShown');
     });
 
     it('keeps no blob when the player is removed while it loads', async () => {
@@ -54,7 +54,7 @@ describe('c-kilim-player', () => {
 
     it('offers only the preview for other types', () => {
         const element = mount({ ...video, extension: 'docx' });
-        expect(element.shadowRoot.querySelector('.note').textContent).toContain('Salesforce preview');
+        expect(element.shadowRoot.querySelector('.note').textContent).toContain('c.Kilim_OpensInPreview');
         expect(element.shadowRoot.querySelector('lightning-button')).not.toBeNull();
     });
 });

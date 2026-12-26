@@ -1,6 +1,9 @@
 import { LightningElement, api } from 'lwc';
 import { NavigationMixin } from 'lightning/navigation';
 import { kindOf } from 'c/kilimFiles';
+import labelOpenPreview from '@salesforce/label/c.Kilim_OpenPreview';
+import labelOpensInPreview from '@salesforce/label/c.Kilim_OpensInPreview';
+import labelNotShown from '@salesforce/label/c.Kilim_NotShown';
 
 // PDF is left out: the download URL is served as an attachment, so a frame would download it.
 const PLAYABLE = ['video', 'audio', 'image'];
@@ -13,6 +16,7 @@ const MAX_BLOB_BYTES = 50 * 1024 * 1024;
  */
 export default class KilimPlayer extends NavigationMixin(LightningElement) {
     src;
+    label = { openPreview: labelOpenPreview };
     failed = false;
     _file;
 
@@ -62,9 +66,7 @@ export default class KilimPlayer extends NavigationMixin(LightningElement) {
         return this.playable && this.kind === 'image';
     }
     get message() {
-        return this.failed
-            ? 'This file could not be shown here.'
-            : 'This type opens in the Salesforce preview.';
+        return this.failed ? labelNotShown : labelOpensInPreview;
     }
 
     async handleError() {

@@ -1,4 +1,11 @@
 // Pure helpers of the shelf: no platform calls, so they are easy to test and reuse.
+import labelAllTypes from '@salesforce/label/c.Kilim_AllTypes';
+import labelVideo from '@salesforce/label/c.Kilim_Video';
+import labelAudio from '@salesforce/label/c.Kilim_Audio';
+import labelImage from '@salesforce/label/c.Kilim_Image';
+import labelDocument from '@salesforce/label/c.Kilim_Document';
+import labelOther from '@salesforce/label/c.Kilim_Other';
+
 const KINDS = {
     video: ['mp4', 'mov', 'm4v', 'webm'],
     audio: ['mp3', 'm4a', 'wav'],
@@ -8,14 +15,19 @@ const KINDS = {
 };
 
 export const KIND_OPTIONS = [
-    { label: 'All types', value: '' },
-    { label: 'Video', value: 'video' },
-    { label: 'Audio', value: 'audio' },
-    { label: 'Image', value: 'image' },
+    { label: labelAllTypes, value: '' },
+    { label: labelVideo, value: 'video' },
+    { label: labelAudio, value: 'audio' },
+    { label: labelImage, value: 'image' },
     { label: 'PDF', value: 'pdf' },
-    { label: 'Document', value: 'document' },
-    { label: 'Other', value: 'other' }
+    { label: labelDocument, value: 'document' },
+    { label: labelOther, value: 'other' }
 ];
+
+/** Fills the {0} of a label. */
+export function format(text, value) {
+    return text.replace('{0}', () => String(value));
+}
 
 export function kindOf(extension) {
     const ext = (extension || '').toLowerCase();

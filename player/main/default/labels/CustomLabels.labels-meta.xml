@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomLabels xmlns="http://soap.sforce.com/2006/04/metadata">
+    <labels>
+        <fullName>Kilim_Player</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim Player</shortDescription>
+        <value>Player</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_Refresh</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim Refresh</shortDescription>
+        <value>Refresh</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_OpenPreview</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim OpenPreview</shortDescription>
+        <value>Open Salesforce preview</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_OpensInPreview</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim OpensInPreview</shortDescription>
+        <value>This type opens in the Salesforce preview.</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_NotShown</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim NotShown</shortDescription>
+        <value>This file could not be shown here.</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_PlayerTruncated</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim PlayerTruncated</shortDescription>
+        <value>Only the 200 most recently changed files are shown.</value>
+    </labels>
+</CustomLabels>

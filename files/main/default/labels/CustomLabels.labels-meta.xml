@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomLabels xmlns="http://soap.sforce.com/2006/04/metadata">
+    <labels>
+        <fullName>Kilim_LoadingFiles</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim LoadingFiles</shortDescription>
+        <value>Loading files</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_NoFilesYet</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim NoFilesYet</shortDescription>
+        <value>No files here yet.</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_LoadFailed</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim LoadFailed</shortDescription>
+        <value>The files could not be loaded.</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_NoRecordAccess</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim NoRecordAccess</shortDescription>
+        <value>You do not have access to this record.</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_AllTypes</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim AllTypes</shortDescription>
+        <value>All types</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_Video</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim Video</shortDescription>
+        <value>Video</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_Audio</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim Audio</shortDescription>
+        <value>Audio</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_Image</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim Image</shortDescription>
+        <value>Image</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_Document</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim Document</shortDescription>
+        <value>Document</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_Other</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim Other</shortDescription>
+        <value>Other</value>
+    </labels>
+</CustomLabels>

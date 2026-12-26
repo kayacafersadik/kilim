@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomLabels xmlns="http://soap.sforce.com/2006/04/metadata">
+    <labels>
+        <fullName>Kilim_Files</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim Files</shortDescription>
+        <value>Files</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_Saving</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim Saving</shortDescription>
+        <value>Saving</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_Search</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim Search</shortDescription>
+        <value>Search</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_SearchHint</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim SearchHint</shortDescription>
+        <value>Search name, tag, category or owner</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_Type</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim Type</shortDescription>
+        <value>Type</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_Folders</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim Folders</shortDescription>
+        <value>Folders</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_AllFiles</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim AllFiles</shortDescription>
+        <value>All files</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_TopLevel</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim TopLevel</shortDescription>
+        <value>Top level</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_FolderName</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim FolderName</shortDescription>
+        <value>Folder name</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_NewFolder</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim NewFolder</shortDescription>
+        <value>New folder</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_Rename</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim Rename</shortDescription>
+        <value>Rename</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_DeleteFolder</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim DeleteFolder</shortDescription>
+        <value>Delete folder</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_DeleteFolderTitle</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim DeleteFolderTitle</shortDescription>
+        <value>Delete this folder?</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_DeleteFolderBody</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim DeleteFolderBody</shortDescription>
+        <value>Its files and subfolders move one level up. No file is deleted.</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_SelectFile</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim SelectFile</shortDescription>
+        <value>Select {0}</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_MoveSelected</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim MoveSelected</shortDescription>
+        <value>Move {0} selected to</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_SelectedFile</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim SelectedFile</shortDescription>
+        <value>Selected file</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_Category</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim Category</shortDescription>
+        <value>Category</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_Tags</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim Tags</shortDescription>
+        <value>Tags (comma separated)</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_SaveDetails</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim SaveDetails</shortDescription>
+        <value>Save details</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_UploadFiles</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim UploadFiles</shortDescription>
+        <value>Upload files</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_NoMatch</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim NoMatch</shortDescription>
+        <value>No files match.</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ShelfTruncated</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ShelfTruncated</shortDescription>
+        <value>Only the 500 most recently changed files are shown.</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_NotSaved</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim NotSaved</shortDescription>
+        <value>Not saved</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_NeedEdit</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim NeedEdit</shortDescription>
+        <value>You need edit access to this record to change its shelf.</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_FolderLimit</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim FolderLimit</shortDescription>
+        <value>This record already has 200 folders.</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_FolderDepth</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim FolderDepth</shortDescription>
+        <value>Folders can be nested {0} deep.</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_FolderNotHere</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim FolderNotHere</shortDescription>
+        <value>That folder is not on this record.</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_FileNotHere</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim FileNotHere</shortDescription>
+        <value>A file is not attached to this record.</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_NameRequired</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim NameRequired</shortDescription>
+        <value>Enter a folder name.</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_TagLimit</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim TagLimit</shortDescription>
+        <value>Tags are limited to {0} characters.</value>
+    </labels>
+</CustomLabels>

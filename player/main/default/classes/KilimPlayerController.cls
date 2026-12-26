@@ -59,8 +59,8 @@ public with sharing class KilimPlayerController {
                 WHERE UserId = :UserInfo.getUserId() AND RecordId = :recordId
             ];
         if (rows.isEmpty() || !rows[0].HasReadAccess) {
-            AuraHandledException e = new AuraHandledException('You do not have access to this record.');
-            e.setMessage('You do not have access to this record.');
+            AuraHandledException e = new AuraHandledException(Label.Kilim_NoRecordAccess);
+            e.setMessage(Label.Kilim_NoRecordAccess);
             throw e;
         }
     }

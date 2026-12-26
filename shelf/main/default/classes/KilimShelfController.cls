@@ -100,7 +100,7 @@ public with sharing class KilimShelfController {
         access(recordId, true);
         Map<Id, Kilim_Folder__c> folders = foldersOf(recordId);
         if (folders.size() >= 200) {
-            throw error('This record already has 200 folders.');
+            throw error(Label.Kilim_FolderLimit);
         }
         Integer depth = 1;
         Id current = parentId;
@@ -109,7 +109,7 @@ public with sharing class KilimShelfController {
             current = parent.Parent__c;
             depth++;
             if (depth > MAX_DEPTH) {
-                throw error('Folders can be nested ' + MAX_DEPTH + ' deep.');
+                throw error(String.format(Label.Kilim_FolderDepth, new List<String>{ String.valueOf(MAX_DEPTH) }));
             }
         }
         Kilim_Folder__c folder = new Kilim_Folder__c(
@@ -190,7 +190,7 @@ public with sharing class KilimShelfController {
         }
         String joined = String.join(unique.values(), ', ');
         if (joined.length() > MAX_TAGS) {
-            throw error('Tags are limited to ' + MAX_TAGS + ' characters.');
+            throw error(String.format(Label.Kilim_TagLimit, new List<String>{ String.valueOf(MAX_TAGS) }));
         }
         return joined == '' ? null : joined;
     }
@@ -204,10 +204,10 @@ public with sharing class KilimShelfController {
                 WHERE UserId = :UserInfo.getUserId() AND RecordId = :recordId
             ];
         if (rows.isEmpty() || !rows[0].HasReadAccess) {
-            throw error('You do not have access to this record.');
+            throw error(Label.Kilim_NoRecordAccess);
         }
         if (needEdit && !rows[0].HasEditAccess) {
-            throw error('You need edit access to this record to change its shelf.');
+            throw error(Label.Kilim_NeedEdit);
         }
         return rows[0].HasEditAccess;
     }
@@ -219,7 +219,7 @@ public with sharing class KilimShelfController {
     private static Kilim_Folder__c require(Map<Id, Kilim_Folder__c> folders, Id folderId) {
         Kilim_Folder__c folder = folders.get(folderId);
         if (folder == null) {
-            throw error('That folder is not on this record.');
+            throw error(Label.Kilim_FolderNotHere);
         }
         return folder;
     }
@@ -235,7 +235,7 @@ public with sharing class KilimShelfController {
             found.add(link.ContentDocumentId);
         }
         if (documentIds == null || found.size() != new Set<Id>(documentIds).size()) {
-            throw error('A file is not attached to this record.');
+            throw error(Label.Kilim_FileNotHere);
         }
         return found;
     }
@@ -251,7 +251,7 @@ public with sharing class KilimShelfController {
 
     private static String cleanName(String name) {
         if (String.isBlank(name)) {
-            throw error('Enter a folder name.');
+            throw error(Label.Kilim_NameRequired);
         }
         return name.trim().left(MAX_NAME);
     }

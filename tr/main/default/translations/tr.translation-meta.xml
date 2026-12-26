@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Translations xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customLabels>
+        <label>Dosyalar yükleniyor</label>
+        <name>Kilim_LoadingFiles</name>
+    </customLabels>
+    <customLabels>
+        <label>Henüz dosya yok.</label>
+        <name>Kilim_NoFilesYet</name>
+    </customLabels>
+    <customLabels>
+        <label>Dosyalar yüklenemedi.</label>
+        <name>Kilim_LoadFailed</name>
+    </customLabels>
+    <customLabels>
+        <label>Bu kayda erişiminiz yok.</label>
+        <name>Kilim_NoRecordAccess</name>
+    </customLabels>
+    <customLabels>
+        <label>Tüm türler</label>
+        <name>Kilim_AllTypes</name>
+    </customLabels>
+    <customLabels>
+        <label>Video</label>
+        <name>Kilim_Video</name>
+    </customLabels>
+    <customLabels>
+        <label>Ses</label>
+        <name>Kilim_Audio</name>
+    </customLabels>
+    <customLabels>
+        <label>Görsel</label>
+        <name>Kilim_Image</name>
+    </customLabels>
+    <customLabels>
+        <label>Belge</label>
+        <name>Kilim_Document</name>
+    </customLabels>
+    <customLabels>
+        <label>Diğer</label>
+        <name>Kilim_Other</name>
+    </customLabels>
+    <customLabels>
+        <label>Oynatıcı</label>
+        <name>Kilim_Player</name>
+    </customLabels>
+    <customLabels>
+        <label>Yenile</label>
+        <name>Kilim_Refresh</name>
+    </customLabels>
+    <customLabels>
+        <label>Salesforce önizlemesini aç</label>
+        <name>Kilim_OpenPreview</name>
+    </customLabels>
+    <customLabels>
+        <label>Bu tür Salesforce önizlemesinde açılır.</label>
+        <name>Kilim_OpensInPreview</name>
+    </customLabels>
+    <customLabels>
+        <label>Bu dosya burada gösterilemedi.</label>
+        <name>Kilim_NotShown</name>
+    </customLabels>
+    <customLabels>
+        <label>Yalnız en son değişen 200 dosya gösteriliyor.</label>
+        <name>Kilim_PlayerTruncated</name>
+    </customLabels>
+    <customLabels>
+        <label>Dosyalar</label>
+        <name>Kilim_Files</name>
+    </customLabels>
+    <customLabels>
+        <label>Kaydediliyor</label>
+        <name>Kilim_Saving</name>
+    </customLabels>
+    <customLabels>
+        <label>Ara</label>
+        <name>Kilim_Search</name>
+    </customLabels>
+    <customLabels>
+        <label>Ad, etiket, kategori veya sahip ara</label>
+        <name>Kilim_SearchHint</name>
+    </customLabels>
+    <customLabels>
+        <label>Tür</label>
+        <name>Kilim_Type</name>
+    </customLabels>
+    <customLabels>
+        <label>Klasörler</label>
+        <name>Kilim_Folders</name>
+    </customLabels>
+    <customLabels>
+        <label>Tüm dosyalar</label>
+        <name>Kilim_AllFiles</name>
+    </customLabels>
+    <customLabels>
+        <label>En üst düzey</label>
+        <name>Kilim_TopLevel</name>
+    </customLabels>
+    <customLabels>
+        <label>Klasör adı</label>
+        <name>Kilim_FolderName</name>
+    </customLabels>
+    <customLabels>
+        <label>Yeni klasör</label>
+        <name>Kilim_NewFolder</name>
+    </customLabels>
+    <customLabels>
+        <label>Yeniden adlandır</label>
+        <name>Kilim_Rename</name>
+    </customLabels>
+    <customLabels>
+        <label>Klasörü sil</label>
+        <name>Kilim_DeleteFolder</name>
+    </customLabels>
+    <customLabels>
+        <label>Bu klasör silinsin mi?</label>
+        <name>Kilim_DeleteFolderTitle</name>
+    </customLabels>
+    <customLabels>
+        <label>Dosyaları ve alt klasörleri bir üst düzeye taşınır. Hiçbir dosya silinmez.</label>
+        <name>Kilim_DeleteFolderBody</name>
+    </customLabels>
+    <customLabels>
+        <label>{0} dosyasını seç</label>
+        <name>Kilim_SelectFile</name>
+    </customLabels>
+    <customLabels>
+        <label>{0} seçiliyi şuraya taşı</label>
+        <name>Kilim_MoveSelected</name>
+    </customLabels>
+    <customLabels>
+        <label>Seçili dosya</label>
+        <name>Kilim_SelectedFile</name>
+    </customLabels>
+    <customLabels>
+        <label>Kategori</label>
+        <name>Kilim_Category</name>
+    </customLabels>
+    <customLabels>
+        <label>Etiketler (virgülle ayır)</label>
+        <name>Kilim_Tags</name>
+    </customLabels>
+    <customLabels>
+        <label>Ayrıntıları kaydet</label>
+        <name>Kilim_SaveDetails</name>
+    </customLabels>
+    <customLabels>
+        <label>Dosya yükle</label>
+        <name>Kilim_UploadFiles</name>
+    </customLabels>
+    <customLabels>
+        <label>Eşleşen dosya yok.</label>
+        <name>Kilim_NoMatch</name>
+    </customLabels>
+    <customLabels>
+        <label>Yalnız en son değişen 500 dosya gösteriliyor.</label>
+        <name>Kilim_ShelfTruncated</name>
+    </customLabels>
+    <customLabels>
+        <label>Kaydedilmedi</label>
+        <name>Kilim_NotSaved</name>
+    </customLabels>
+    <customLabels>
+        <label>Raftaki değişiklik için bu kayıtta düzenleme yetkisi gerekir.</label>
+        <name>Kilim_NeedEdit</name>
+    </customLabels>
+    <customLabels>
+        <label>Bu kayıtta zaten 200 klasör var.</label>
+        <name>Kilim_FolderLimit</name>
+    </customLabels>
+    <customLabels>
+        <label>Klasörler en fazla {0} düzey iç içe olabilir.</label>
+        <name>Kilim_FolderDepth</name>
+    </customLabels>
+    <customLabels>
+        <label>Bu klasör bu kayda ait değil.</label>
+        <name>Kilim_FolderNotHere</name>
+    </customLabels>
+    <customLabels>
+        <label>Dosyalardan biri bu kayda ekli değil.</label>
+        <name>Kilim_FileNotHere</name>
+    </customLabels>
+    <customLabels>
+        <label>Klasör adı girin.</label>
+        <name>Kilim_NameRequired</name>
+    </customLabels>
+    <customLabels>
+        <label>Etiketler en fazla {0} karakter olabilir.</label>
+        <name>Kilim_TagLimit</name>
+    </customLabels>
+</Translations>

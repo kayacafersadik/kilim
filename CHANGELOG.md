@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0 — unreleased
+
+- Screen texts and Apex error messages are Custom Labels.
+- Optional Turkish translations in `tr/`.
+
 ## 0.1.0 — 2026-12-26
 
 First release.

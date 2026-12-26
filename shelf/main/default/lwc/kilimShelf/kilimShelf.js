@@ -8,7 +8,34 @@ import renameFolder from '@salesforce/apex/KilimShelfController.renameFolder';
 import deleteFolder from '@salesforce/apex/KilimShelfController.deleteFolder';
 import moveFiles from '@salesforce/apex/KilimShelfController.moveFiles';
 import setDetails from '@salesforce/apex/KilimShelfController.setDetails';
-import { KIND_OPTIONS, folderTree, formatSize, splitTags, visibleFiles } from 'c/kilimFiles';
+import { KIND_OPTIONS, folderTree, format, formatSize, splitTags, visibleFiles } from 'c/kilimFiles';
+import labelFiles from '@salesforce/label/c.Kilim_Files';
+import labelLoadingFiles from '@salesforce/label/c.Kilim_LoadingFiles';
+import labelSaving from '@salesforce/label/c.Kilim_Saving';
+import labelSearch from '@salesforce/label/c.Kilim_Search';
+import labelSearchHint from '@salesforce/label/c.Kilim_SearchHint';
+import labelType from '@salesforce/label/c.Kilim_Type';
+import labelFolders from '@salesforce/label/c.Kilim_Folders';
+import labelFolderName from '@salesforce/label/c.Kilim_FolderName';
+import labelNewFolder from '@salesforce/label/c.Kilim_NewFolder';
+import labelRename from '@salesforce/label/c.Kilim_Rename';
+import labelDeleteFolder from '@salesforce/label/c.Kilim_DeleteFolder';
+import labelShelfTruncated from '@salesforce/label/c.Kilim_ShelfTruncated';
+import labelSelectedFile from '@salesforce/label/c.Kilim_SelectedFile';
+import labelCategory from '@salesforce/label/c.Kilim_Category';
+import labelTags from '@salesforce/label/c.Kilim_Tags';
+import labelSaveDetails from '@salesforce/label/c.Kilim_SaveDetails';
+import labelUploadFiles from '@salesforce/label/c.Kilim_UploadFiles';
+import labelAllFiles from '@salesforce/label/c.Kilim_AllFiles';
+import labelTopLevel from '@salesforce/label/c.Kilim_TopLevel';
+import labelSelectFile from '@salesforce/label/c.Kilim_SelectFile';
+import labelMoveSelected from '@salesforce/label/c.Kilim_MoveSelected';
+import labelNoMatch from '@salesforce/label/c.Kilim_NoMatch';
+import labelNoFilesYet from '@salesforce/label/c.Kilim_NoFilesYet';
+import labelLoadFailed from '@salesforce/label/c.Kilim_LoadFailed';
+import labelNotSaved from '@salesforce/label/c.Kilim_NotSaved';
+import labelDeleteFolderTitle from '@salesforce/label/c.Kilim_DeleteFolderTitle';
+import labelDeleteFolderBody from '@salesforce/label/c.Kilim_DeleteFolderBody';
 
 const ROOT = '';
 
@@ -28,6 +55,25 @@ export default class KilimShelf extends LightningElement {
     busy = false;
 
     kindOptions = KIND_OPTIONS;
+    label = {
+        files: labelFiles,
+        loadingFiles: labelLoadingFiles,
+        saving: labelSaving,
+        search: labelSearch,
+        searchHint: labelSearchHint,
+        type: labelType,
+        folders: labelFolders,
+        folderName: labelFolderName,
+        newFolder: labelNewFolder,
+        rename: labelRename,
+        deleteFolder: labelDeleteFolder,
+        shelfTruncated: labelShelfTruncated,
+        selectedFile: labelSelectedFile,
+        category: labelCategory,
+        tags: labelTags,
+        saveDetails: labelSaveDetails,
+        uploadFiles: labelUploadFiles
+    };
 
     @api
     get recordId() {
@@ -62,7 +108,7 @@ export default class KilimShelf extends LightningElement {
             this.dropHiddenSelection();
         } else if (error) {
             this.shelf = undefined;
-            this.errorMessage = error.body?.message || 'The files could not be loaded.';
+            this.errorMessage = error.body?.message || labelLoadFailed;
         }
     }
 
@@ -74,7 +120,7 @@ export default class KilimShelf extends LightningElement {
     }
     get folders() {
         const count = (id) => visibleFiles(this.shelf.files, { folderId: id }).length;
-        const rows = [{ id: null, name: 'All files', depth: -1 }, ...folderTree(this.shelf.folders)];
+        const rows = [{ id: null, name: labelAllFiles, depth: -1 }, ...folderTree(this.shelf.folders)];
         return rows.map((folder) => ({
             key: folder.id || ROOT,
             value: folder.id || ROOT,
@@ -86,7 +132,7 @@ export default class KilimShelf extends LightningElement {
     }
     get moveOptions() {
         return [
-            { label: 'Top level', value: ROOT },
+            { label: labelTopLevel, value: ROOT },
             ...folderTree(this.shelf?.folders || []).map((folder) => ({
                 label: `${'– '.repeat(folder.depth)}${folder.name}`,
                 value: folder.id
@@ -100,7 +146,7 @@ export default class KilimShelf extends LightningElement {
             extensionLabel: (file.extension || '?').toUpperCase(),
             tagList: splitTags(file.tags),
             checked: this.checked.has(file.documentId),
-            selectLabel: `Select ${file.title}`,
+            selectLabel: format(labelSelectFile, file.title),
             css: file.documentId === this.selectedId ? 'row selected' : 'row'
         }));
     }
@@ -108,7 +154,7 @@ export default class KilimShelf extends LightningElement {
         return this.files.length === 0;
     }
     get emptyText() {
-        return this.search || this.kind ? 'No files match.' : 'No files here yet.';
+        return this.search || this.kind ? labelNoMatch : labelNoFilesYet;
     }
     get selected() {
         return this.shelf?.files.find((file) => file.documentId === this.selectedId);
@@ -117,7 +163,7 @@ export default class KilimShelf extends LightningElement {
         return this.checked.size > 0;
     }
     get checkedLabel() {
-        return `Move ${this.checked.size} selected to`;
+        return format(labelMoveSelected, this.checked.size);
     }
     get inFolder() {
         return this.folderId !== null;
@@ -214,8 +260,8 @@ export default class KilimShelf extends LightningElement {
     }
     async handleDeleteFolder() {
         const confirmed = await LightningConfirm.open({
-            message: 'Its files and subfolders move one level up. No file is deleted.',
-            label: 'Delete this folder?',
+            message: labelDeleteFolderBody,
+            label: labelDeleteFolderTitle,
             theme: 'warning'
         });
         if (confirmed) {
@@ -250,7 +296,7 @@ export default class KilimShelf extends LightningElement {
         } catch (error) {
             this.dispatchEvent(
                 new ShowToastEvent({
-                    title: 'Not saved',
+                    title: labelNotSaved,
                     message: error.body?.message || error.message,
                     variant: 'error'
                 })

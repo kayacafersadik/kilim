@@ -29,6 +29,7 @@ Salesforce admins and developers whose users keep recordings, images and documen
 | `files/` | Helpers: file kind, size, folder tree | nothing |
 | `player/` | The "Kilim Player" component | `files/` |
 | `shelf/` | The "Kilim Shelf" component | `files/`, `player/` |
+| `tr/` | Turkish translations (optional) | all of the above |
 
 ## Install
 
@@ -51,6 +52,16 @@ Then:
 1. Assign the permission set of the piece you use: `Kilim_Player` or `Kilim_Shelf`.
 2. Open a record, choose **Setup > Edit Page**, drag **Kilim Player** or **Kilim Shelf** onto the page, save and activate.
 
+### Turkish (optional)
+
+Enable **Setup > Translation Workbench** and Turkish first, install everything, then:
+
+```bash
+sf project deploy start --source-dir tr --target-org <alias>
+```
+
+Users whose language is Turkish see the screens and error messages in Turkish.
+
 ## Use
 
 - **Player:** pick a file in the list. Video, audio and images open in the card; other types, such as PDF, open in Salesforce preview. The refresh button reads the list again after an upload.
@@ -62,7 +73,7 @@ Then:
 
 - Player: the 200 most recently changed files of a record. Shelf: 500 files and 200 folders.
 - Playback depends on the browser: MP4, MOV, M4V, WebM, MP3, M4A, WAV, PNG, JPG, GIF and WebP are offered. If direct playback fails, files up to 50 MB are loaded first; otherwise use Salesforce preview.
-- English only.
+- English, with optional Turkish. Component names in App Builder and permission set names stay English.
 
 ## Not tried yet
 

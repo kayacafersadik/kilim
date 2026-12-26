@@ -51,7 +51,7 @@ describe('c-kilim-record-player', () => {
         const element = mount();
         getFiles.emit(playlist([]));
         await flush();
-        expect(element.shadowRoot.textContent).toContain('No files here yet.');
+        expect(element.shadowRoot.textContent).toContain('c.Kilim_NoFilesYet');
         expect(find(element, 'lightning-spinner')).toBeNull();
     });
 
@@ -96,7 +96,7 @@ describe('c-kilim-record-player', () => {
         getFiles.emit(playlist(TWO, true));
         await flush();
         expect(element.shadowRoot.textContent).toContain(
-            'Only the 200 most recently changed files are shown.'
+            'c.Kilim_PlayerTruncated'
         );
     });
 });

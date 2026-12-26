@@ -2,6 +2,12 @@ import { LightningElement, api, wire } from 'lwc';
 import { refreshApex } from '@salesforce/apex';
 import getFiles from '@salesforce/apex/KilimPlayerController.getFiles';
 import { formatSize } from 'c/kilimFiles';
+import labelPlayer from '@salesforce/label/c.Kilim_Player';
+import labelRefresh from '@salesforce/label/c.Kilim_Refresh';
+import labelLoadingFiles from '@salesforce/label/c.Kilim_LoadingFiles';
+import labelNoFilesYet from '@salesforce/label/c.Kilim_NoFilesYet';
+import labelPlayerTruncated from '@salesforce/label/c.Kilim_PlayerTruncated';
+import labelLoadFailed from '@salesforce/label/c.Kilim_LoadFailed';
 
 /** Lists the files of a record and plays the chosen one. */
 export default class KilimRecordPlayer extends LightningElement {
@@ -9,6 +15,7 @@ export default class KilimRecordPlayer extends LightningElement {
     playlist;
     errorMessage;
     selectedId;
+    label = { player: labelPlayer, refresh: labelRefresh, loadingFiles: labelLoadingFiles, noFilesYet: labelNoFilesYet, playerTruncated: labelPlayerTruncated };
 
     @api
     get recordId() {
@@ -34,7 +41,7 @@ export default class KilimRecordPlayer extends LightningElement {
             this.errorMessage = undefined;
         } else if (error) {
             this.playlist = undefined;
-            this.errorMessage = error.body?.message || 'The files could not be loaded.';
+            this.errorMessage = error.body?.message || labelLoadFailed;
         }
     }
 

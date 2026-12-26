@@ -1,9 +1,9 @@
 <template>
-    <lightning-card title="Player" icon-name="standard:file">
-        <lightning-button-icon slot="actions" icon-name="utility:refresh" alternative-text="Refresh" title="Refresh" onclick={handleRefresh}></lightning-button-icon>
+    <lightning-card title={label.player} icon-name="standard:file">
+        <lightning-button-icon slot="actions" icon-name="utility:refresh" alternative-text={label.refresh} title={label.refresh} onclick={handleRefresh}></lightning-button-icon>
         <div class="body">
             <template lwc:if={loading}>
-                <lightning-spinner alternative-text="Loading files"></lightning-spinner>
+                <lightning-spinner alternative-text={label.loadingFiles}></lightning-spinner>
             </template>
             <template lwc:if={errorMessage}>
                 <p class="error" role="alert">{errorMessage}</p>
@@ -23,10 +23,10 @@
                     </template>
                 </ul>
                 <template lwc:if={isEmpty}>
-                    <p class="note">No files here yet.</p>
+                    <p class="note">{label.noFilesYet}</p>
                 </template>
                 <template lwc:if={playlist.truncated}>
-                    <p class="note" role="status">Only the 200 most recently changed files are shown.</p>
+                    <p class="note" role="status">{label.playerTruncated}</p>
                 </template>
             </template>
         </div>
