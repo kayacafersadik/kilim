@@ -66,9 +66,7 @@ Then:
 
 ## Not tried yet
 
-- Installing into a fresh org.
-- A user who is not a system administrator (access rules are covered by Apex tests only in part).
-- Deleting a folder in the user interface (covered by an Apex test).
+- A user who is not a system administrator, in the user interface (checked in Apex tests with `System.runAs` for a Standard User).
 - Phones and dark mode.
 
 ## Test
