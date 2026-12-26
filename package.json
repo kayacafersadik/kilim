@@ -1,1 +1,1 @@
-{ "name": "kilim-shelf", "private": true, "scripts": { "test": "sfdx-lwc-jest" } }
+{ "name": "kilim", "private": true, "scripts": { "test": "sfdx-lwc-jest" } }
