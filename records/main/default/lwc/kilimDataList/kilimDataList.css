@@ -69,6 +69,29 @@ option {
     background: var(--kilim-surface);
     color: var(--kilim-text);
 }
+.kilim-input {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 6rem;
+    min-height: 1.75rem;
+    padding: 0 var(--kilim-space-2);
+    background: var(--kilim-surface);
+    color: var(--kilim-text);
+    border: 1px solid var(--kilim-border);
+    border-radius: var(--kilim-radius);
+    font: inherit;
+}
+textarea.kilim-input {
+    padding: var(--kilim-space-1) var(--kilim-space-2);
+    resize: vertical;
+}
+.kilim-number .kilim-input {
+    text-align: right;
+}
+.kilim-check {
+    width: 1.125rem;
+    height: 1.125rem;
+}
 .kilim-share {
     display: flex;
     height: 1.125rem;
@@ -139,7 +162,9 @@ button {
     color: var(--kilim-focus);
 }
 button:focus-visible,
-input:focus-visible {
+input:focus-visible,
+textarea:focus-visible,
+select.kilim-input:focus-visible {
     outline: 2px solid var(--kilim-focus);
     outline-offset: 1px;
 }
@@ -205,6 +230,10 @@ input:focus-visible {
     }
     .kilim-bar {
         display: none;
+    }
+    tbody td .kilim-input {
+        flex: 1;
+        min-width: 0;
     }
     th + th,
     td + td {

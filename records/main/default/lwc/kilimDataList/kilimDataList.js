@@ -1,6 +1,6 @@
 import { LightningElement, api } from 'lwc';
 import LOCALE from '@salesforce/i18n/locale';
-import { formatDate, formatNumber, toTime, toneOf } from 'c/kilimFormat';
+import { formatDate, formatDateTime, formatNumber, toTime, toneOf } from 'c/kilimFormat';
 import labelRecords from '@salesforce/label/c.Kilim_Records';
 import labelNoRecords from '@salesforce/label/c.Kilim_NoRecords';
 import labelSelectAll from '@salesforce/label/c.Kilim_SelectAll';
@@ -15,21 +15,37 @@ const COMPARE = {
     text: (a, b) => String(a).localeCompare(String(b), LOCALE, { numeric: true })
 };
 COMPARE.badge = COMPARE.text;
+COMPARE.datetime = COMPARE.date;
+
+const FORMATS = { number: formatNumber, date: formatDate, datetime: formatDateTime };
+
+// What an editable column of each type is edited with; any other type is edited as text.
+const EDITORS = { number: 'number', date: 'date', checkbox: 'checkbox', picklist: 'picklist' };
+
+/** The value a control holds: null when empty, a number or a boolean where the column says so. */
+function valueOf(control, type) {
+    if (type === 'checkbox') {
+        return control.checked;
+    }
+    if (control.value === '') {
+        return null;
+    }
+    return type === 'number' ? Number(control.value) : control.value;
+}
 
 function format(value, type) {
     if (isBlank(value)) {
         return '';
     }
-    if (type === 'number') {
-        return formatNumber(value);
-    }
-    return type === 'date' ? formatDate(value) : String(value);
+    return (FORMATS[type] || String)(value);
 }
 
 /**
  * A dense, sortable table. On a narrow screen each row becomes a block.
  * A badge column with "fill" colours the whole cell; with "options" too it is a picker that fires a cancelable
  * "cellchange" { key, field, value, row }. The rows are not changed here: pass new "rows".
+ * A column with "editable" (not a badge) has a control in each cell that fires the same "cellchange"; an empty control
+ * gives null. In a clickable list the first cell stays the button that opens the row.
  * Fires "rowclick" { key, row } when "clickable", and "selectionchange" { selectedKeys, keptKeys } when "selectable".
  *
  * A row is identified by its keyField, else its Id, else its position.
@@ -40,7 +56,11 @@ function format(value, type) {
 export default class KilimDataList extends LightningElement {
     labels = { selectAll: labelSelectAll };
 
-    /** [{ key, label, type: text|number|date|badge, variants: { value: badgeVariant }, bar, fill, options: [{ label, value }], summary }]; "bar" draws a number against the largest one, "summary" adds a footer: the sum of numbers, or the share of each badge value */
+    /**
+     * [{ key, label, type: text|number|date|datetime|checkbox|picklist|badge, variants: { value: badgeVariant }, bar, fill,
+     * options: [{ label, value }], summary, editable, multiline }]; "bar" draws a number against the largest one,
+     * "summary" adds a footer: the sum of numbers, or the share of each badge value; "multiline" edits text in a text area
+     */
     @api columns = [];
     /** The field of a row that identifies it. */
     @api keyField = 'id';
@@ -85,6 +105,38 @@ export default class KilimDataList extends LightningElement {
             return row[this.keyField];
         }
         return isBlank(row.Id) ? index : row.Id;
+    }
+    /** The control of a cell, if it has one. */
+    controlOf(column, value, isButton) {
+        if (isButton || column.type === 'badge') {
+            return {};
+        }
+        if (!column.editable) {
+            // A read-only checkbox still looks like one.
+            return column.type === 'checkbox' ? { isCheckbox: true, checked: value === true, readOnly: true } : {};
+        }
+        const editor = EDITORS[column.type] || 'text';
+        const inputValue = isBlank(value) ? '' : String(value);
+        if (editor === 'checkbox') {
+            return { isCheckbox: true, checked: value === true, inputValue };
+        }
+        if (editor === 'picklist') {
+            const options = (column.options || []).map((option) => ({ value: String(option.value), label: option.label }));
+            // A value that is no longer offered is still the value of the record.
+            if (inputValue !== '' && !options.some((option) => option.value === inputValue)) {
+                options.unshift({ value: inputValue, label: inputValue });
+            }
+            options.unshift({ value: '', label: '—' });
+            return {
+                isSelect: true,
+                inputValue,
+                options: options.map((option) => ({ ...option, selected: option.value === inputValue }))
+            };
+        }
+        if (editor === 'text' && column.multiline) {
+            return { isTextArea: true, inputValue };
+        }
+        return { isInput: true, inputType: editor, step: editor === 'number' ? 'any' : null, inputValue };
     }
     get keyedRows() {
         return this._rows.map((row, index) => ({ row, key: this.keyOf(row, index) }));
@@ -193,7 +245,11 @@ export default class KilimDataList extends LightningElement {
                     const isButton = this.clickable && index === 0;
                     const isFill = isBadge && !isButton && Boolean(column.fill);
                     const value = row[column.key];
+                    const control = this.controlOf(column, value, isButton);
+                    const hasControl = Boolean(control.isInput || control.isTextArea || control.isCheckbox || control.isSelect);
                     return {
+                        ...control,
+                        isPlain: !hasControl && !isBadge && !isButton,
                         key: column.key,
                         label: column.label,
                         text: isButton && text === '' ? '—' : text,
@@ -204,12 +260,12 @@ export default class KilimDataList extends LightningElement {
                         isPicker: isFill && Boolean(column.options),
                         value,
                         fillClass: `kilim-status kilim-tone-${toneOf(column.variants?.[value])}`,
-                        options: (column.options || []).map((option) => ({ ...option, selected: String(option.value) === String(value) })),
+                        options: control.options || (column.options || []).map((option) => ({ ...option, selected: String(option.value) === String(value) })),
                         pickName: `${column.label}, ${name}`,
                         isBadgeButton: isBadge && isButton,
                         isTextButton: isButton && !isBadge,
                         variant: column.variants?.[row[column.key]],
-                        barStyle: barOf(column, row[column.key]),
+                        barStyle: hasControl ? null : barOf(column, row[column.key]),
                         cellClass: column.type === 'number' ? 'kilim-number' : isFill ? 'kilim-fill' : ''
                     };
                 })
@@ -222,9 +278,9 @@ export default class KilimDataList extends LightningElement {
         if (all) {
             all.indeterminate = !this.allSelected && this.selectedRows.length > 0;
         }
-        // A rendered option does not move the choice back by itself.
-        this.template.querySelectorAll('select').forEach((select) => {
-            select.value = select.dataset.value;
+        // A rendered option does not move the choice back by itself, and a text area has no value attribute.
+        this.template.querySelectorAll('select, textarea').forEach((control) => {
+            control.value = control.dataset.value;
         });
     }
 
@@ -270,8 +326,31 @@ export default class KilimDataList extends LightningElement {
         }
     }
 
+    handleEdit(event) {
+        event.stopPropagation();
+        const control = event.target;
+        const { key, field, value: before } = control.dataset;
+        // An unreadable number reads as empty; it must not clear the record's value.
+        if (control.validity?.badInput) {
+            return;
+        }
+        const item = this.keyedRows.find((keyed) => String(keyed.key) === key);
+        const column = this.columns.find((candidate) => String(candidate.key) === field);
+        const change = new CustomEvent('cellchange', {
+            cancelable: true,
+            detail: { key: item.key, field: column.key, value: valueOf(control, column.type), row: { ...item.row } }
+        });
+        if (!this.dispatchEvent(change)) {
+            if (control.type === 'checkbox') {
+                control.checked = item.row[column.key] === true;
+            } else {
+                control.value = before;
+            }
+        }
+    }
+
     stopOnPicker(event) {
-        if (event.currentTarget.querySelector('select')) {
+        if (event.currentTarget.querySelector('select, input, textarea')) {
             event.stopPropagation();
         }
     }

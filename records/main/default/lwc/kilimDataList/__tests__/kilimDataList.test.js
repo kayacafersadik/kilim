@@ -234,4 +234,112 @@ describe('c-kilim-data-list', () => {
         expect(find(element, 'tfoot .kilim-sr-only').textContent).toBe('Paid 1, Still open 1');
         expect(find(element, '.kilim-frame').classList).toContain('kilim-tone-green');
     });
+
+    describe('editable cells', () => {
+        const EDIT = [
+            { key: 'name', label: 'Name', editable: true },
+            { key: 'amount', label: 'Amount', type: 'number', editable: true },
+            { key: 'due', label: 'Due', type: 'date', editable: true },
+            { key: 'done', label: 'Done', type: 'checkbox', editable: true },
+            { key: 'stage', label: 'Stage', type: 'picklist', editable: true, options: [{ value: 'a', label: 'Alpha' }, { value: 'b', label: 'Beta' }] },
+            { key: 'note', label: 'Note', editable: true, multiline: true }
+        ];
+        const RECORD = { id: 'r1', name: 'One', amount: 5, due: '2026-03-01', done: false, stage: 'a', note: 'x\ny' };
+        const control = (element, field) => find(element, `[data-field="${field}"]`);
+        const change = (node, value) => {
+            node[node.type === 'checkbox' ? 'checked' : 'value'] = value;
+            node.dispatchEvent(new CustomEvent('change'));
+        };
+        function edit(rows = [RECORD], props = {}) {
+            const element = mount({ columns: EDIT, rows, ...props });
+            const changes = [];
+            element.addEventListener('cellchange', (event) => changes.push(event.detail));
+            return { element, changes };
+        }
+
+        it('shows a control for each kind of value, named after the column and row', () => {
+            const { element } = edit();
+            expect(EDIT.map(({ key }) => control(element, key).tagName + ':' + control(element, key).type)).toEqual([
+                'INPUT:text',
+                'INPUT:number',
+                'INPUT:date',
+                'INPUT:checkbox',
+                'SELECT:select-one',
+                'TEXTAREA:textarea'
+            ]);
+            expect(EDIT.map(({ key }) => control(element, key).value)).toEqual(['One', '5', '2026-03-01', 'on', 'a', 'x\ny']);
+            expect(control(element, 'done').checked).toBe(false);
+            expect(control(element, 'amount').getAttribute('aria-label')).toBe('Amount, One');
+        });
+
+        it.each([
+            ['name', 'Two', 'Two'],
+            ['name', '', null],
+            ['amount', '7.5', 7.5],
+            ['amount', '', null],
+            ['due', '2026-04-05', '2026-04-05'],
+            ['done', true, true],
+            ['stage', 'b', 'b'],
+            ['stage', '', null]
+        ])('reports a change of %s to %p as %p', (field, typed, value) => {
+            const { element, changes } = edit();
+            change(control(element, field), typed);
+            expect(changes).toEqual([{ key: 'r1', field, value, row: RECORD }]);
+        });
+
+        it('puts the old value back when the change is refused', () => {
+            const { element } = edit();
+            element.addEventListener('cellchange', (event) => event.preventDefault());
+            change(control(element, 'name'), 'Two');
+            change(control(element, 'done'), true);
+            change(control(element, 'stage'), 'b');
+            expect(control(element, 'name').value).toBe('One');
+            expect(control(element, 'done').checked).toBe(false);
+            expect(control(element, 'stage').value).toBe('a');
+        });
+
+        it('shows what the caller passes back', async () => {
+            const { element } = edit();
+            element.rows = [{ ...RECORD, name: 'Two', done: true, stage: 'b' }];
+            await Promise.resolve();
+            expect(control(element, 'name').value).toBe('Two');
+            expect(control(element, 'done').checked).toBe(true);
+            expect(control(element, 'stage').value).toBe('b');
+        });
+
+        it('offers no value and keeps one that is not in the list', () => {
+            const { element } = edit([{ ...RECORD, stage: 'old' }]);
+            expect(control(element, 'stage').value).toBe('old');
+            expect([...control(element, 'stage').options].map((option) => option.textContent)).toEqual(['—', 'old', 'Alpha', 'Beta']);
+        });
+
+        it('does not open the row from a control', () => {
+            const { element } = edit([RECORD], { clickable: true });
+            const opened = jest.fn();
+            element.addEventListener('rowclick', opened);
+            control(element, 'amount').click();
+            control(element, 'note').click();
+            expect(opened).not.toHaveBeenCalled();
+            // The first cell stays the button that opens the row.
+            expect(control(element, 'name')).toBeNull();
+        });
+
+        it('shows a read-only checkbox, picklist label and date with time', () => {
+            const element = mount({
+                columns: [
+                    { key: 'done', label: 'Done', type: 'checkbox' },
+                    { key: 'stage', label: 'Stage', type: 'picklist', options: [{ value: 'a', label: 'Alpha' }] },
+                    { key: 'at', label: 'At', type: 'datetime' }
+                ],
+                rows: [{ id: 1, done: true, stage: 'a', at: '2026-03-01T12:30:00.000Z' }]
+            });
+            const box = find(element, 'tbody input');
+            expect([box.type, box.checked, box.disabled]).toEqual(['checkbox', true, true]);
+            expect(box.getAttribute('aria-label')).toBe('Done, true');
+            const texts = findAll(element, 'tbody .kilim-text').map((node) => node.textContent);
+            expect(texts[0]).toBe('Alpha');
+            expect(texts[1]).toContain('Mar 1, 2026');
+            expect(texts[1]).toMatch(/\d:30/);
+        });
+    });
 });

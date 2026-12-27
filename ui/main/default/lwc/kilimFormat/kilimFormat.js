@@ -20,6 +20,15 @@ export function formatDate(value) {
     return new Intl.DateTimeFormat(LOCALE, { dateStyle: 'medium', timeZone }).format(time);
 }
 
+/** A date and time in the user's locale and time zone; what cannot be read is shown as it is. */
+export function formatDateTime(value) {
+    const time = toTime(value);
+    if (Number.isNaN(time)) {
+        return String(value);
+    }
+    return new Intl.DateTimeFormat(LOCALE, { dateStyle: 'medium', timeStyle: 'short', timeZone: TIME_ZONE }).format(time);
+}
+
 /** A number in the user's locale; a very small one keeps its digits instead of becoming 0. */
 export function formatNumber(value) {
     const number = Number(value);
