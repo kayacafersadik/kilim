@@ -1,0 +1,84 @@
+import { createElement } from 'lwc';
+import KilimShowcase from 'c/kilimShowcase';
+
+const PARTS = [
+    'stat-tile',
+    'record-header',
+    'stage-path',
+    'filter-bar',
+    'data-list',
+    'kanban',
+    'approval-steps',
+    'timeline',
+    'badge',
+    'empty-state'
+];
+
+function mount() {
+    const element = createElement('c-kilim-showcase', { is: KilimShowcase });
+    document.body.appendChild(element);
+    return element;
+}
+const part = (element, name) => element.shadowRoot.querySelector(`c-kilim-${name}`);
+const fire = (node, type, detail) => node.dispatchEvent(new CustomEvent(type, { detail }));
+const row = (element, id) => part(element, 'data-list').rows.find((item) => item.id === id);
+
+describe('c-kilim-showcase', () => {
+    afterEach(() => {
+        document.body.innerHTML = '';
+    });
+
+    it('renders every part', () => {
+        const element = mount();
+        PARTS.forEach((name) => expect(part(element, name)).not.toBeNull());
+    });
+
+    it('filters the list and the board, and clears again', async () => {
+        const element = mount();
+        fire(part(element, 'filter-bar'), 'change', { search: 'indigo', filters: { stage: '', priority: '' } });
+        await Promise.resolve();
+        expect(part(element, 'data-list').rows.map((item) => item.id)).toEqual(['d3']);
+        expect(part(element, 'kanban').columns.flatMap((column) => column.cards)).toHaveLength(1);
+
+        fire(part(element, 'filter-bar'), 'change', { search: 'nothing', filters: {} });
+        await Promise.resolve();
+        fire(element.shadowRoot.querySelector('.no-match'), 'action');
+        await Promise.resolve();
+        expect(part(element, 'data-list').rows).toHaveLength(5);
+    });
+
+    it('keeps a kanban move in the data and writes it to the timeline', async () => {
+        const element = mount();
+        fire(part(element, 'kanban'), 'move', { cardId: 'd1', fromColumn: 'new', toColumn: 'proposal', toIndex: 0 });
+        await Promise.resolve();
+        expect(row(element, 'd1').stageName).toBe('Proposal');
+        expect(part(element, 'kanban').columns[2].cards.map((card) => card.id)).toEqual(['d1', 'd4']);
+        expect(part(element, 'stage-path').current).toBe('proposal');
+        expect(part(element, 'timeline').entries).toHaveLength(3);
+    });
+
+    it('wires the list, header, stage path, approvals and reset', async () => {
+        const element = mount();
+        fire(part(element, 'data-list'), 'rowclick', { key: 'd3' });
+        await Promise.resolve();
+        expect(part(element, 'record-header').title).toBe('Indigo wall pieces');
+
+        fire(part(element, 'record-header'), 'action', { name: 'won' });
+        await Promise.resolve();
+        expect(part(element, 'stage-path').outcome).toBe('won');
+
+        fire(part(element, 'stage-path'), 'select', { value: 'new' });
+        await Promise.resolve();
+        expect(row(element, 'd3').stageName).toBe('New');
+        expect(part(element, 'stage-path').outcome).toBeUndefined();
+
+        fire(part(element, 'approval-steps'), 'approve', { id: 'a2' });
+        await Promise.resolve();
+        expect(part(element, 'approval-steps').approvers[1].status).toBe('approved');
+
+        fire(element.shadowRoot.querySelector('.reset'), 'action');
+        await Promise.resolve();
+        expect(part(element, 'approval-steps').approvers[1].status).toBe('pending');
+        expect(part(element, 'timeline').entries).toHaveLength(2);
+    });
+});
