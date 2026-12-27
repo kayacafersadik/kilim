@@ -2,9 +2,9 @@
     <c-kilim-empty-state lwc:if={isEmpty} title={emptyTitle}></c-kilim-empty-state>
     <ol lwc:else>
         <template for:each={steps} for:item="step">
-            <li key={step.key} tabindex="-1">
+            <li key={step.key} class={step.stepClass} tabindex="-1">
                 <div class="kilim-head">
-                    <span class="kilim-number" aria-hidden="true">{step.number}.</span>
+                    <span class="kilim-number" aria-hidden="true">{step.number}</span>
                     <span class="kilim-name">{step.name}</span>
                     <c-kilim-badge label={step.statusName} variant={step.variant}></c-kilim-badge>
                     <time lwc:if={step.when} datetime={step.when.iso}>{step.when.full}</time>

@@ -22,6 +22,15 @@ export default class KilimRecordHeader extends LightningElement {
     /** [{ name, label, variant, disabled }]; variant is a lightning-button variant */
     @api actions = [];
 
+    /** Up to two letters from the title, as a small mark beside it. */
+    get initials() {
+        return String(this.title || '')
+            .split(/\s+/)
+            .filter(Boolean)
+            .slice(0, 2)
+            .map((word) => Array.from(word)[0].toLocaleUpperCase())
+            .join('');
+    }
     get viewFields() {
         return (this.fields || []).map((field, index) => ({
             label: field.label,

@@ -14,8 +14,18 @@
     flex-direction: column;
     min-width: 0;
     padding: var(--kilim-space-2);
-    border: 1px solid var(--kilim-border);
-    border-radius: var(--kilim-radius);
+    background: var(--kilim-sunk);
+    border: 1px solid transparent;
+    border-radius: var(--kilim-radius-panel);
+}
+.kilim-column:nth-child(4n + 1) h3 {
+    border-bottom-color: color-mix(in srgb, var(--kilim-accent) 35%, var(--kilim-surface));
+}
+.kilim-column:nth-child(4n + 2) h3 {
+    border-bottom-color: color-mix(in srgb, var(--kilim-accent) 55%, var(--kilim-surface));
+}
+.kilim-column:nth-child(4n + 3) h3 {
+    border-bottom-color: color-mix(in srgb, var(--kilim-accent) 75%, var(--kilim-surface));
 }
 /* Where a dragged card would land. */
 .kilim-column.kilim-over {
@@ -30,13 +40,28 @@ h3 {
     justify-content: space-between;
     gap: var(--kilim-space-2);
     margin: 0 0 var(--kilim-space-2);
+    padding-bottom: var(--kilim-space-1);
+    border-bottom: 3px solid var(--kilim-accent);
     font-size: var(--kilim-font);
     font-weight: 600;
     overflow-wrap: anywhere;
 }
 .kilim-count {
+    display: flex;
+    gap: var(--kilim-space-2);
     color: var(--kilim-text-weak);
     font-variant-numeric: tabular-nums;
+}
+.kilim-summary {
+    font-weight: 400;
+}
+/* A pill, so the count is not read as part of the summary. */
+.kilim-number {
+    min-width: 1.25rem;
+    border-radius: var(--kilim-radius-pill);
+    background: var(--kilim-surface);
+    color: var(--kilim-text);
+    text-align: center;
 }
 ul {
     /* The rest of the column is also a drop target. */
@@ -56,7 +81,7 @@ ul {
     padding: var(--kilim-space-2);
     background: var(--kilim-surface);
     border: 1px solid var(--kilim-border);
-    border-radius: var(--kilim-radius);
+    border-radius: var(--kilim-radius-panel);
     cursor: grab;
     overflow-wrap: anywhere;
 }

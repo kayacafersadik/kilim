@@ -49,6 +49,7 @@ export default class KilimApprovalSteps extends LightningElement {
                 key: approver.id || `step-${index}`,
                 index,
                 number: index + 1,
+                stepClass: `kilim-step kilim-${known ? status : 'unknown'}`,
                 canAct,
                 when: readDate(approver.date)
             };

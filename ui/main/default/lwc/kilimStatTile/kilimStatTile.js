@@ -22,6 +22,23 @@ export default class KilimStatTile extends LightningElement {
     @api deltaDirection;
     @api href;
     @api clickable = false;
+    /** a short line under the number */
+    @api note;
+    /** [{ value, tone }] drawn as a share bar; tone is accent (default), warning or muted. Put the meaning in "note". */
+    @api segments;
+
+    get bar() {
+        const parts = (this.segments || []).map((segment) => ({ ...segment, value: Math.max(Number(segment.value) || 0, 0) }));
+        const total = parts.reduce((sum, part) => sum + part.value, 0);
+        if (!total) {
+            return this.segments ? [] : undefined;
+        }
+        return parts.map((part, index) => ({
+            key: `part-${index}`,
+            partClass: `kilim-part kilim-${part.tone || 'accent'}`,
+            style: `flex-grow: ${part.value / total}`
+        }));
+    }
 
     get hasDelta() {
         return isPresent(this.delta);
@@ -38,7 +55,7 @@ export default class KilimStatTile extends LightningElement {
     get actionName() {
         const name = [this.label, this.value].filter(isPresent).join(': ');
         const delta = this.hasDelta ? [this.direction?.name, this.delta].filter(isPresent).join(' ') : '';
-        return [name, delta].filter(isPresent).join(', ');
+        return [name, delta, this.note].filter(isPresent).join(', ');
     }
 
     handleSelect() {

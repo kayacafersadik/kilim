@@ -38,7 +38,7 @@ function format(value, type) {
 export default class KilimDataList extends LightningElement {
     labels = { selectAll: labelSelectAll };
 
-    /** [{ key, label, type: text|number|date|badge, variants: { value: badgeVariant } }] */
+    /** [{ key, label, type: text|number|date|badge, variants: { value: badgeVariant }, bar }]; "bar" draws a number against the largest one */
     @api columns = [];
     /** The field of a row that identifies it. */
     @api keyField = 'id';
@@ -130,6 +130,13 @@ export default class KilimDataList extends LightningElement {
     }
     get viewRows() {
         const columns = this.columns || [];
+        const largest = new Map(
+            columns
+                .filter((column) => column.bar && column.type === 'number')
+                .map((column) => [column.key, Math.max(0, ...this._rows.map((row) => Number(row[column.key]) || 0))])
+        );
+        const barOf = (column, value) =>
+            largest.get(column.key) > 0 && Number(value) > 0 ? `width: ${(Number(value) / largest.get(column.key)) * 100}%` : null;
         return this.sortedRows.map(({ row, key: id }) => {
             const key = String(id);
             const selected = this._selected.includes(key);
@@ -156,6 +163,7 @@ export default class KilimDataList extends LightningElement {
                         isBadgeButton: isBadge && isButton,
                         isTextButton: isButton && !isBadge,
                         variant: column.variants?.[row[column.key]],
+                        barStyle: barOf(column, row[column.key]),
                         cellClass: column.type === 'number' ? 'kilim-number' : ''
                     };
                 })

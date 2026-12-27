@@ -101,4 +101,13 @@ describe('c-kilim-record-header', () => {
             expect(find(element, 'dd').textContent).toBe('x');
         }
     );
+
+    it.each([
+        ['saffron studio set', 'SS'],
+        ['  Example  ', 'E']
+    ])('shows the initials of "%s" as decoration', (title, initials) => {
+        const mark = find(mount({ title }), '.kilim-initials');
+        expect(mark.textContent).toBe(initials);
+        expect(mark.getAttribute('aria-hidden')).toBe('true');
+    });
 });

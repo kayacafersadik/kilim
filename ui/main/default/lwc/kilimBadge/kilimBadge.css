@@ -17,7 +17,14 @@
     overflow-wrap: break-word;
 }
 .kilim-mark {
-    font-weight: 700;
+    flex: none;
+    width: 0.875em;
+    height: 0.875em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
 }
 .kilim-neutral {
     background: var(--slds-g-color-surface-container-2, #f3f3f3);

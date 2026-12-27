@@ -7,8 +7,11 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--kilim-space-4);
+    max-width: 80rem;
+    margin: 0 auto;
     padding: var(--kilim-space-4);
     background: var(--kilim-surface);
+    border-radius: var(--kilim-radius-panel);
 }
 .kilim-record {
     display: grid;
@@ -24,14 +27,38 @@ h2 {
 .kilim-selection {
     color: var(--kilim-text-weak);
 }
-.kilim-tiles,
-.kilim-pair {
+/* One strip of figures: the tiles give up their own frames, and the gap draws the dividers. */
+.kilim-tiles {
     display: grid;
-    gap: var(--kilim-space-3);
+    gap: 1px;
     grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    overflow: hidden;
+    background: var(--kilim-border);
+    border: 1px solid var(--kilim-border);
+    border-radius: var(--kilim-radius-panel);
 }
-.kilim-pair {
-    grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+.kilim-tiles c-kilim-stat-tile {
+    --kilim-tile-border: 0;
+    --kilim-tile-radius: 0;
+}
+.kilim-columns {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--kilim-space-4);
+}
+.kilim-main,
+.kilim-side {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--kilim-space-4);
+    min-width: 0;
+}
+.kilim-main {
+    flex: 999 1 34rem;
+}
+.kilim-side {
+    flex: 1 1 18rem;
 }
 .kilim-badges {
     display: flex;

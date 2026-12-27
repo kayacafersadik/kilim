@@ -150,4 +150,11 @@ describe('c-kilim-kanban', () => {
         await Promise.resolve();
         expect(marked()).toEqual([]);
     });
+
+    it('shows the summary a column brings', () => {
+        const columns = data();
+        columns[0].summary = '6,000';
+        const { element } = mount(columns);
+        expect(findAll(element, '.kilim-summary').map((node) => node.textContent)).toEqual(['6,000']);
+    });
 });

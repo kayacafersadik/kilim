@@ -23,35 +23,43 @@ li {
     align-items: center;
     gap: var(--kilim-space-1);
     box-sizing: border-box;
-    min-height: 2rem;
-    padding: var(--kilim-space-1) var(--kilim-space-2);
-    background: var(--kilim-surface);
+    justify-content: center;
+    min-height: 2.25rem;
+    padding: var(--kilim-space-1) var(--kilim-space-4);
+    background: var(--kilim-sunk);
     color: var(--kilim-text);
-    border: 1px solid var(--kilim-border);
-    border-radius: var(--kilim-radius);
+    border: 0;
+    /* A stepped edge, as on a woven rug. */
+    clip-path: polygon(0 0, calc(100% - 12px) 0, calc(100% - 12px) 25%, calc(100% - 6px) 25%, calc(100% - 6px) 50%, 100% 50%, calc(100% - 6px) 50%, calc(100% - 6px) 75%, calc(100% - 12px) 75%, calc(100% - 12px) 100%, 0 100%);
     font: inherit;
-    text-align: left;
+    font-weight: 600;
+    text-align: center;
     overflow-wrap: anywhere;
 }
 button.kilim-body {
     cursor: pointer;
 }
 button.kilim-body:hover {
-    background: var(--kilim-surface-hover);
+    filter: brightness(0.95);
 }
+/* Inside the shape: an outer outline would be cut off. */
 button.kilim-body:focus-visible {
-    outline: 2px solid var(--kilim-focus);
-    outline-offset: 1px;
+    outline: 2px solid var(--kilim-text);
+    outline-offset: -5px;
+}
+.kilim-done .kilim-body {
+    background: var(--kilim-tint);
+    color: var(--kilim-accent);
 }
 .kilim-upcoming .kilim-body {
     color: var(--kilim-text-weak);
 }
-/* A tint, not a thick outline: that would read as keyboard focus. */
 .kilim-current .kilim-body {
-    background: var(--slds-g-color-info-container-1, #d8e6fe);
-    color: var(--slds-g-color-on-info-1, #0b5cab);
-    border-color: currentColor;
-    font-weight: 600;
+    background: var(--kilim-accent);
+    color: var(--kilim-on-accent);
+}
+.kilim-current button.kilim-body:focus-visible {
+    outline-color: var(--kilim-on-accent);
 }
 .kilim-ended {
     display: inline-flex;
@@ -59,10 +67,6 @@ button.kilim-body:focus-visible {
     margin: var(--kilim-space-1) 0 0;
     padding: 0 var(--kilim-space-2);
     border-radius: var(--kilim-radius-pill);
-    font-weight: 600;
-}
-.kilim-won .kilim-body,
-.kilim-lost .kilim-body {
     font-weight: 600;
 }
 .kilim-won .kilim-body {
@@ -83,6 +87,5 @@ button.kilim-body:focus-visible {
     color: var(--slds-g-color-on-error-1, #b60554);
 }
 .kilim-state {
-    margin-left: auto;
     font-size: var(--kilim-font-small);
 }

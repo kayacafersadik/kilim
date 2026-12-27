@@ -1,6 +1,7 @@
 <template>
     <div class="kilim-header">
         <div class="kilim-top">
+            <span lwc:if={initials} class="kilim-initials" aria-hidden="true">{initials}</span>
             <div class="kilim-names">
                 <div class="kilim-line">
                     <h2>{title}</h2>

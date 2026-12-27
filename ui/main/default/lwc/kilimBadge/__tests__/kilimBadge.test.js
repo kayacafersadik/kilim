@@ -31,7 +31,7 @@ describe('c-kilim-badge', () => {
         const element = mount({ label: 'Invoice', variant });
         expect(find(element, '.kilim-badge').classList).toContain(`kilim-${variant}`);
         expect(find(element, '.kilim-mark').getAttribute('aria-hidden')).toBe('true');
-        expect(find(element, '.kilim-mark').textContent).not.toBe('');
+        expect(find(element, '.kilim-mark path').getAttribute('d')).toBeTruthy();
         expect(find(element, '.kilim-sr-only').textContent).toContain(name);
     });
 
