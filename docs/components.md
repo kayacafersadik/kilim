@@ -171,7 +171,7 @@ It only reports the choice; you filter the rows.
 
 ## Data list
 
-A sortable table. On a narrow screen each row becomes a block.
+A sortable table. On a narrow screen each row becomes a block. [Kilim Related List](../README.md#editable-related-list) uses it on record pages.
 
 ```html
 <c-kilim-data-list columns={columns} rows={rows} selectable clickable onrowclick={handleRow} onselectionchange={handleSelection}></c-kilim-data-list>
@@ -186,7 +186,8 @@ columns = [
 rows = [{ id: 'd1', name: 'Amber runner order', priority: 'High', value: 4200 }];
 ```
 
-- `type`: `text` (default), `number`, `date`, `badge`. `bar` draws a number against the largest one.
+- `type`: `text` (default), `number`, `date`, `datetime`, `checkbox`, `picklist`, `badge`. `bar` draws a number against the largest one.
+- `editable: true` (not on a badge column) puts a control in each cell: text (`multiline: true` for a text area), number, date, checkbox, or a picklist from `options`. A change fires `cellchange` `{ key, field, value, row }`, with `null` for an empty control; pass new `rows`, or `preventDefault()` to refuse. In a `clickable` list the first cell stays the button that opens the row.
 - `fill: true` on a badge column colours the whole cell. With `options: [{ label, value }]` the cell is a picker that fires `cellchange` `{ key, field, value, row }`; pass new `rows`, or `preventDefault()` to refuse.
 - `summary: true` adds a footer: the sum of a number column, or the share of each value of a badge column.
 - `tone` draws a stripe down the left side.

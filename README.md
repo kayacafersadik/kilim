@@ -20,9 +20,36 @@ Video, audio and images of a record, played on the record page. Read-only.
 
 ![The player on an Account record, with a video selected above the file list](docs/images/player.png)
 
+## Editable related list
+
+The children of a record on its record page, edited in place. Drag **Kilim Related List** onto the page and set:
+
+| Property | Value |
+|---|---|
+| Child object | API name, such as `Contact` |
+| Lookup field | the lookup on the child object that points to the record, such as `AccountId` |
+| Fields | API names, comma separated, such as `LastName,Email,Phone` (empty: the name) |
+| Rows | how many of the newest records, 50 by default, at most 200 |
+| Title | optional; the plural name of the object by default |
+
+Changed rows are kept until **Save** or **Cancel**. A row the org refuses (a validation rule, a required value, no access) stays changed and shows the org's message; the other rows are saved. The list reads and saves as the current user, so object, field and record access apply.
+
+```bash
+sf project deploy start --source-dir ui --source-dir records --target-org <alias>
+sf org assign permset --name Kilim_Related_List --target-org <alias>
+```
+
+Version 1 limits:
+
+- Editable: text, long text, email, phone, URL, number, currency, percent, date, checkbox and picklist fields.
+- Read-only: lookups (the related name is shown), date and time, multi-select picklists, dependent picklists, rich text (shown without formatting), formulas and other fields that cannot be updated. Address and location fields cannot be listed.
+- Fields the user cannot read are left out. If the user cannot edit the object, the list says so and is read-only.
+- Picklist values are not filtered by record type.
+- No adding or deleting records. Unsaved changes are lost when you leave the page.
+
 ## Building parts
 
-Thirteen components to use inside your own Lightning Web Components. They only show what you pass in and fire events; they read and write no records.
+Thirteen components to use inside your own Lightning Web Components. They only show what you pass in and fire events; they read and write no records. (The related list above, also in `records/`, does.)
 
 | Folder | Components | Needs |
 |---|---|---|
@@ -40,7 +67,7 @@ sf org assign permset --name Kilim_Showcase --target-org <alias>
 
 Then open the **Kilim Showcase** tab. Leave out `demo/` if you only want the parts.
 
-**Not in App Builder:** the thirteen components and the two helper modules are not exposed (`isExposed` is false), so you cannot drag them onto a page. Use them from your own component, for example `<c-kilim-badge label="Paid" variant="success"></c-kilim-badge>`; the properties and events are described in each component's script, and the demo shows them together. Only the showcase appears in App Builder.
+**Not in App Builder:** the thirteen components and the two helper modules are not exposed (`isExposed` is false), so you cannot drag them onto a page (the related list above is exposed). Use them from your own component, for example `<c-kilim-badge label="Paid" variant="success"></c-kilim-badge>`; the properties and events are described in each component's script, and the demo shows them together. Of these, only the showcase appears in App Builder.
 
 Good to know:
 
@@ -119,7 +146,7 @@ npm install
 npm test
 ```
 
-Apex tests are in `KilimPlayerControllerTest` and `KilimShelfControllerTest`.
+Apex tests are in `KilimPlayerControllerTest`, `KilimShelfControllerTest` and `KilimRelatedListControllerTest`.
 
 [Components](docs/components.md) · [Changes](CHANGELOG.md) · [What is next](ROADMAP.md)
 
