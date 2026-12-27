@@ -28,7 +28,7 @@ function mount() {
 }
 const find = (element, selector) => element.shadowRoot.querySelector(selector);
 const titles = (element) =>
-    [...element.shadowRoot.querySelectorAll('button.title')].map((b) => b.textContent);
+    [...element.shadowRoot.querySelectorAll('button.kilim-title')].map((b) => b.textContent);
 
 describe('c-kilim-record-player', () => {
     afterEach(() => {
@@ -42,7 +42,7 @@ describe('c-kilim-record-player', () => {
         expect(titles(element)).toEqual(['Intro', 'Chart']);
         expect(find(element, 'c-kilim-player')).toBeNull();
 
-        element.shadowRoot.querySelectorAll('button.title')[1].click();
+        element.shadowRoot.querySelectorAll('button.kilim-title')[1].click();
         await flush();
         expect(find(element, 'c-kilim-player').file.versionId).toBe('V2');
     });
@@ -59,7 +59,7 @@ describe('c-kilim-record-player', () => {
         const element = mount();
         getFiles.emit(playlist(TWO));
         await flush();
-        find(element, 'button.title').click();
+        find(element, 'button.kilim-title').click();
         await flush();
 
         element.recordId = '001000000000002';
@@ -77,7 +77,7 @@ describe('c-kilim-record-player', () => {
         const element = mount();
         getFiles.error({ message: 'You do not have access to this record.' });
         await flush();
-        expect(find(element, '.error').textContent).toContain('access');
+        expect(find(element, '.kilim-error').textContent).toContain('access');
         expect(find(element, 'lightning-spinner')).toBeNull();
         expect(titles(element)).toEqual([]);
     });

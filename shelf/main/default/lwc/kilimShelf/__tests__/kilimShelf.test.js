@@ -46,7 +46,7 @@ function mount() {
     return element;
 }
 const all = (element, selector) => [...element.shadowRoot.querySelectorAll(selector)];
-const titles = (element) => all(element, 'button.title').map((b) => b.textContent);
+const titles = (element) => all(element, 'button.kilim-title').map((b) => b.textContent);
 
 describe('c-kilim-shelf', () => {
     afterEach(() => {
@@ -59,9 +59,9 @@ describe('c-kilim-shelf', () => {
         getShelf.emit(shelf());
         await flush();
         expect(titles(element)).toEqual(['Contract', 'Scan']);
-        expect(all(element, 'button.folder .count').map((c) => c.textContent)).toEqual(['2', '1']);
+        expect(all(element, 'button.kilim-folder .kilim-count').map((c) => c.textContent)).toEqual(['2', '1']);
 
-        all(element, 'button.folder')[1].click();
+        all(element, 'button.kilim-folder')[1].click();
         await flush();
         expect(titles(element)).toEqual(['Scan']);
     });
@@ -70,19 +70,19 @@ describe('c-kilim-shelf', () => {
         const element = mount();
         getShelf.emit(shelf());
         await flush();
-        element.shadowRoot.querySelector('button.title').click();
+        element.shadowRoot.querySelector('button.kilim-title').click();
         await flush();
         const panel = () => element.shadowRoot.querySelector('c-kilim-player');
         expect(panel()).not.toBeNull();
 
-        all(element, 'button.folder')[1].click();
+        all(element, 'button.kilim-folder')[1].click();
         await flush();
         expect(panel()).toBeNull();
-        all(element, 'button.folder')[0].click();
+        all(element, 'button.kilim-folder')[0].click();
         await flush();
         expect(panel()).toBeNull();
 
-        element.shadowRoot.querySelector('button.title').click();
+        element.shadowRoot.querySelector('button.kilim-title').click();
         await flush();
         const search = element.shadowRoot.querySelector('lightning-input'); // the search box comes first
         search.value = 'scan';
@@ -101,7 +101,7 @@ describe('c-kilim-shelf', () => {
         await flush();
 
         element.shadowRoot
-            .querySelector('lightning-combobox.move')
+            .querySelector('lightning-combobox.kilim-move')
             .dispatchEvent(new CustomEvent('change', { detail: { value: 'f1' } }));
         await flush();
 
@@ -116,8 +116,8 @@ describe('c-kilim-shelf', () => {
         const element = mount();
         getShelf.emit(shelf());
         await flush();
-        element.shadowRoot.querySelector('li.row').dispatchEvent(new CustomEvent('dragstart'));
-        all(element, 'button.folder')[1].dispatchEvent(new CustomEvent('drop', { cancelable: true }));
+        element.shadowRoot.querySelector('li.kilim-row').dispatchEvent(new CustomEvent('dragstart'));
+        all(element, 'button.kilim-folder')[1].dispatchEvent(new CustomEvent('drop', { cancelable: true }));
         await flush();
 
         expect(moveFiles).toHaveBeenCalledWith({
@@ -153,22 +153,22 @@ describe('c-kilim-shelf', () => {
         const element = mount();
         getShelf.error({ message: 'You do not have access to this record.' });
         await flush();
-        expect(element.shadowRoot.querySelector('.error').textContent).toContain('access');
+        expect(element.shadowRoot.querySelector('.kilim-error').textContent).toContain('access');
     });
 
     it('does not carry unsaved details over to another file', async () => {
         const element = mount();
         getShelf.emit(shelf());
         await flush();
-        element.shadowRoot.querySelector('button.title').click();
+        element.shadowRoot.querySelector('button.kilim-title').click();
         await flush();
         const tags = () => element.shadowRoot.querySelector('lightning-input[data-field="tags"]');
         tags().value = 'typed';
         tags().dispatchEvent(new CustomEvent('change'));
 
-        all(element, 'button.folder')[1].click();
+        all(element, 'button.kilim-folder')[1].click();
         await flush();
-        element.shadowRoot.querySelector('button.title').click();
+        element.shadowRoot.querySelector('button.kilim-title').click();
         await flush();
         element.shadowRoot.querySelector('lightning-button[data-action="details"]').click();
         await flush();

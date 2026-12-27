@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '../../../../../..');
-const files = ['ui', 'flow', 'records', 'demo'].flatMap((folder) => {
+const files = ['ui', 'flow', 'records', 'demo', 'shelf', 'player'].flatMap((folder) => {
     const lwc = path.join(ROOT, folder, 'main/default/lwc');
     return fs.readdirSync(lwc).flatMap((component) =>
         fs
@@ -23,10 +23,10 @@ function classNames(file) {
     if (file.endsWith('.html')) {
         return [...source.matchAll(/\sclass="([^"]*)"/g)].flatMap((match) => match[1].split(/\s+/));
     }
-    // In scripts, classes are built in properties and getters whose name ends in "Class".
+    // In scripts, classes are built in properties and getters whose name ends in "Class", or in "css".
     // Compared strings are not class names.
     const code = source.replace(/[!=]== '[^']*'/g, '');
-    const values = [...code.matchAll(/\w+Class(?::|\(\)\s*\{\s*return)\s*([^\n]*)/g)].map((match) => match[1]);
+    const values = [...code.matchAll(/(?:\w+Class|\bcss)(?::|\(\)\s*\{\s*return)\s*([^\n]*)/g)].map((match) => match[1]);
     return values.flatMap((value) =>
         [...value.matchAll(/'([^']*)'|`([^`]*)`/g)].flatMap((match) =>
             (match[1] ?? match[2]).replace(/\$\{[^}]*\}/g, ' ').split(/\s+/)

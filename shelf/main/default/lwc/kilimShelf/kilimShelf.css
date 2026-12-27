@@ -1,16 +1,16 @@
 /* Colours come from SLDS 2 global hooks, so the org theme and dark themes apply. */
-.body {
+.kilim-body {
     position: relative;
     padding: 0 var(--slds-g-spacing-4, 1rem);
 }
-.toolbar {
+.kilim-toolbar {
     display: flex;
     flex-wrap: wrap;
     gap: var(--slds-g-spacing-2, 0.5rem);
     align-items: flex-end;
     margin-bottom: var(--slds-g-spacing-3, 0.75rem);
 }
-.toolbar lightning-input {
+.kilim-toolbar lightning-input {
     flex: 1 1 12rem;
 }
 ul {
@@ -18,8 +18,8 @@ ul {
     margin: 0 0 var(--slds-g-spacing-3, 0.75rem);
     padding: 0;
 }
-button.folder,
-button.title {
+button.kilim-folder,
+button.kilim-title {
     background: none;
     border: 0;
     color: inherit;
@@ -27,24 +27,24 @@ button.title {
     cursor: pointer;
     text-align: left;
 }
-button.folder {
+button.kilim-folder {
     display: flex;
     justify-content: space-between;
     width: 100%;
     padding: var(--slds-g-spacing-1, 0.25rem) var(--slds-g-spacing-2, 0.5rem);
     border-radius: var(--slds-g-radius-border-1, 0.125rem);
 }
-button.folder[aria-current='true'] {
+button.kilim-folder[aria-current='true'] {
     background: var(--slds-g-color-surface-container-2, #f3f3f3);
     font-weight: 700;
 }
-button.depth-2 {
+button.kilim-depth-2 {
     padding-left: var(--slds-g-spacing-5, 1.5rem);
 }
-button.depth-3 {
+button.kilim-depth-3 {
     padding-left: var(--slds-g-spacing-7, 2.5rem);
 }
-.row {
+.kilim-row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -52,42 +52,42 @@ button.depth-3 {
     padding: var(--slds-g-spacing-2, 0.5rem);
     border-bottom: 1px solid var(--slds-g-color-border-1, #e5e5e5);
 }
-.row.selected {
+.kilim-row.kilim-selected {
     background: var(--slds-g-color-surface-container-2, #f3f3f3);
 }
-button.title {
+button.kilim-title {
     font-weight: 600;
     padding: 0;
 }
-.meta {
+.kilim-meta {
     margin-left: auto;
     font-size: var(--slds-g-font-scale-neg-2, 0.75rem);
 }
-.badge {
+.kilim-badge {
     border-radius: 999px;
     padding: 0 var(--slds-g-spacing-2, 0.5rem);
     font-size: var(--slds-g-font-scale-neg-2, 0.75rem);
     border: 1px solid var(--slds-g-color-border-1, #e5e5e5);
 }
-.badge.type {
+.kilim-badge.kilim-type {
     background: var(--slds-g-color-accent-container-1, #0176d3);
     color: var(--slds-g-color-on-accent-1, #fff);
     border-color: transparent;
     min-width: 2.5rem;
     text-align: center;
 }
-.badge.category {
+.kilim-badge.kilim-category {
     background: var(--slds-g-color-success-container-1, #2e844a);
     color: var(--slds-g-color-on-success-1, #fff);
     border-color: transparent;
 }
-.error {
+.kilim-error {
     color: var(--slds-g-color-error-1, #ba0517);
 }
-.empty {
+.kilim-empty {
     padding: var(--slds-g-spacing-4, 1rem) 0;
     text-align: center;
 }
-.detail {
+.kilim-detail {
     margin-bottom: var(--slds-g-spacing-4, 1rem);
 }

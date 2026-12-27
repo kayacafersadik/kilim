@@ -1,32 +1,32 @@
 <template>
     <lightning-card title={label.player} icon-name="standard:file">
         <lightning-button-icon slot="actions" icon-name="utility:refresh" alternative-text={label.refresh} title={label.refresh} onclick={handleRefresh}></lightning-button-icon>
-        <div class="body">
+        <div class="kilim-body">
             <template lwc:if={loading}>
                 <lightning-spinner alternative-text={label.loadingFiles}></lightning-spinner>
             </template>
             <template lwc:if={errorMessage}>
-                <p class="error" role="alert">{errorMessage}</p>
+                <p class="kilim-error" role="alert">{errorMessage}</p>
             </template>
             <template lwc:if={playlist}>
                 <template lwc:if={selected}>
                     <h3>{selected.title}</h3>
                     <c-kilim-player file={selected}></c-kilim-player>
                 </template>
-                <ul class="files">
+                <ul class="kilim-files">
                     <template for:each={files} for:item="file">
                         <li key={file.documentId} class={file.css}>
-                            <span class="type">{file.extensionLabel}</span>
-                            <button type="button" class="title" data-id={file.documentId} aria-current={file.current} onclick={handleSelect}>{file.title}</button>
-                            <span class="meta">{file.sizeLabel}</span>
+                            <span class="kilim-type">{file.extensionLabel}</span>
+                            <button type="button" class="kilim-title" data-id={file.documentId} aria-current={file.current} onclick={handleSelect}>{file.title}</button>
+                            <span class="kilim-meta">{file.sizeLabel}</span>
                         </li>
                     </template>
                 </ul>
                 <template lwc:if={isEmpty}>
-                    <p class="note">{label.noFilesYet}</p>
+                    <p class="kilim-note">{label.noFilesYet}</p>
                 </template>
                 <template lwc:if={playlist.truncated}>
-                    <p class="note" role="status">{label.playerTruncated}</p>
+                    <p class="kilim-note" role="status">{label.playerTruncated}</p>
                 </template>
             </template>
         </div>
