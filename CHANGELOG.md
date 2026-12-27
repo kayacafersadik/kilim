@@ -1,9 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.5.0 — 2026-12-27
 
 - **Kilim Related List**: a record page component that lists child records and edits them in place, with the `Kilim_Related_List` permission set and Turkish texts.
 - Data list: editable cells (`editable`, `multiline`) and the `datetime`, `checkbox` and `picklist` column types.
+- Not tried for the related list: Turkish on screen, narrow screens, dark mode and the themes. Editing a sorted column can move the row, and unsaved changes are lost without a warning when you leave the page.
 
 ## 0.4.0 — 2026-12-27
 

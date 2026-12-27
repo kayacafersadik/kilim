@@ -6,7 +6,7 @@ A kilim is a woven rug: separate threads, one piece.
 
 **Site:** <https://kayacafersadik.github.io/kilim/>
 
-**Version 0.4.0.** Tried in a Developer Edition org and a scratch org, with made-up demo data.
+**Version 0.5.0.** Tried in a Developer Edition org and a scratch org, with made-up demo data.
 
 ## Shelf
 
@@ -135,6 +135,8 @@ Users whose language is Turkish see the screens and error messages in Turkish.
 - English, with optional Turkish. Component names in App Builder and permission set names stay English.
 
 ## Not tried yet
+
+For the editable related list (0.5.0): Turkish on screen, narrow screens, dark mode, the themes, and a user who is not an administrator.
 
 - A user who is not a system administrator, in the user interface (checked in Apex tests with `System.runAs` for a Standard User).
 - Phones and dark mode.

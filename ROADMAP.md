@@ -7,16 +7,16 @@ A piece ships when it is done. There are no dates.
 - Player and shelf for the files of a record (0.1.0).
 - Ten building parts (0.2.0, new look in 0.3.0).
 - A soft colour scale, three more parts (thirteen in all, see [components](docs/components.md)) and four themes (0.4.0).
+- Editable related list on a record page (0.5.0).
 - A [site](https://kayacafersadik.github.io/kilim/) with previews of every part.
 
 ## Next, in this order
 
-1. Editable related list.
-2. Colour rules for the data list and kanban.
-3. Warning banner on a record page.
-4. File shelf: columns, sorting and filters.
-5. Timeline filters.
-6. Kanban beyond 200 records.
+1. Colour rules for the data list and kanban.
+2. Warning banner on a record page.
+3. File shelf: columns, sorting and filters.
+4. Timeline filters.
+5. Kanban beyond 200 records.
 
 The order follows votes on Salesforce IdeaExchange, read on 27 December 2026.
 
