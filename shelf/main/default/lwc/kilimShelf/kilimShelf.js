@@ -159,6 +159,10 @@ export default class KilimShelf extends LightningElement {
     get selected() {
         return this.shelf?.files.find((file) => file.documentId === this.selectedId);
     }
+    get showMove() {
+        return this.canEdit && this.hasChecked;
+    }
+
     get hasChecked() {
         return this.checked.size > 0;
     }

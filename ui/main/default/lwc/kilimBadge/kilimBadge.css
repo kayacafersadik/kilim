@@ -14,7 +14,7 @@
     font-size: var(--kilim-font-small);
     font-weight: 600;
     line-height: 1.25rem;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
 }
 .kilim-mark {
     font-weight: 700;

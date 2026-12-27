@@ -27,6 +27,10 @@
                             </li>
                         </template>
                     </ul>
+                <!-- Below the list, so ticking a file does not push the rows down. -->
+                <template lwc:if={showMove}>
+                    <lightning-combobox class="kilim-move" label={checkedLabel} options={moveOptions} onchange={handleMove}></lightning-combobox>
+                </template>
                 </nav>
 
                 <template lwc:if={canEdit}>
@@ -38,9 +42,6 @@
                             <lightning-button label={label.deleteFolder} variant="destructive-text" onclick={handleDeleteFolder}></lightning-button>
                         </template>
                     </div>
-                    <template lwc:if={hasChecked}>
-                        <lightning-combobox class="kilim-move" label={checkedLabel} options={moveOptions} onchange={handleMove}></lightning-combobox>
-                    </template>
                 </template>
 
                 <ul class="kilim-files">

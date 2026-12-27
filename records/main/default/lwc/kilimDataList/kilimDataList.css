@@ -83,7 +83,7 @@ input:focus-visible {
 }
 
 /* Narrow: the headers become a row of sort buttons and each record a block of named values. */
-@media (max-width: 30rem) {
+@media (max-width: 40rem) {
     table,
     thead,
     tbody {
