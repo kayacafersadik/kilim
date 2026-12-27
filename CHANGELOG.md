@@ -2,10 +2,12 @@
 
 ## 0.4.0 — unreleased
 
-- Kilim dye colours in place of the org theme colour; badges are solid.
+- Four themes in `kilimThemes`: soft (the default), ledger, night and studio; the Showcase can switch between them. See `docs/design-language.md`.
+- A soft colour scale of eight tones (ground, ink, strong) in place of the org theme colour; see `docs/design-language.md`. Showcase lists it.
 - Data list: filled cells with a picker (`fill`, `options`, `cellchange`), column `summary` and a `tone` stripe.
-- Kanban: filled column headers (`tone`). Stat tile: titled card and `legend`.
-- Showcase: open and closed deals in their own lists.
+- Kanban: tinted column headers (`tone`). Stat tile: titled card and `legend`.
+- New parts: `kilimAvatar`, `kilimTabs`, `kilimQueue`. Stat tile: `mark`, `trend`, `tone`, `deltaVariant`. Kanban cards: `avatarName`, `owner`.
+- Showcase: open and closed deals in their own lists; tabs, a waiting queue and richer cards.
 
 ## 0.3.1 — 2026-12-27
 

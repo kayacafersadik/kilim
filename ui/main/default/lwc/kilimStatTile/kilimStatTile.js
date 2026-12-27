@@ -11,7 +11,7 @@ const DIRECTIONS = {
     flat: { mark: '▬', name: labelNoChange }
 };
 
-// Tones of the bar itself; any other name is a dye or a status.
+// Tones of the bar itself; any other name is a tone or a status.
 const PLAIN_TONES = ['accent', 'muted'];
 const isPresent = (value) => value !== undefined && value !== null && value !== '';
 
@@ -26,10 +26,35 @@ export default class KilimStatTile extends LightningElement {
     @api clickable = false;
     /** a short line under the number */
     @api note;
-    /** [{ value, tone, label }] drawn as a share bar; tone is accent (default), warning, muted or a dye name. Put the meaning in "note" or use "legend". */
+    /** [{ value, tone, label }] drawn as a share bar; tone is accent (default), warning, muted or a tone name. Put the meaning in "note" or use "legend". */
     @api segments;
     /** lists the labelled segments under the bar */
     @api legend = false;
+    /** one or two characters shown beside the number, on "tone" */
+    @api mark;
+    /** a tone or a status for "mark" and "trend" */
+    @api tone = 'indigo';
+    /** numbers drawn as small bars, oldest first. Decoration: say the change with "delta". */
+    @api trend;
+    /** success, error or another status; without it a delta has no colour */
+    @api deltaVariant;
+
+    get symbolClass() {
+        return `kilim-symbol kilim-tone-${toneOf(this.tone)}`;
+    }
+    get sparkClass() {
+        return `kilim-spark kilim-tone-${toneOf(this.tone)}`;
+    }
+    get deltaClass() {
+        return this.deltaVariant ? `kilim-delta kilim-colored kilim-tone-${toneOf(this.deltaVariant)}` : 'kilim-delta';
+    }
+    get spark() {
+        const values = (this.trend || []).map((value) => Math.max(Number(value) || 0, 0));
+        const top = Math.max(...values, 0);
+        return values.length
+            ? values.map((value, index) => ({ key: `point-${index}`, style: `height: ${top ? Math.round((value / top) * 100) : 0}%` }))
+            : undefined;
+    }
 
     get keys() {
         const named = this.legend ? (this.segments || []).filter((segment) => segment.label) : [];
@@ -66,7 +91,8 @@ export default class KilimStatTile extends LightningElement {
         return DIRECTIONS[this.deltaDirection];
     }
     get tileClass() {
-        return this.link || this.clickable ? 'kilim-tile kilim-active' : 'kilim-tile';
+        const tile = this.link || this.clickable ? 'kilim-tile kilim-active' : 'kilim-tile';
+        return `${tile} kilim-tone-${toneOf(this.tone)}`;
     }
     get link() {
         return safeHref(this.href);

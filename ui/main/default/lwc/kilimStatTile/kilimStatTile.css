@@ -9,7 +9,7 @@
     flex-direction: column;
     height: 100%;
     box-sizing: border-box;
-    background: var(--kilim-surface);
+    background: color-mix(in srgb, var(--kilim-tone) var(--kilim-theme-tile-mix, 0%), var(--kilim-surface));
     /* A page can join tiles into one strip with these two. */
     border: var(--kilim-tile-border, 1px solid var(--kilim-border));
     border-radius: var(--kilim-tile-radius, var(--kilim-radius-panel));
@@ -21,17 +21,20 @@
 .kilim-bar {
     display: flex;
     gap: 2px;
-    height: 0.875rem;
+    height: var(--kilim-theme-bar-height, 0.875rem);
+    -webkit-mask-image: var(--kilim-theme-bar-mask, none);
+    mask-image: var(--kilim-theme-bar-mask, none);
     margin: var(--kilim-space-2) 0 var(--kilim-space-1);
     overflow: hidden;
     border-radius: var(--kilim-radius);
-    background: var(--kilim-sunk);
+    background: var(--kilim-theme-bar-ground, var(--kilim-sunk));
 }
 .kilim-part {
     flex-basis: 0;
-    background: var(--kilim-tone, var(--kilim-accent));
+    background: var(--kilim-tone-strong, var(--kilim-accent));
 }
 .kilim-label {
+    font-family: var(--kilim-font-head);
     font-size: var(--kilim-font-small);
     padding: var(--kilim-space-2) var(--kilim-space-4);
     border-bottom: 1px solid var(--kilim-border);
@@ -59,7 +62,7 @@
     height: 0.5rem;
     margin-right: var(--kilim-space-1);
     border-radius: 2px;
-    background: var(--kilim-tone);
+    background: var(--kilim-tone-strong);
 }
 /* Lighter to darker, so neighbouring parts can be told apart. */
 .kilim-part.kilim-accent:nth-child(4n + 1) {
@@ -72,7 +75,7 @@
     opacity: 0.75;
 }
 .kilim-part.kilim-warning {
-    background: var(--kilim-saffron);
+    background: var(--kilim-saffron-strong);
 }
 .kilim-part.kilim-muted {
     background: transparent;
@@ -82,7 +85,44 @@
     color: var(--kilim-text-weak);
     font-size: var(--kilim-font-small);
 }
+.kilim-head {
+    display: flex;
+    align-items: center;
+    gap: var(--kilim-space-3);
+}
+.kilim-symbol {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: var(--kilim-radius-panel);
+    background: var(--kilim-tone);
+    color: var(--kilim-on-tone);
+    font-weight: 700;
+}
+.kilim-spark {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 2rem;
+    margin-left: auto;
+}
+.kilim-spark span {
+    width: 0.3125rem;
+    border-radius: 2px;
+    background: var(--kilim-tone-strong);
+}
+.kilim-delta.kilim-colored {
+    align-self: flex-start;
+    padding: 0 var(--kilim-space-2);
+    border-radius: var(--kilim-radius);
+    background: var(--kilim-tone);
+    color: var(--kilim-on-tone);
+    font-weight: 600;
+}
 .kilim-value {
+    font-family: var(--kilim-font-head);
     font-size: var(--slds-g-font-scale-6, 1.75rem);
     font-weight: 700;
     font-variant-numeric: tabular-nums;

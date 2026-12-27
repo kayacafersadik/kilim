@@ -2,7 +2,15 @@
     <div class={tileClass}>
         <span class="kilim-label">{label}</span>
         <span class="kilim-body">
-        <span class="kilim-value">{value}</span>
+        <span class="kilim-head">
+            <span lwc:if={mark} class={symbolClass} aria-hidden="true">{mark}</span>
+            <span class="kilim-value">{value}</span>
+            <span lwc:if={spark} class={sparkClass} aria-hidden="true">
+                <template for:each={spark} for:item="point">
+                    <span key={point.key} style={point.style}></span>
+                </template>
+            </span>
+        </span>
         <span lwc:if={bar} class="kilim-bar" aria-hidden="true">
             <template for:each={bar} for:item="part">
                 <span key={part.key} class={part.partClass} style={part.style}></span>
@@ -14,7 +22,7 @@
             </template>
         </ul>
         <span lwc:if={note} class="kilim-note">{note}</span>
-        <span lwc:if={hasDelta} class="kilim-delta">
+        <span lwc:if={hasDelta} class={deltaClass}>
             <template lwc:if={direction}>
                 <span class="kilim-mark" aria-hidden="true">{direction.mark}</span>
                 <span class="kilim-sr-only">{direction.name}: </span>

@@ -50,7 +50,7 @@ export default class KilimDataList extends LightningElement {
     @api clickable = false;
     @api emptyTitle = labelNoRecords;
     @api emptyText;
-    /** A dye name; draws a stripe down the left side. */
+    /** A tone name; draws a stripe down the left side. */
     @api tone;
 
     _rows = [];

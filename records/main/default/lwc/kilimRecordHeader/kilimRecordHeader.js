@@ -1,5 +1,5 @@
 import { LightningElement, api } from 'lwc';
-import { formatDate, formatNumber, safeHref } from 'c/kilimFormat';
+import { formatDate, formatNumber, safeHref, initialsOf } from 'c/kilimFormat';
 import labelActions from '@salesforce/label/c.Kilim_Actions';
 
 const FORMATS = { date: formatDate, number: formatNumber };
@@ -24,12 +24,7 @@ export default class KilimRecordHeader extends LightningElement {
 
     /** Up to two letters from the title, as a small mark beside it. */
     get initials() {
-        return String(this.title || '')
-            .split(/\s+/)
-            .filter(Boolean)
-            .slice(0, 2)
-            .map((word) => Array.from(word)[0].toLocaleUpperCase())
-            .join('');
+        return initialsOf(this.title);
     }
     get viewFields() {
         return (this.fields || []).map((field, index) => ({

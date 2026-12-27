@@ -21,9 +21,19 @@
                             ondragend={handleDragEnd}
                             ondrop={handleDrop}
                         >
-                            <span class="kilim-title">{card.title}</span>
+                            <span class="kilim-name">
+                                <c-kilim-avatar lwc:if={card.avatarName} name={card.avatarName} tone={card.tone}></c-kilim-avatar>
+                                <span class="kilim-title">{card.title}</span>
+                            </span>
                             <span lwc:if={card.subtitle} class="kilim-subtitle">{card.subtitle}</span>
-                            <c-kilim-badge lwc:if={card.badgeLabel} label={card.badgeLabel} variant={card.badgeVariant}></c-kilim-badge>
+                            <span lwc:if={card.owner} class="kilim-owner">
+                                <c-kilim-avatar name={card.owner} tone="stone"></c-kilim-avatar>
+                                <span class="kilim-owner-name">{card.owner}</span>
+                                <c-kilim-badge lwc:if={card.badgeLabel} label={card.badgeLabel} variant={card.badgeVariant}></c-kilim-badge>
+                            </span>
+                            <template lwc:else>
+                                <c-kilim-badge lwc:if={card.badgeLabel} label={card.badgeLabel} variant={card.badgeVariant}></c-kilim-badge>
+                            </template>
                             <span class="kilim-moves">
                                 <template for:each={card.moves} for:item="move">
                                     <button

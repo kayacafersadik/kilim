@@ -112,4 +112,11 @@
         <shortDescription>Kilim ApprovalEmptyTitle</shortDescription>
         <value>No approvers</value>
     </labels>
+    <labels>
+        <fullName>Kilim_NothingWaiting</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim NothingWaiting</shortDescription>
+        <value>Nothing is waiting for you</value>
+    </labels>
 </CustomLabels>

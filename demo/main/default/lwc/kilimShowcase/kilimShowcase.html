@@ -1,12 +1,16 @@
 <template>
-    <div class="kilim-page">
+    <div class={pageClass}>
         <p class="kilim-note">Every Kilim part with made-up data. Nothing is saved; reloading the page starts again.</p>
 
+        <c-kilim-tabs tabs={themes} value={theme} label="Theme" onselect={handleTheme}></c-kilim-tabs>
+
+        <c-kilim-tabs tabs={views} value={view} label="View" onselect={handleView}></c-kilim-tabs>
+
         <section class="kilim-tiles">
-            <c-kilim-stat-tile label="Open deals" value={openCount} segments={countByStage} legend clickable onselect={clearFilters}></c-kilim-stat-tile>
-            <c-kilim-stat-tile label="Open value" value={openValue} segments={valueByStage} note={valueNote}></c-kilim-stat-tile>
-            <c-kilim-stat-tile label="High priority" value={highCount} segments={highShare} note={highNote} clickable onselect={showHigh}></c-kilim-stat-tile>
-            <c-kilim-stat-tile label="Won" value={wonCount} note={wonNote} delta={wonDelta} delta-direction={wonDirection}></c-kilim-stat-tile>
+            <c-kilim-stat-tile label="Open deals" value={openCount} mark="#" tone="indigo" trend={countTrend} segments={countByStage} legend clickable onselect={clearFilters}></c-kilim-stat-tile>
+            <c-kilim-stat-tile label="Open value" value={openValue} mark="Σ" tone="teal" trend={valueTrend} segments={valueByStage} note={valueNote}></c-kilim-stat-tile>
+            <c-kilim-stat-tile label="High priority" value={highCount} mark="!" tone="madder" segments={highShare} note={highNote} clickable onselect={showHigh}></c-kilim-stat-tile>
+            <c-kilim-stat-tile label="Won" value={wonCount} note={wonNote} delta={wonDelta} delta-direction={wonDirection} delta-variant="success" mark="✓" tone="green"></c-kilim-stat-tile>
         </section>
 
         <section class="kilim-record">
@@ -28,52 +32,69 @@
             ></c-kilim-stage-path>
         </section>
 
-        <div class="kilim-columns">
-            <div class="kilim-main">
         <section>
-            <h2>List</h2>
-            <c-kilim-filter-bar
-                filters={filterDefinitions}
-                search={search}
-                values={filters}
-                onchange={handleFilter}
-            ></c-kilim-filter-bar>
-            <p class="kilim-selection" role="status">{selectionText}</p>
-            <c-kilim-empty-state
-                lwc:if={noMatch}
-                class="kilim-no-match"
-                title="No deal matches the filters"
-                text="Change the search or remove a filter."
-                action-label="Clear filters"
-                onaction={clearFilters}
-            ></c-kilim-empty-state>
-            <template lwc:else>
-                <template for:each={groups} for:item="group">
-                    <div key={group.key}>
-                        <h3 class={group.headingClass}>{group.title} <span>{group.count}</span></h3>
-                        <c-kilim-data-list
-                            columns={columns}
-                            rows={group.rows}
-                            label={group.title}
-                            tone={group.tone}
-                            selected-keys={selectedKeys}
-                            selectable
-                            clickable
-                            onrowclick={handleRow}
-                            onselectionchange={handleSelection}
-                            oncellchange={handleCell}
-                        ></c-kilim-data-list>
-                    </div>
+            <h2>Colours</h2>
+            <ul class="kilim-swatches">
+                <template for:each={swatches} for:item="swatch">
+                    <li key={swatch.name} class={swatch.swatchClass}><span>{swatch.name}</span><i></i></li>
                 </template>
-            </template>
+            </ul>
         </section>
 
-        <section>
-            <h2>Board</h2>
-            <c-kilim-kanban columns={board} onmove={handleMove}></c-kilim-kanban>
-        </section>
+        <div class="kilim-columns">
+            <div class="kilim-main">
+        <template lwc:if={showList}>
+            <section>
+                <h2>List</h2>
+                <c-kilim-filter-bar
+                    filters={filterDefinitions}
+                    search={search}
+                    values={filters}
+                    onchange={handleFilter}
+                ></c-kilim-filter-bar>
+                <p class="kilim-selection" role="status">{selectionText}</p>
+                <c-kilim-empty-state
+                    lwc:if={noMatch}
+                    class="kilim-no-match"
+                    title="No deal matches the filters"
+                    text="Change the search or remove a filter."
+                    action-label="Clear filters"
+                    onaction={clearFilters}
+                ></c-kilim-empty-state>
+                <template lwc:else>
+                    <template for:each={groups} for:item="group">
+                        <div key={group.key}>
+                            <h3 class={group.headingClass}>{group.title} <span>{group.count}</span></h3>
+                            <c-kilim-data-list
+                                columns={columns}
+                                rows={group.rows}
+                                label={group.title}
+                                tone={group.tone}
+                                selected-keys={selectedKeys}
+                                selectable
+                                clickable
+                                onrowclick={handleRow}
+                                onselectionchange={handleSelection}
+                                oncellchange={handleCell}
+                            ></c-kilim-data-list>
+                        </div>
+                    </template>
+                </template>
+            </section>
+        </template>
+
+        <template lwc:if={showBoard}>
+            <section>
+                <h2>Board</h2>
+                <c-kilim-kanban columns={board} onmove={handleMove}></c-kilim-kanban>
+            </section>
+        </template>
             </div>
             <div class="kilim-side">
+            <section>
+                <h2>Waiting for you</h2>
+                <c-kilim-queue items={queue} onaction={handleQueue}></c-kilim-queue>
+            </section>
             <section>
                 <h2>Approvals</h2>
                 <c-kilim-approval-steps

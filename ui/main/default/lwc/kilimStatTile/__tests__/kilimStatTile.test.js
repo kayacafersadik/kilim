@@ -94,3 +94,32 @@ describe('c-kilim-stat-tile', () => {
         expect(find(element, '.kilim-part')).toBeNull();
     });
 });
+
+describe('c-kilim-stat-tile trend', () => {
+    afterEach(() => {
+        document.body.innerHTML = '';
+    });
+
+    it('draws a mark in its tone and a trend as decoration', () => {
+        const element = mount({ label: 'Revenue', value: 10, mark: '₺', tone: 'teal', trend: [5, 10, 'x'] });
+        expect(find(element, '.kilim-symbol').textContent).toBe('₺');
+        expect(find(element, '.kilim-symbol').classList).toContain('kilim-tone-teal');
+        expect(find(element, '.kilim-symbol').getAttribute('aria-hidden')).toBe('true');
+        const bars = [...element.shadowRoot.querySelectorAll('.kilim-spark span')];
+        expect(bars.map((bar) => bar.getAttribute('style'))).toEqual(['height: 50%', 'height: 100%', 'height: 0%']);
+        expect(find(element, '.kilim-spark').getAttribute('aria-hidden')).toBe('true');
+    });
+
+    it('colours a delta only when asked to', () => {
+        const plain = mount({ label: 'Cases', value: 3, delta: '2', deltaDirection: 'up' });
+        expect(find(plain, '.kilim-delta').className).toBe('kilim-delta');
+        const good = mount({ label: 'Sales', value: 3, delta: '2', deltaDirection: 'up', deltaVariant: 'success' });
+        expect(find(good, '.kilim-delta').classList).toContain('kilim-tone-green');
+    });
+
+    it('has no mark or trend unless given', () => {
+        const element = mount({ label: 'Cases', value: 3, trend: [] });
+        expect(find(element, '.kilim-symbol')).toBeNull();
+        expect(find(element, '.kilim-spark')).toBeNull();
+    });
+});

@@ -11,7 +11,7 @@ const STAGES = [
 ];
 const STAGE_TONES = { new: 'indigo', qualified: 'teal', proposal: 'plum', negotiation: 'walnut', won: 'green', lost: 'madder' };
 
-// Dye names, not statuses: a high priority is not an error.
+// Tone names, not statuses: a high priority is not an error.
 const PRIORITY_VARIANTS = { High: 'madder', Medium: 'saffron', Low: 'stone' };
 const OUTCOMES = {
     won: { label: 'Won', variant: 'success' },
@@ -23,6 +23,24 @@ const GROUPS = [
     { key: 'won', title: 'Closed won', tone: 'green', headingClass: 'kilim-group kilim-won-group' },
     { key: 'lost', title: 'Closed lost', tone: 'madder', headingClass: 'kilim-group kilim-lost-group' }
 ];
+
+const SWATCHES = ['indigo', 'teal', 'plum', 'walnut', 'green', 'madder', 'saffron', 'stone'].map((name) => ({
+    name,
+    swatchClass: `kilim-swatch kilim-tone-${name}`
+}));
+
+const THEMES = [
+    { value: 'soft', label: 'Soft' },
+    { value: 'ledger', label: 'Ledger' },
+    { value: 'night', label: 'Night' },
+    { value: 'studio', label: 'Studio' }
+];
+const VIEWS = [
+    { value: 'all', label: 'Everything' },
+    { value: 'list', label: 'List' },
+    { value: 'board', label: 'Board' }
+];
+const OWNERS = { d1: 'Ada Lee', d2: 'Ben Cole', d3: 'Ada Lee', d4: 'Cem Demir', d5: 'Ben Cole' };
 
 const FILTERS = [
     { name: 'stage', label: 'Stage', options: STAGES },
@@ -75,6 +93,13 @@ const history = () => [
 /** Every Kilim part on one page, with made-up data. */
 export default class KilimShowcase extends LightningElement {
     stages = STAGES;
+    swatches = SWATCHES;
+    views = VIEWS;
+    themes = THEMES;
+    theme = 'soft';
+    // Made-up history for the small bars.
+    countTrend = [3, 4, 4, 6, 5, 5, 5];
+    valueTrend = [21, 26, 30, 28, 36, 41, 44];
     filterDefinitions = FILTERS;
     columns = COLUMNS;
 
@@ -87,6 +112,7 @@ export default class KilimShowcase extends LightningElement {
     selectedKeys;
     currentId;
     count;
+    view;
 
     connectedCallback() {
         this.reset();
@@ -101,6 +127,7 @@ export default class KilimShowcase extends LightningElement {
         this.selectedKeys = [];
         this.currentId = 'd4';
         this.count = 0;
+        this.view = 'all';
     }
 
     get visibleDeals() {
@@ -137,10 +164,33 @@ export default class KilimShowcase extends LightningElement {
                     id: deal.id,
                     title: deal.name,
                     subtitle: formatNumber(deal.value),
+                    avatarName: deal.name,
+                    owner: OWNERS[deal.id],
                     badgeLabel: OUTCOMES[deal.outcome]?.label ?? deal.priority,
                     badgeVariant: OUTCOMES[deal.outcome]?.variant ?? PRIORITY_VARIANTS[deal.priority]
                 }))
         }));
+    }
+
+    get pageClass() {
+        return `kilim-page kilim-theme kilim-theme-${this.theme}`;
+    }
+    get showList() {
+        return this.view !== 'board';
+    }
+    get showBoard() {
+        return this.view !== 'list';
+    }
+    /** The next approval, then the open deals with a high priority. */
+    get queue() {
+        const approver = this.approvers.find((step) => step.status === 'pending');
+        const approval = approver
+            ? [{ id: approver.id, title: approver.name, subtitle: 'Approval is waiting', tone: 'walnut', actionLabel: 'Approve', primary: true }]
+            : [];
+        const high = this.openDeals
+            .filter((deal) => deal.priority === 'High')
+            .map((deal) => ({ id: deal.id, title: deal.name, subtitle: `High priority, ${formatNumber(deal.value)}`, tone: 'plum', actionLabel: 'Open' }));
+        return [...approval, ...high];
     }
 
     get current() {
@@ -257,6 +307,21 @@ export default class KilimShowcase extends LightningElement {
     showHigh() {
         this.search = '';
         this.filters = { priority: 'High' };
+    }
+
+    handleTheme(event) {
+        this.theme = event.detail.value;
+    }
+    handleView(event) {
+        this.view = event.detail.value;
+    }
+    handleQueue(event) {
+        const { id } = event.detail;
+        if (this.approvers.some((step) => step.id === id)) {
+            this.decide(id, 'approved', 'approved');
+        } else {
+            this.currentId = id;
+        }
     }
 
     handleRow(event) {

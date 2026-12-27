@@ -1,0 +1,10 @@
+<template>
+    <div class="kilim-tabs" role="group" aria-label={label}>
+        <template for:each={buttons} for:item="tab" for:index="index">
+            <button key={tab.value} type="button" data-index={index} aria-pressed={tab.pressed} onclick={handleClick}>
+                <span>{tab.label}</span>
+                <span lwc:if={tab.hasCount} class="kilim-count">{tab.count}</span>
+            </button>
+        </template>
+    </div>
+</template>

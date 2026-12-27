@@ -1,4 +1,5 @@
 @import 'c/kilimTokens';
+@import 'c/kilimThemes';
 
 :host {
     display: block;
@@ -17,6 +18,11 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--kilim-space-3);
+}
+h2,
+h3 {
+    font-family: var(--kilim-font-head);
+    color: var(--kilim-text);
 }
 h2 {
     margin-bottom: var(--kilim-space-2);
@@ -43,14 +49,39 @@ h2 {
     font-size: var(--kilim-font-small);
     font-weight: 400;
 }
+.kilim-swatches {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(7rem, 100%), 1fr));
+    gap: var(--kilim-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.kilim-swatch {
+    overflow: hidden;
+    border: 1px solid var(--kilim-border);
+    border-radius: var(--kilim-radius-panel);
+}
+.kilim-swatch span {
+    display: block;
+    padding: var(--kilim-space-2);
+    background: var(--kilim-tone);
+    color: var(--kilim-on-tone);
+    font-weight: 600;
+}
+.kilim-swatch i {
+    display: block;
+    height: 0.5rem;
+    background: var(--kilim-tone-strong);
+}
 .kilim-open-group {
-    color: var(--kilim-indigo);
+    color: var(--kilim-indigo-ink);
 }
 .kilim-won-group {
-    color: var(--kilim-green);
+    color: var(--kilim-green-ink);
 }
 .kilim-lost-group {
-    color: var(--kilim-madder);
+    color: var(--kilim-madder-ink);
 }
 .kilim-columns {
     display: flex;

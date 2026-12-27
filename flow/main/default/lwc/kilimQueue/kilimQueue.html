@@ -1,0 +1,15 @@
+<template>
+    <p lwc:if={isEmpty} class="kilim-none">{emptyText}</p>
+    <ul lwc:else>
+        <template for:each={rows} for:item="row" for:index="index">
+            <li key={row.id}>
+                <span class={row.markClass} aria-hidden="true">{row.mark}</span>
+                <span class="kilim-text">
+                    <span class="kilim-title">{row.title}</span>
+                    <span lwc:if={row.subtitle} class="kilim-subtitle">{row.subtitle}</span>
+                </span>
+                <button lwc:if={row.actionLabel} type="button" class={row.buttonClass} data-index={index} aria-label={row.actionName} onclick={handleAction}>{row.actionLabel}</button>
+            </li>
+        </template>
+    </ul>
+</template>

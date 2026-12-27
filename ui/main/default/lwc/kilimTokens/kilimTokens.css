@@ -1,27 +1,44 @@
 /* Kilim design tokens: @import 'c/kilimTokens'; See docs/design-language.md. */
-:host {
-    --kilim-surface: var(--slds-g-color-surface-container-1, #fff);
-    --kilim-surface-hover: var(--slds-g-color-surface-container-2, #f3f3f3);
-    --kilim-text: var(--slds-g-color-on-surface-2, #2e2e2e);
-    --kilim-text-weak: var(--slds-g-color-on-surface-1, #5c5c5c);
-    --kilim-border: var(--slds-g-color-border-1, #c9c9c9);
-    --kilim-focus: var(--slds-g-color-accent-1, #066afe);
-    --kilim-radius: var(--slds-g-radius-border-1, 0.25rem);
-    --kilim-radius-panel: var(--slds-g-radius-border-2, 0.5rem);
-    /* Kilim dyes. Fixed, so a state keeps its colour in every org theme. */
-    --kilim-indigo: #2f4b7c;
-    --kilim-teal: #3f6b62;
-    --kilim-plum: #7c4a63;
-    --kilim-walnut: #7a5234;
-    --kilim-green: #4d6b35;
-    --kilim-madder: #9b3a2c;
-    --kilim-saffron: #d99a2b;
-    --kilim-stone: #6b6459;
-    --kilim-accent: var(--kilim-indigo);
-    --kilim-on-accent: #fff;
+:host,
+.kilim-theme {
+    --kilim-surface: var(--kilim-theme-surface, var(--slds-g-color-surface-container-1, #fff));
+    --kilim-surface-hover: var(--kilim-theme-surface-hover, var(--slds-g-color-surface-container-2, #f3f3f3));
+    --kilim-text: var(--kilim-theme-text, var(--slds-g-color-on-surface-2, #2e2e2e));
+    --kilim-text-weak: var(--kilim-theme-text-weak, var(--slds-g-color-on-surface-1, #5c5c5c));
+    --kilim-border: var(--kilim-theme-border, var(--slds-g-color-border-1, #c9c9c9));
+    --kilim-focus: var(--kilim-theme-focus, var(--slds-g-color-accent-1, #066afe));
+    --kilim-radius: var(--kilim-theme-radius, var(--slds-g-radius-border-1, 0.25rem));
+    --kilim-radius-panel: var(--kilim-theme-radius-panel, var(--slds-g-radius-border-2, 0.5rem));
+    /* The Kilim scale, fixed in every org theme: a soft ground, an ink that reads on it, a strong tone for bars and stripes. */
+    --kilim-indigo-soft: var(--kilim-theme-indigo-soft, #dbeafe);
+    --kilim-indigo-ink: var(--kilim-theme-indigo-ink, #1e3a8a);
+    --kilim-indigo-strong: var(--kilim-theme-indigo-strong, #3b82f6);
+    --kilim-teal-soft: var(--kilim-theme-teal-soft, #cffafe);
+    --kilim-teal-ink: var(--kilim-theme-teal-ink, #155e75);
+    --kilim-teal-strong: var(--kilim-theme-teal-strong, #0891b2);
+    --kilim-plum-soft: var(--kilim-theme-plum-soft, #ede9fe);
+    --kilim-plum-ink: var(--kilim-theme-plum-ink, #5b21b6);
+    --kilim-plum-strong: var(--kilim-theme-plum-strong, #8b5cf6);
+    --kilim-walnut-soft: var(--kilim-theme-walnut-soft, #ffedd5);
+    --kilim-walnut-ink: var(--kilim-theme-walnut-ink, #9a3412);
+    --kilim-walnut-strong: var(--kilim-theme-walnut-strong, #ea7a2f);
+    --kilim-green-soft: var(--kilim-theme-green-soft, #dcfce7);
+    --kilim-green-ink: var(--kilim-theme-green-ink, #166534);
+    --kilim-green-strong: var(--kilim-theme-green-strong, #22a05a);
+    --kilim-madder-soft: var(--kilim-theme-madder-soft, #fee2e2);
+    --kilim-madder-ink: var(--kilim-theme-madder-ink, #991b1b);
+    --kilim-madder-strong: var(--kilim-theme-madder-strong, #e5534b);
+    --kilim-saffron-soft: var(--kilim-theme-saffron-soft, #fef3c7);
+    --kilim-saffron-ink: var(--kilim-theme-saffron-ink, #854d0e);
+    --kilim-saffron-strong: var(--kilim-theme-saffron-strong, #d99a06);
+    --kilim-stone-soft: var(--kilim-theme-stone-soft, #eef0f3);
+    --kilim-stone-ink: var(--kilim-theme-stone-ink, #434a58);
+    --kilim-stone-strong: var(--kilim-theme-stone-strong, #8a94a6);
+    --kilim-accent: var(--kilim-theme-accent, #2563eb);
+    --kilim-on-accent: var(--kilim-theme-on-accent, #fff);
     --kilim-tint: color-mix(in srgb, var(--kilim-accent) 12%, var(--kilim-surface));
-    --kilim-sunk: var(--slds-g-color-surface-container-2, #f3f3f3);
-    --kilim-radius-pill: var(--slds-g-radius-border-pill, 15rem);
+    --kilim-sunk: var(--kilim-theme-sunk, var(--slds-g-color-surface-container-2, #f3f3f3));
+    --kilim-radius-pill: var(--kilim-theme-radius-pill, var(--slds-g-radius-border-pill, 15rem));
     --kilim-space-1: var(--slds-g-spacing-1, 0.25rem);
     --kilim-space-2: var(--slds-g-spacing-2, 0.5rem);
     --kilim-space-3: var(--slds-g-spacing-3, 0.75rem);
@@ -30,6 +47,7 @@
     --kilim-font: var(--slds-g-font-scale-base, 0.8125rem);
     --kilim-font-title: var(--slds-g-font-scale-2, 1rem);
     --kilim-font-value: var(--slds-g-font-scale-4, 1.5rem);
+    --kilim-font-head: var(--kilim-theme-font-head, var(--slds-g-font-family-base, system-ui, sans-serif));
     color: var(--kilim-text);
     font-size: var(--kilim-font);
 }
@@ -42,34 +60,42 @@
     white-space: nowrap;
 }
 .kilim-tone-indigo {
-    --kilim-tone: var(--kilim-indigo);
-    --kilim-on-tone: #fff;
+    --kilim-tone: var(--kilim-indigo-soft);
+    --kilim-on-tone: var(--kilim-indigo-ink);
+    --kilim-tone-strong: var(--kilim-indigo-strong);
 }
 .kilim-tone-teal {
-    --kilim-tone: var(--kilim-teal);
-    --kilim-on-tone: #fff;
+    --kilim-tone: var(--kilim-teal-soft);
+    --kilim-on-tone: var(--kilim-teal-ink);
+    --kilim-tone-strong: var(--kilim-teal-strong);
 }
 .kilim-tone-plum {
-    --kilim-tone: var(--kilim-plum);
-    --kilim-on-tone: #fff;
+    --kilim-tone: var(--kilim-plum-soft);
+    --kilim-on-tone: var(--kilim-plum-ink);
+    --kilim-tone-strong: var(--kilim-plum-strong);
 }
 .kilim-tone-walnut {
-    --kilim-tone: var(--kilim-walnut);
-    --kilim-on-tone: #fff;
+    --kilim-tone: var(--kilim-walnut-soft);
+    --kilim-on-tone: var(--kilim-walnut-ink);
+    --kilim-tone-strong: var(--kilim-walnut-strong);
 }
 .kilim-tone-green {
-    --kilim-tone: var(--kilim-green);
-    --kilim-on-tone: #fff;
+    --kilim-tone: var(--kilim-green-soft);
+    --kilim-on-tone: var(--kilim-green-ink);
+    --kilim-tone-strong: var(--kilim-green-strong);
 }
 .kilim-tone-madder {
-    --kilim-tone: var(--kilim-madder);
-    --kilim-on-tone: #fff;
+    --kilim-tone: var(--kilim-madder-soft);
+    --kilim-on-tone: var(--kilim-madder-ink);
+    --kilim-tone-strong: var(--kilim-madder-strong);
 }
 .kilim-tone-saffron {
-    --kilim-tone: var(--kilim-saffron);
-    --kilim-on-tone: #231a05;
+    --kilim-tone: var(--kilim-saffron-soft);
+    --kilim-on-tone: var(--kilim-saffron-ink);
+    --kilim-tone-strong: var(--kilim-saffron-strong);
 }
 .kilim-tone-stone {
-    --kilim-tone: var(--kilim-stone);
-    --kilim-on-tone: #fff;
+    --kilim-tone: var(--kilim-stone-soft);
+    --kilim-on-tone: var(--kilim-stone-ink);
+    --kilim-tone-strong: var(--kilim-stone-strong);
 }

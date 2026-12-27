@@ -16,7 +16,7 @@ const STATUS = {
 /** A short status in a filled label. */
 export default class KilimBadge extends LightningElement {
     @api label;
-    /** neutral (default), info, success, warning, error, or a dye: indigo, teal, plum, walnut, green, madder, saffron, stone */
+    /** neutral (default), info, success, warning, error, or a tone: indigo, teal, plum, walnut, green, madder, saffron, stone */
     @api variant = 'neutral';
 
     get status() {
