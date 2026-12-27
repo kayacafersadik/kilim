@@ -22,6 +22,6 @@ export default class KilimBadge extends LightningElement {
         return STATUS[this.variant];
     }
     get badgeClass() {
-        return `badge ${this.status ? this.variant : 'neutral'}`;
+        return `kilim-badge kilim-${this.status ? this.variant : 'neutral'}`;
     }
 }

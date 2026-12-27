@@ -2,7 +2,7 @@ import { createElement } from 'lwc';
 import KilimTimeline from 'c/kilimTimeline';
 
 jest.mock('@salesforce/i18n/locale', () => ({ default: 'en-GB' }), { virtual: true });
-jest.mock('@salesforce/i18n/timeZone', () => ({ default: 'Europe/Istanbul' }), { virtual: true });
+jest.mock('@salesforce/i18n/timeZone', () => ({ default: 'America/Los_Angeles' }), { virtual: true });
 
 function mount(props) {
     const element = createElement('c-kilim-timeline', { is: KilimTimeline });
@@ -30,14 +30,14 @@ describe('c-kilim-timeline', () => {
         const element = mount({
             entries: [
                 { id: 'a', date: '2026-03-01T10:00:00Z', title: 'Old', type: 'Call', detail: 'Left a note' },
-                // 22:30 UTC is already the next day in Istanbul.
-                { id: 'b', date: '2026-03-04T22:30:00Z', title: 'Late' },
-                { id: 'c', date: '2026-03-05T06:00:00Z', title: 'Morning' }
+                // 06:00 UTC is still the day before in Los Angeles.
+                { id: 'b', date: '2026-03-05T06:00:00Z', title: 'Late' },
+                { id: 'c', date: '2026-03-04T17:00:00Z', title: 'Morning' }
             ]
         });
-        expect(text(element, 'h3')).toEqual(['5 Mar 2026', '1 Mar 2026']);
-        expect(text(element, '.title')).toEqual(['Morning', 'Late', 'Old']);
-        expect(text(element, 'time')).toEqual(['09:00', '01:30', '13:00']);
+        expect(text(element, 'h3')).toEqual(['4 Mar 2026', '1 Mar 2026']);
+        expect(text(element, '.kilim-title')).toEqual(['Late', 'Morning', 'Old']);
+        expect(text(element, 'time')).toEqual(['22:00', '09:00', '02:00']);
         expect(element.shadowRoot.querySelector('c-kilim-badge').label).toBe('Call');
         expect(text(element, 'p')).toEqual(['Left a note']);
     });
@@ -53,7 +53,7 @@ describe('c-kilim-timeline', () => {
             ]
         });
         expect(text(element, 'h3')).toEqual(['1 Mar 2026', '2 Mar 2026', 'c.Kilim_TimelineNoDate']);
-        expect(text(element, '.title')).toEqual(['First', 'Second', 'No date', 'Bad date']);
+        expect(text(element, '.kilim-title')).toEqual(['First', 'Second', 'No date', 'Bad date']);
         expect(all(element, 'time')).toHaveLength(0);
     });
 });

@@ -29,12 +29,12 @@ describe('c-kilim-approval-steps', () => {
         list[0].comment = 'Looks fine';
         list[0].date = '2026-03-04T09:05:00Z';
         const element = mount({ approvers: list });
-        expect(all(element, '.name').map((n) => n.textContent)).toEqual(['Person 0', 'Person 1', 'Person 2', 'Person 3']);
+        expect(all(element, '.kilim-name').map((n) => n.textContent)).toEqual(['Person 0', 'Person 1', 'Person 2', 'Person 3']);
         expect(all(element, 'c-kilim-badge').map((b) => [b.label, b.variant])).toEqual([
             ['c.Kilim_ApprovalApproved', 'success'],
             ['c.Kilim_ApprovalRejected', 'error'],
             ['c.Kilim_ApprovalSkipped', 'neutral'],
-            ['c.Kilim_ApprovalPending', 'info']
+            ['unknown', 'neutral']
         ]);
         expect(all(element, 'p').map((p) => p.textContent)).toEqual(['Looks fine']);
         expect(all(element, 'time').map((t) => t.textContent)).toEqual(['4 Mar 2026, 09:05']);
@@ -58,5 +58,33 @@ describe('c-kilim-approval-steps', () => {
     it('has no buttons after a rejection', () => {
         const element = mount({ approvers: approvers('rejected', 'pending'), actionable: true });
         expect(all(element, 'lightning-button')).toHaveLength(0);
+    });
+
+
+    it('reads a status in any letter case', () => {
+        const element = mount({ approvers: approvers('Approved', 'REJECTED', 'Pending'), actionable: true });
+        expect(all(element, 'c-kilim-badge').map((b) => b.variant)).toEqual(['success', 'error', 'info']);
+        expect(all(element, 'lightning-button')).toHaveLength(0);
+    });
+
+    it('gives an unknown status no buttons and ends the chain at it', () => {
+        const element = mount({ approvers: approvers('Recalled', 'pending'), actionable: true });
+        expect(all(element, 'lightning-button')).toHaveLength(0);
+        expect(all(element, 'c-kilim-badge')[0].label).toBe('Recalled');
+    });
+
+    it('moves focus to the decided step when its buttons go away', async () => {
+        const element = mount({ approvers: approvers('pending', 'pending'), actionable: true });
+        all(element, 'lightning-button')[0].click();
+        element.approvers = approvers('approved', 'pending');
+        await Promise.resolve();
+        expect(element.shadowRoot.activeElement).toBe(all(element, 'li')[0]);
+    });
+
+    it('leaves focus alone when nothing was decided here', async () => {
+        const element = mount({ approvers: approvers('pending'), actionable: true });
+        element.approvers = approvers('approved');
+        await Promise.resolve();
+        expect(element.shadowRoot.activeElement).toBeNull();
     });
 });

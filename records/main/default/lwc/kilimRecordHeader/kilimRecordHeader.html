@@ -1,14 +1,14 @@
 <template>
-    <div class="header">
-        <div class="top">
-            <div class="names">
-                <div class="line">
+    <div class="kilim-header">
+        <div class="kilim-top">
+            <div class="kilim-names">
+                <div class="kilim-line">
                     <h2>{title}</h2>
                     <c-kilim-badge lwc:if={badgeLabel} label={badgeLabel} variant={badgeVariant}></c-kilim-badge>
                 </div>
                 <p lwc:if={subtitle}>{subtitle}</p>
             </div>
-            <div lwc:if={hasActions} class="actions" role="group" aria-label={labels.actions}>
+            <div lwc:if={hasActions} class="kilim-actions" role="group" aria-label={labels.actions}>
                 <template for:each={viewActions} for:item="action">
                     <lightning-button
                         key={action.name}
@@ -23,7 +23,7 @@
         </div>
         <dl lwc:if={hasFields}>
             <template for:each={viewFields} for:item="field">
-                <div key={field.label} class="field">
+                <div key={field.key} class="kilim-field">
                     <dt>{field.label}</dt>
                     <dd>
                         <a lwc:if={field.href} href={field.href}>{field.text}</a>

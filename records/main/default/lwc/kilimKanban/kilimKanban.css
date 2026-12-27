@@ -4,18 +4,26 @@
     display: block;
     position: relative;
 }
-.board {
+.kilim-board {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
     gap: var(--kilim-space-2);
 }
-.column {
+.kilim-column {
     display: flex;
     flex-direction: column;
     min-width: 0;
     padding: var(--kilim-space-2);
     border: 1px solid var(--kilim-border);
     border-radius: var(--kilim-radius);
+}
+/* Where a dragged card would land. */
+.kilim-column.kilim-over {
+    background: var(--kilim-surface-hover);
+    border: 1px dashed var(--kilim-focus);
+}
+.kilim-card.kilim-over {
+    border-top: 3px solid var(--kilim-focus);
 }
 h3 {
     display: flex;
@@ -26,7 +34,7 @@ h3 {
     font-weight: 600;
     overflow-wrap: anywhere;
 }
-.count {
+.kilim-count {
     color: var(--kilim-text-weak);
     font-variant-numeric: tabular-nums;
 }
@@ -40,7 +48,7 @@ ul {
     padding: 0;
     list-style: none;
 }
-.card {
+.kilim-card {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -52,25 +60,25 @@ ul {
     cursor: grab;
     overflow-wrap: anywhere;
 }
-.card:hover {
+.kilim-card:hover {
     background: var(--kilim-surface-hover);
 }
-.title {
+.kilim-title {
     font-weight: 600;
 }
-.subtitle,
-.none {
+.kilim-subtitle,
+.kilim-none {
     color: var(--kilim-text-weak);
     font-size: var(--kilim-font-small);
 }
-.none {
+.kilim-none {
     margin: 0 0 var(--kilim-space-2);
     padding: var(--kilim-space-2);
     border: 1px dashed var(--kilim-border);
     border-radius: var(--kilim-radius);
     text-align: center;
 }
-.moves {
+.kilim-moves {
     display: flex;
     gap: var(--kilim-space-1);
     align-self: flex-end;

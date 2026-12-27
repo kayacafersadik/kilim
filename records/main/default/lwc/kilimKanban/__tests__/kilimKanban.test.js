@@ -38,9 +38,9 @@ describe('c-kilim-kanban', () => {
     it('shows columns, counts, badges and an empty column', () => {
         const { element } = mount();
         expect(layout(element)).toEqual(['ab', 'c', '']);
-        expect(findAll(element, '.count').map((node) => node.textContent)).toEqual(['2', '1', '0']);
+        expect(findAll(element, '.kilim-count').map((node) => node.textContent)).toEqual(['2', '1', '0']);
         expect(find(element, 'c-kilim-badge').label).toBe('Late');
-        expect(findAll(element, '.none')).toHaveLength(1);
+        expect(findAll(element, '.kilim-none')).toHaveLength(1);
         expect(arrow(element, 'a', 'right').getAttribute('aria-label')).toBe('Move Alpha to Doing');
     });
 
@@ -113,5 +113,41 @@ describe('c-kilim-kanban', () => {
         element.columns = [{ id: 'x', label: 'X', cards: [{ id: 'z', title: 'Zed' }] }];
         await Promise.resolve();
         expect(layout(element)).toEqual(['z']);
+    });
+
+
+    it('does not duplicate a card when the listener sets the columns itself', async () => {
+        const { element } = mount();
+        element.addEventListener('move', () => {
+            element.columns = [
+                { id: 'new', label: 'New', cards: [{ id: 'b', title: 'Beta' }] },
+                { id: 'doing', label: 'Doing', cards: [{ id: 'a', title: 'Alpha' }, { id: 'c', title: 'Gamma' }] },
+                { id: 'done', label: 'Done', cards: [] }
+            ];
+        });
+        arrow(element, 'a', 'right').click();
+        await Promise.resolve();
+        expect(layout(element)).toEqual(['b', 'ac', '']);
+        expect(find(element, '[role="status"]').textContent).toBe('Moved Alpha to Doing, position 1 of 2.');
+    });
+
+    it('shows where a dragged card would land', async () => {
+        const { element } = mount();
+        const marked = () => findAll(element, '.kilim-over').map((node) => node.dataset.card || node.dataset.column);
+        const done = find(element, 'section[data-column="done"]');
+        fire(find(element, 'li[data-card="a"]'), 'dragstart');
+        fire(find(element, 'li[data-card="c"]'), 'dragover');
+        await Promise.resolve();
+        expect(marked()).toEqual(['doing', 'c']);
+        fire(done, 'dragover');
+        await Promise.resolve();
+        expect(marked()).toEqual(['done']);
+        fire(done, 'dragleave');
+        await Promise.resolve();
+        expect(marked()).toEqual([]);
+        fire(done, 'dragover');
+        fire(find(element, 'li[data-card="a"]'), 'dragend');
+        await Promise.resolve();
+        expect(marked()).toEqual([]);
     });
 });

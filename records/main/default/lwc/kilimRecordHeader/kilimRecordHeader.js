@@ -1,5 +1,9 @@
 import { LightningElement, api } from 'lwc';
+import { formatDate, formatNumber, safeHref } from 'c/kilimFormat';
 import labelActions from '@salesforce/label/c.Kilim_Actions';
+
+const FORMATS = { date: formatDate, number: formatNumber };
+const isBlank = (value) => value === undefined || value === null || value === '';
 
 /** The top of a record page: name, status, key fields and actions. Fires "action" { name }. */
 export default class KilimRecordHeader extends LightningElement {
@@ -10,16 +14,22 @@ export default class KilimRecordHeader extends LightningElement {
     @api badgeLabel;
     /** neutral (default), info, success, warning or error */
     @api badgeVariant;
-    /** [{ label, value, href }] */
+    /**
+     * [{ label, value, type: text|date|number, href }]; a date is an ISO date, date and time, or epoch milliseconds.
+     * A href that is not relative, http, https, mailto or tel is shown as text.
+     */
     @api fields = [];
     /** [{ name, label, variant, disabled }]; variant is a lightning-button variant */
     @api actions = [];
 
     get viewFields() {
-        return (this.fields || []).map((field) => ({
-            ...field,
+        return (this.fields || []).map((field, index) => ({
+            label: field.label,
+            // Labels may repeat or be missing.
+            key: `field-${index}`,
+            href: safeHref(field.href),
             // 0 and false are values; only a missing value is a dash.
-            text: field.value === undefined || field.value === null || field.value === '' ? '—' : String(field.value)
+            text: isBlank(field.value) ? '—' : (FORMATS[field.type] || String)(field.value)
         }));
     }
     get viewActions() {

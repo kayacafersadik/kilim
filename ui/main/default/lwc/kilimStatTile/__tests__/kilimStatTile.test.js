@@ -16,9 +16,9 @@ describe('c-kilim-stat-tile', () => {
 
     it('shows a zero value, without delta or action', () => {
         const element = mount({ label: 'Open cases', value: 0 });
-        expect(find(element, '.label').textContent).toBe('Open cases');
-        expect(find(element, '.value').textContent).toBe('0');
-        expect(find(element, '.delta')).toBeNull();
+        expect(find(element, '.kilim-label').textContent).toBe('Open cases');
+        expect(find(element, '.kilim-value').textContent).toBe('0');
+        expect(find(element, '.kilim-delta')).toBeNull();
         expect(find(element, 'a')).toBeNull();
         expect(find(element, 'button')).toBeNull();
     });
@@ -29,15 +29,15 @@ describe('c-kilim-stat-tile', () => {
         ['flat', 'c.Kilim_NoChange']
     ])('says the direction %s in words', (deltaDirection, name) => {
         const element = mount({ label: 'Orders', value: 12, delta: '3', deltaDirection });
-        expect(find(element, '.mark').getAttribute('aria-hidden')).toBe('true');
+        expect(find(element, '.kilim-mark').getAttribute('aria-hidden')).toBe('true');
         expect(find(element, '.kilim-sr-only').textContent).toContain(name);
-        expect(find(element, '.amount').textContent).toBe('3');
+        expect(find(element, '.kilim-amount').textContent).toBe('3');
     });
 
     it('shows a delta without a direction as it is', () => {
         const element = mount({ label: 'Orders', value: 12, delta: 0 });
-        expect(find(element, '.amount').textContent).toBe('0');
-        expect(find(element, '.mark')).toBeNull();
+        expect(find(element, '.kilim-amount').textContent).toBe('0');
+        expect(find(element, '.kilim-mark')).toBeNull();
     });
 
     it('is a named link when it has an href', () => {
@@ -56,5 +56,20 @@ describe('c-kilim-stat-tile', () => {
         expect(button.getAttribute('aria-label')).toBe('Orders: 12');
         button.click();
         expect(handler).toHaveBeenCalledTimes(1);
+    });
+
+
+    it('names the delta with the action, and leaves out what is missing', () => {
+        const name = (props) => find(mount({ clickable: true, ...props }), 'button').getAttribute('aria-label');
+        expect(name({ label: 'Orders', value: 12, delta: '3', deltaDirection: 'up' })).toBe('Orders: 12, c.Kilim_Up 3');
+        document.body.innerHTML = '';
+        expect(name({ label: 'Orders', delta: '3' })).toBe('Orders, 3');
+        document.body.innerHTML = '';
+        expect(name({ value: 0 })).toBe('0');
+    });
+
+    it('does not link an unsafe href', () => {
+        const element = mount({ label: 'Orders', value: 12, href: 'javascript:alert(1)' });
+        expect(find(element, 'a')).toBeNull();
     });
 });

@@ -27,13 +27,13 @@ li {
 li + li {
     border-top: 1px solid var(--kilim-border);
 }
-.head {
+.kilim-head {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--kilim-space-1) var(--kilim-space-2);
 }
-.title {
+.kilim-title {
     font-weight: 600;
 }
 time {

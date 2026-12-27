@@ -1,5 +1,6 @@
 import { LightningElement } from 'lwc';
 import LOCALE from '@salesforce/i18n/locale';
+import { formatNumber } from 'c/kilimFormat';
 
 // Demo only: every name, number and date here is made up, and nothing is saved.
 const STAGES = [
@@ -100,7 +101,7 @@ export default class KilimShowcase extends LightningElement {
                 .map((deal) => ({
                     id: deal.id,
                     title: deal.name,
-                    subtitle: this.number(deal.value),
+                    subtitle: formatNumber(deal.value),
                     badgeLabel: OUTCOMES[deal.outcome]?.label ?? deal.priority,
                     badgeVariant: OUTCOMES[deal.outcome]?.variant ?? PRIORITY_VARIANTS[deal.priority]
                 }))
@@ -119,10 +120,10 @@ export default class KilimShowcase extends LightningElement {
     get fields() {
         const { value, priority, closes, stage } = this.current;
         return [
-            { label: 'Value', value: this.number(value) },
+            { label: 'Value', value, type: 'number' },
             { label: 'Priority', value: priority },
             { label: 'Stage', value: this.stageName(stage) },
-            { label: 'Closes', value: closes }
+            { label: 'Closes', value: closes, type: 'date' }
         ];
     }
     get actions() {
@@ -138,7 +139,7 @@ export default class KilimShowcase extends LightningElement {
         return this.deals.filter((deal) => !deal.outcome).length;
     }
     get openValue() {
-        return this.number(this.deals.reduce((sum, deal) => sum + (deal.outcome ? 0 : deal.value), 0));
+        return formatNumber(this.deals.reduce((sum, deal) => sum + (deal.outcome ? 0 : deal.value), 0));
     }
     get highCount() {
         return this.deals.filter((deal) => deal.priority === 'High' && !deal.outcome).length;
@@ -147,21 +148,20 @@ export default class KilimShowcase extends LightningElement {
         return this.deals.filter((deal) => deal.outcome === 'won').length;
     }
     get wonDelta() {
-        return this.wonCount ? `+${this.wonCount}` : '0';
+        return this.wonCount ? `+${this.wonCount}` : undefined;
     }
     get wonDirection() {
-        return this.wonCount ? 'up' : 'flat';
+        return this.wonCount ? 'up' : undefined;
     }
     get noMatch() {
         return this.visibleDeals.length === 0;
     }
     get selectionText() {
-        return `${this.selectedKeys.length} selected`;
+        // Only rows on screen are counted; the others stay selected for when they come back.
+        const shown = new Set(this.visibleDeals.map((deal) => deal.id));
+        return `${this.selectedKeys.filter((key) => shown.has(key)).length} selected`;
     }
 
-    number(value) {
-        return new Intl.NumberFormat(LOCALE).format(value);
-    }
     stageName(value) {
         return STAGES.find((stage) => stage.value === value).label;
     }
@@ -191,7 +191,7 @@ export default class KilimShowcase extends LightningElement {
         this.currentId = event.detail.key;
     }
     handleSelection(event) {
-        this.selectedKeys = event.detail.selectedKeys;
+        this.selectedKeys = event.detail.keptKeys;
     }
 
     handleMove(event) {
@@ -209,7 +209,7 @@ export default class KilimShowcase extends LightningElement {
     handleStage(event) {
         const { value } = event.detail;
         this.update(this.currentId, { stage: value, outcome: undefined });
-        this.record(`${this.current.name} set to ${this.stageName(value)}`);
+        this.record(`${this.current.name}: stage changed to ${this.stageName(value)}`);
     }
     handleHeaderAction(event) {
         const { name } = event.detail;

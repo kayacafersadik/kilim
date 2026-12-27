@@ -32,8 +32,8 @@ describe('c-kilim-filter-bar', () => {
     it('shows no chips or clear button while nothing is chosen', () => {
         const { element } = mount();
         expect(findAll(element, 'select')).toHaveLength(2);
-        expect(find(element, '.chip')).toBeNull();
-        expect(find(element, '.clear')).toBeNull();
+        expect(find(element, '.kilim-chip')).toBeNull();
+        expect(find(element, '.kilim-clear')).toBeNull();
     });
 
     it('fires one change with the whole state for a search and for a select', async () => {
@@ -48,8 +48,8 @@ describe('c-kilim-filter-bar', () => {
         expect(changes).toHaveBeenCalledTimes(2);
         expect(changes).toHaveBeenLastCalledWith({ search: 'acme', filters: { status: 'paid', region: '' } });
         await Promise.resolve();
-        expect(find(element, '.chip').textContent).toContain('Status: Paid');
-        expect(find(element, '.chip').getAttribute('aria-label')).toBe('Remove filter Status: Paid');
+        expect(find(element, '.kilim-chip').textContent).toContain('Status: Paid');
+        expect(find(element, '.kilim-chip').getAttribute('aria-label')).toBe('Remove filter Status: Paid');
     });
 
     it('does not let the native input event out', () => {
@@ -63,12 +63,12 @@ describe('c-kilim-filter-bar', () => {
 
     it('removes one filter from its chip and keeps the focus in the bar', async () => {
         const { element, changes } = mount({ values: { status: 'open', region: 'n' } });
-        expect(findAll(element, '.chip')).toHaveLength(2);
-        find(element, '.chip').click();
+        expect(findAll(element, '.kilim-chip')).toHaveLength(2);
+        find(element, '.kilim-chip').click();
         await Promise.resolve();
         expect(changes).toHaveBeenCalledTimes(1);
         expect(changes).toHaveBeenLastCalledWith({ search: '', filters: { status: '', region: 'n' } });
-        expect(findAll(element, '.chip')).toHaveLength(1);
+        expect(findAll(element, '.kilim-chip')).toHaveLength(1);
         expect(find(element, 'select[data-name="status"]').value).toBe('');
         expect(element.shadowRoot.activeElement).toBe(find(element, 'input'));
     });
@@ -76,13 +76,22 @@ describe('c-kilim-filter-bar', () => {
     it('clears everything with one change, without touching the given values', async () => {
         const values = { status: 'open' };
         const { element, changes } = mount({ search: 'x', values });
-        find(element, '.clear').click();
+        find(element, '.kilim-clear').click();
         await Promise.resolve();
         expect(changes).toHaveBeenCalledTimes(1);
         expect(changes).toHaveBeenLastCalledWith({ search: '', filters: { status: '', region: '' } });
         expect(find(element, 'input').value).toBe('');
         expect(find(element, 'select').value).toBe('');
-        expect(find(element, '.clear')).toBeNull();
+        expect(find(element, '.kilim-clear')).toBeNull();
         expect(values).toEqual({ status: 'open' });
+    });
+
+
+    it('does not report a value that is no longer among the options', () => {
+        const { element, changes } = mount({ values: { status: 'gone', region: 'n' } });
+        const input = find(element, 'input');
+        input.value = 'a';
+        input.dispatchEvent(new CustomEvent('input'));
+        expect(changes).toHaveBeenLastCalledWith({ search: 'a', filters: { status: '', region: 'n' } });
     });
 });

@@ -28,6 +28,15 @@ export default class KilimStagePath extends LightningElement {
     /** name of the list for screen readers */
     @api label = labelPath;
 
+    /** Won or lost on a stage that is not in the list: said after the path. */
+    get endedElsewhere() {
+        const state = STATES[this.outcome];
+        if (!state?.shown || this.items.some((item) => item.ariaCurrent)) {
+            return undefined;
+        }
+        return { ...state, endedClass: `kilim-ended kilim-ended-${this.outcome}` };
+    }
+
     get items() {
         const stages = this.stages || [];
         const ended = this.outcome === 'won' || this.outcome === 'lost';
@@ -46,7 +55,7 @@ export default class KilimStagePath extends LightningElement {
                 ...stage,
                 ...STATES[state],
                 shown: Boolean(STATES[state].shown),
-                itemClass: `stage ${state}`,
+                itemClass: `kilim-stage kilim-${state}`,
                 ariaCurrent: index === at ? 'step' : null
             };
         });

@@ -2,19 +2,23 @@
     <ol aria-label={label}>
         <template for:each={items} for:item="stage" for:index="index">
             <li key={stage.value} class={stage.itemClass}>
-                <button lwc:if={selectable} class="body" type="button" data-index={index} aria-current={stage.ariaCurrent} onclick={handleSelect}>
-                    <span class="mark" aria-hidden="true">{stage.mark}</span>
-                    <span class="text">{stage.label}</span>
-                    <span lwc:if={stage.shown} class="state">{stage.name}</span>
+                <button lwc:if={selectable} class="kilim-body" type="button" data-index={index} aria-current={stage.ariaCurrent} onclick={handleSelect}>
+                    <span class="kilim-mark" aria-hidden="true">{stage.mark}</span>
+                    <span class="kilim-text">{stage.label}</span>
+                    <span lwc:if={stage.shown} class="kilim-state">{stage.name}</span>
                     <span lwc:else class="kilim-sr-only">, {stage.name}</span>
                 </button>
-                <span lwc:else class="body" aria-current={stage.ariaCurrent}>
-                    <span class="mark" aria-hidden="true">{stage.mark}</span>
-                    <span class="text">{stage.label}</span>
-                    <span lwc:if={stage.shown} class="state">{stage.name}</span>
+                <span lwc:else class="kilim-body" aria-current={stage.ariaCurrent}>
+                    <span class="kilim-mark" aria-hidden="true">{stage.mark}</span>
+                    <span class="kilim-text">{stage.label}</span>
+                    <span lwc:if={stage.shown} class="kilim-state">{stage.name}</span>
                     <span lwc:else class="kilim-sr-only">, {stage.name}</span>
                 </span>
             </li>
         </template>
     </ol>
+    <p lwc:if={endedElsewhere} class={endedElsewhere.endedClass}>
+        <span aria-hidden="true">{endedElsewhere.mark}</span>
+        <span>{endedElsewhere.name}</span>
+    </p>
 </template>

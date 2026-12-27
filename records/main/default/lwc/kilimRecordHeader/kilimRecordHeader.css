@@ -3,24 +3,24 @@
 :host {
     display: block;
 }
-.header {
+.kilim-header {
     padding: var(--kilim-space-3);
     background: var(--kilim-surface);
     border: 1px solid var(--kilim-border);
     border-radius: var(--kilim-radius);
     overflow-wrap: anywhere;
 }
-.top {
+.kilim-top {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-start;
     justify-content: space-between;
     gap: var(--kilim-space-2) var(--kilim-space-4);
 }
-.names {
+.kilim-names {
     min-width: 0;
 }
-.line {
+.kilim-line {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -36,7 +36,7 @@ p {
     margin: 0;
     color: var(--kilim-text-weak);
 }
-.actions {
+.kilim-actions {
     display: flex;
     flex-wrap: wrap;
     gap: var(--kilim-space-2);
@@ -49,7 +49,7 @@ dl {
     padding-top: var(--kilim-space-2);
     border-top: 1px solid var(--kilim-border);
 }
-.field {
+.kilim-field {
     min-width: 0;
 }
 dt {

@@ -3,7 +3,7 @@
 :host {
     display: block;
 }
-.empty {
+.kilim-empty {
     padding: var(--kilim-space-4);
     border: 1px dashed var(--kilim-border);
     border-radius: var(--kilim-radius);

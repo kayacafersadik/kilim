@@ -7,9 +7,9 @@
                 <ol>
                     <template for:each={day.entries} for:item="entry">
                         <li key={entry.key}>
-                            <div class="head">
+                            <div class="kilim-head">
                                 <c-kilim-badge lwc:if={entry.type} label={entry.type}></c-kilim-badge>
-                                <span class="title">{entry.title}</span>
+                                <span class="kilim-title">{entry.title}</span>
                                 <time lwc:if={entry.time} datetime={entry.iso}>{entry.time}</time>
                             </div>
                             <p lwc:if={entry.detail}>{entry.detail}</p>

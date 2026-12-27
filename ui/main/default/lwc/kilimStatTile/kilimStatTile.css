@@ -3,7 +3,7 @@
 :host {
     display: block;
 }
-.tile {
+.kilim-tile {
     position: relative;
     display: flex;
     flex-direction: column;
@@ -15,21 +15,21 @@
     border-radius: var(--kilim-radius);
     overflow-wrap: anywhere;
 }
-.tile.active:hover {
+.kilim-tile.kilim-active:hover {
     background: var(--kilim-surface-hover);
 }
-.label,
-.delta {
+.kilim-label,
+.kilim-delta {
     color: var(--kilim-text-weak);
     font-size: var(--kilim-font-small);
 }
-.value {
+.kilim-value {
     font-size: var(--kilim-font-value);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     line-height: 1.25;
 }
-.hit {
+.kilim-hit {
     position: absolute;
     inset: 0;
     background: transparent;
@@ -37,7 +37,7 @@
     border-radius: var(--kilim-radius);
     cursor: pointer;
 }
-.hit:focus-visible {
+.kilim-hit:focus-visible {
     outline: 2px solid var(--kilim-focus);
     outline-offset: 1px;
 }

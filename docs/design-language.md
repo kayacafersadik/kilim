@@ -51,6 +51,7 @@ The font is inherited from the page.
 
 ## States
 
+- **Current:** the info tint, never a thick accent outline, which would look like focus.
 - **Hover:** only what can be used changes, to `--kilim-surface-hover`.
 - **Focus:** a 2px `--kilim-focus` outline on `:focus-visible`. Never remove it without a replacement.
 - **Empty:** a dashed hairline box that says what is missing and, if possible, what to do.

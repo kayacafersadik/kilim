@@ -42,7 +42,7 @@ describe('c-kilim-showcase', () => {
 
         fire(part(element, 'filter-bar'), 'change', { search: 'nothing', filters: {} });
         await Promise.resolve();
-        fire(element.shadowRoot.querySelector('.no-match'), 'action');
+        fire(element.shadowRoot.querySelector('.kilim-no-match'), 'action');
         await Promise.resolve();
         expect(part(element, 'data-list').rows).toHaveLength(5);
     });
@@ -76,9 +76,62 @@ describe('c-kilim-showcase', () => {
         await Promise.resolve();
         expect(part(element, 'approval-steps').approvers[1].status).toBe('approved');
 
-        fire(element.shadowRoot.querySelector('.reset'), 'action');
+        fire(element.shadowRoot.querySelector('.kilim-reset'), 'action');
         await Promise.resolve();
         expect(part(element, 'approval-steps').approvers[1].status).toBe('pending');
         expect(part(element, 'timeline').entries).toHaveLength(2);
+    });
+
+
+    it('counts only selected rows that are on screen, and brings them back with the filter', async () => {
+        const element = mount();
+        const count = () => element.shadowRoot.querySelector('.kilim-selection').textContent;
+        fire(part(element, 'data-list'), 'selectionchange', { selectedKeys: ['d1', 'd3'], keptKeys: ['d1', 'd3'] });
+        await Promise.resolve();
+        expect(count()).toBe('2 selected');
+        fire(part(element, 'filter-bar'), 'change', { search: 'indigo', filters: {} });
+        await Promise.resolve();
+        expect(count()).toBe('1 selected');
+        fire(part(element, 'filter-bar'), 'change', { search: '', filters: {} });
+        await Promise.resolve();
+        expect(count()).toBe('2 selected');
+    });
+
+    it('shows one empty state when nothing matches', async () => {
+        const element = mount();
+        fire(part(element, 'filter-bar'), 'change', { search: 'nothing', filters: {} });
+        await Promise.resolve();
+        expect(part(element, 'data-list')).toBeNull();
+        expect(element.shadowRoot.querySelector('.kilim-no-match')).not.toBeNull();
+    });
+
+    it('formats the close date, shows no delta while nothing is won, and words the history', async () => {
+        const element = mount();
+        const header = part(element, 'record-header');
+        expect(header.fields.find((field) => field.label === 'Closes').type).toBe('date');
+        const won = () => [...element.shadowRoot.querySelectorAll('c-kilim-stat-tile')][3];
+        expect(won().delta).toBeUndefined();
+        fire(part(element, 'stage-path'), 'select', { value: 'new' });
+        await Promise.resolve();
+        expect(part(element, 'timeline').entries.at(-1).title).toBe('Saffron studio set: stage changed to New');
+        fire(header, 'action', { name: 'won' });
+        await Promise.resolve();
+        expect(won().delta).toBe('+1');
+    });
+
+    it('has only prefixed classes in every part it renders', () => {
+        const unsafe = [];
+        const walk = (root) =>
+            root.querySelectorAll('*').forEach((node) => {
+                if (node.tagName.startsWith('LIGHTNING-')) {
+                    return;
+                }
+                node.classList.forEach((name) => !name.startsWith('kilim-') && unsafe.push(name));
+                if (node.shadowRoot) {
+                    walk(node.shadowRoot);
+                }
+            });
+        walk(mount().shadowRoot);
+        expect(unsafe).toEqual([]);
     });
 });

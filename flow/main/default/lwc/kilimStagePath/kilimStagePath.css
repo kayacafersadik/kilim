@@ -16,7 +16,7 @@ li {
     flex: 1 1 8rem;
     min-width: 0;
 }
-.body {
+.kilim-body {
     display: flex;
     flex: 1;
     flex-wrap: wrap;
@@ -33,36 +33,56 @@ li {
     text-align: left;
     overflow-wrap: anywhere;
 }
-button.body {
+button.kilim-body {
     cursor: pointer;
 }
-button.body:hover {
+button.kilim-body:hover {
     background: var(--kilim-surface-hover);
 }
-button.body:focus-visible {
+button.kilim-body:focus-visible {
     outline: 2px solid var(--kilim-focus);
     outline-offset: 1px;
 }
-.upcoming .body {
+.kilim-upcoming .kilim-body {
     color: var(--kilim-text-weak);
 }
-.current .body {
-    border: 2px solid var(--kilim-focus);
+/* A tint, not a thick outline: that would read as keyboard focus. */
+.kilim-current .kilim-body {
+    background: var(--slds-g-color-info-container-1, #d8e6fe);
+    color: var(--slds-g-color-on-info-1, #0b5cab);
+    border-color: currentColor;
     font-weight: 600;
 }
-.won .body,
-.lost .body {
+.kilim-ended {
+    display: inline-flex;
+    gap: var(--kilim-space-1);
+    margin: var(--kilim-space-1) 0 0;
+    padding: 0 var(--kilim-space-2);
+    border-radius: var(--kilim-radius-pill);
     font-weight: 600;
 }
-.won .body {
+.kilim-won .kilim-body,
+.kilim-lost .kilim-body {
+    font-weight: 600;
+}
+.kilim-won .kilim-body {
     background: var(--slds-g-color-success-container-1, #acf3e4);
     color: var(--slds-g-color-on-success-1, #056764);
 }
-.lost .body {
+.kilim-lost .kilim-body {
     background: var(--slds-g-color-error-container-1, #fddde3);
     color: var(--slds-g-color-on-error-1, #b60554);
 }
-.state {
+/* The same tint as the stage that would carry the outcome. */
+.kilim-ended-won {
+    background: var(--slds-g-color-success-container-1, #acf3e4);
+    color: var(--slds-g-color-on-success-1, #056764);
+}
+.kilim-ended-lost {
+    background: var(--slds-g-color-error-container-1, #fddde3);
+    color: var(--slds-g-color-on-error-1, #b60554);
+}
+.kilim-state {
     margin-left: auto;
     font-size: var(--kilim-font-small);
 }

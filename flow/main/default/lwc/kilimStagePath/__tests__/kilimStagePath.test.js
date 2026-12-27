@@ -14,7 +14,7 @@ function mount(props) {
     return element;
 }
 const all = (element, selector) => [...element.shadowRoot.querySelectorAll(selector)];
-const states = (element) => all(element, 'li').map((li) => li.className.replace('stage ', ''));
+const states = (element) => all(element, 'li').map((li) => li.className.replace('kilim-stage kilim-', ''));
 
 describe('c-kilim-stage-path', () => {
     afterEach(() => {
@@ -24,7 +24,7 @@ describe('c-kilim-stage-path', () => {
     it('marks done, current and upcoming stages in words and marks', () => {
         const element = mount({ current: 'quote' });
         expect(states(element)).toEqual(['done', 'current', 'upcoming']);
-        expect(all(element, '.mark').map((m) => m.textContent)).toEqual(['✓', '●', '○']);
+        expect(all(element, '.kilim-mark').map((m) => m.textContent)).toEqual(['✓', '●', '○']);
         expect(all(element, '.kilim-sr-only').map((s) => s.textContent)).toEqual([
             ', c.Kilim_StageDone',
             ', c.Kilim_StageCurrent',
@@ -43,13 +43,13 @@ describe('c-kilim-stage-path', () => {
     it('shows where it was lost, in words', () => {
         const element = mount({ current: 'quote', outcome: 'lost' });
         expect(states(element)).toEqual(['done', 'lost', 'upcoming']);
-        expect(all(element, '.state').map((s) => s.textContent)).toEqual(['c.Kilim_StageLost']);
+        expect(all(element, '.kilim-state').map((s) => s.textContent)).toEqual(['c.Kilim_StageLost']);
     });
 
     it('ends on the last stage when won without a current stage', () => {
         const element = mount({ outcome: 'won' });
         expect(states(element)).toEqual(['done', 'done', 'won']);
-        expect(all(element, '.state')[0].textContent).toBe('c.Kilim_StageWon');
+        expect(all(element, '.kilim-state')[0].textContent).toBe('c.Kilim_StageWon');
     });
 
     it('fires select with the stage value from a native button', () => {
@@ -60,5 +60,13 @@ describe('c-kilim-stage-path', () => {
         expect(buttons.map((b) => b.getAttribute('type'))).toEqual(['button', 'button', 'button']);
         buttons[2].click();
         expect(handler.mock.calls[0][0].detail).toEqual({ value: 'closed' });
+    });
+
+
+    it('still says lost or won when the stage it ended on is unknown', () => {
+        const element = mount({ current: 'nope', outcome: 'lost', selectable: true });
+        expect(element.shadowRoot.querySelector('.kilim-ended').textContent).toContain('c.Kilim_StageLost');
+        expect(all(element, 'button')).toHaveLength(3);
+        expect(mount({ current: 'quote', outcome: 'lost' }).shadowRoot.querySelector('.kilim-ended')).toBeNull();
     });
 });

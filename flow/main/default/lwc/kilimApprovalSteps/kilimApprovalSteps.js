@@ -18,7 +18,8 @@ const STATUS = {
 
 /**
  * Approvers in order. With "actionable" the first pending step has buttons that fire "approve" and "reject",
- * unless an earlier step was rejected.
+ * unless an earlier step was rejected or has a status this component does not know.
+ * The status is pending, approved, rejected or skipped, in any letter case; empty means pending.
  */
 export default class KilimApprovalSteps extends LightningElement {
     labels = { approve: labelApprove, reject: labelReject };
@@ -35,15 +36,16 @@ export default class KilimApprovalSteps extends LightningElement {
     get steps() {
         let open = true;
         return (this.approvers || []).map((approver, index) => {
-            const status = Object.prototype.hasOwnProperty.call(STATUS, approver.status) ? approver.status : 'pending';
+            const status = String(approver.status || 'pending').toLowerCase();
+            const known = Object.prototype.hasOwnProperty.call(STATUS, status);
             const canAct = this.actionable && open && status === 'pending';
-            // Only the first step that is pending or rejected can be the open one.
-            if (status === 'pending' || status === 'rejected') {
+            // Only the first step that is pending, rejected or unknown can be the open one.
+            if (status !== 'approved' && status !== 'skipped') {
                 open = false;
             }
             return {
                 ...approver,
-                ...STATUS[status],
+                ...(known ? STATUS[status] : { statusName: approver.status, variant: 'neutral' }),
                 key: approver.id || `step-${index}`,
                 index,
                 number: index + 1,
@@ -53,9 +55,24 @@ export default class KilimApprovalSteps extends LightningElement {
         });
     }
 
+    // The used button goes away with the decision; focus moves to the step instead of the page.
+    renderedCallback() {
+        if (this.decided === undefined || this.steps[this.decided]?.canAct) {
+            return;
+        }
+        const step = this.template.querySelectorAll('li')[this.decided];
+        this.decided = undefined;
+        // Not when the user has already moved on to something else.
+        if (!this.template.activeElement && document.activeElement !== document.body) {
+            return;
+        }
+        step?.focus();
+    }
+
     handleAction(event) {
         const { name, index } = event.currentTarget.dataset;
         const { id } = this.approvers[Number(index)];
+        this.decided = Number(index);
         this.dispatchEvent(new CustomEvent(name, { detail: { id } }));
     }
 }

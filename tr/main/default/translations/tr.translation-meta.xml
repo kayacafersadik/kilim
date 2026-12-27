@@ -188,4 +188,172 @@
         <label>Etiketler en fazla {0} karakter olabilir.</label>
         <name>Kilim_TagLimit</name>
     </customLabels>
+    <customLabels>
+        <label>Bilgi</label>
+        <name>Kilim_Info</name>
+    </customLabels>
+    <customLabels>
+        <label>Başarılı</label>
+        <name>Kilim_Success</name>
+    </customLabels>
+    <customLabels>
+        <label>Uyarı</label>
+        <name>Kilim_Warning</name>
+    </customLabels>
+    <customLabels>
+        <label>Hata</label>
+        <name>Kilim_Error</name>
+    </customLabels>
+    <customLabels>
+        <label>Artış</label>
+        <name>Kilim_Up</name>
+    </customLabels>
+    <customLabels>
+        <label>Düşüş</label>
+        <name>Kilim_Down</name>
+    </customLabels>
+    <customLabels>
+        <label>Değişim yok</label>
+        <name>Kilim_NoChange</name>
+    </customLabels>
+    <customLabels>
+        <label>Aşamalar</label>
+        <name>Kilim_StagePath</name>
+    </customLabels>
+    <customLabels>
+        <label>Tamamlandı</label>
+        <name>Kilim_StageDone</name>
+    </customLabels>
+    <customLabels>
+        <label>Şu anki</label>
+        <name>Kilim_StageCurrent</name>
+    </customLabels>
+    <customLabels>
+        <label>Başlamadı</label>
+        <name>Kilim_StageUpcoming</name>
+    </customLabels>
+    <customLabels>
+        <label>Kazanıldı</label>
+        <name>Kilim_StageWon</name>
+    </customLabels>
+    <customLabels>
+        <label>Kaybedildi</label>
+        <name>Kilim_StageLost</name>
+    </customLabels>
+    <customLabels>
+        <label>Henüz hareket yok</label>
+        <name>Kilim_TimelineEmptyTitle</name>
+    </customLabels>
+    <customLabels>
+        <label>Yapılan işlemler burada görünür.</label>
+        <name>Kilim_TimelineEmptyText</name>
+    </customLabels>
+    <customLabels>
+        <label>Tarih yok</label>
+        <name>Kilim_TimelineNoDate</name>
+    </customLabels>
+    <customLabels>
+        <label>Onay bekliyor</label>
+        <name>Kilim_ApprovalPending</name>
+    </customLabels>
+    <customLabels>
+        <label>Onaylandı</label>
+        <name>Kilim_ApprovalApproved</name>
+    </customLabels>
+    <customLabels>
+        <label>Reddedildi</label>
+        <name>Kilim_ApprovalRejected</name>
+    </customLabels>
+    <customLabels>
+        <label>Atlandı</label>
+        <name>Kilim_ApprovalSkipped</name>
+    </customLabels>
+    <customLabels>
+        <label>Onayla</label>
+        <name>Kilim_ApprovalApprove</name>
+    </customLabels>
+    <customLabels>
+        <label>Reddet</label>
+        <name>Kilim_ApprovalReject</name>
+    </customLabels>
+    <customLabels>
+        <label>Onaylayacak kimse yok</label>
+        <name>Kilim_ApprovalEmptyTitle</name>
+    </customLabels>
+    <customLabels>
+        <label>Ara</label>
+        <name>Kilim_FilterSearch</name>
+    </customLabels>
+    <customLabels>
+        <label>Tümü</label>
+        <name>Kilim_All</name>
+    </customLabels>
+    <customLabels>
+        <label>Tümünü temizle</label>
+        <name>Kilim_ClearAll</name>
+    </customLabels>
+    <customLabels>
+        <label>Filtreler</label>
+        <name>Kilim_Filters</name>
+    </customLabels>
+    <customLabels>
+        <label>Uygulanan filtreler</label>
+        <name>Kilim_ActiveFilters</name>
+    </customLabels>
+    <customLabels>
+        <label>{0} filtresini kaldır</label>
+        <name>Kilim_RemoveFilter</name>
+    </customLabels>
+    <customLabels>
+        <label>İşlemler</label>
+        <name>Kilim_Actions</name>
+    </customLabels>
+    <customLabels>
+        <label>Tüm satırları seç</label>
+        <name>Kilim_SelectAll</name>
+    </customLabels>
+    <customLabels>
+        <label>Seç: {0}</label>
+        <name>Kilim_SelectRow</name>
+    </customLabels>
+    <customLabels>
+        <label>Kayıt yok</label>
+        <name>Kilim_NoRecords</name>
+    </customLabels>
+    <customLabels>
+        <label>Kayıtlar</label>
+        <name>Kilim_Records</name>
+    </customLabels>
+    <customLabels>
+        <label>Pano</label>
+        <name>Kilim_Board</name>
+    </customLabels>
+    <customLabels>
+        <label>Kart yok</label>
+        <name>Kilim_NoCards</name>
+    </customLabels>
+    <customLabels>
+        <label>{0} kartını {1} sütununa taşı</label>
+        <name>Kilim_MoveTo</name>
+    </customLabels>
+    <customLabels>
+        <label>{0} kartını yukarı taşı</label>
+        <name>Kilim_MoveUp</name>
+    </customLabels>
+    <customLabels>
+        <label>{0} kartını aşağı taşı</label>
+        <name>Kilim_MoveDown</name>
+    </customLabels>
+    <customLabels>
+        <label>{0}, {1} sütununa taşındı: {3} karttan {2}. sırada.</label>
+        <name>Kilim_Moved</name>
+    </customLabels>
+    <customLabels>
+        <label>{0} taşınmadı.</label>
+        <name>Kilim_NotMoved</name>
+    </customLabels>
+    <customLabels>
+        <label>Aç: {0}</label>
+        <name>Kilim_OpenRow</name>
+    </customLabels>
 </Translations>

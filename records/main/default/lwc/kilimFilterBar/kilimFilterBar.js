@@ -38,7 +38,7 @@ export default class KilimFilterBar extends LightningElement {
 
     get selects() {
         return (this.filters || []).map((filter) => {
-            const current = this._values[filter.name] ?? '';
+            const current = this.chosen(filter);
             return {
                 name: filter.name,
                 label: filter.label,
@@ -61,6 +61,12 @@ export default class KilimFilterBar extends LightningElement {
     }
     get isActive() {
         return this._search !== '' || this.chips.length > 0;
+    }
+
+    // The chosen value, or '' when it is not among the options.
+    chosen(filter) {
+        const current = String(this._values[filter.name] ?? '');
+        return (filter.options || []).some((option) => String(option.value) === current) ? this._values[filter.name] : '';
     }
 
     handleSearch(event) {
@@ -95,8 +101,8 @@ export default class KilimFilterBar extends LightningElement {
     }
     emit() {
         const filters = {};
-        (this.filters || []).forEach(({ name }) => {
-            filters[name] = this._values[name] ?? '';
+        (this.filters || []).forEach((filter) => {
+            filters[filter.name] = this.chosen(filter);
         });
         this.dispatchEvent(new CustomEvent('change', { detail: { search: this._search, filters } }));
     }

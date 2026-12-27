@@ -1,12 +1,12 @@
 <template>
-    <div class="bar" role="group" aria-label={labels.filters}>
-        <label class="field search">
-            <span class="name">{labels.search}</span>
+    <div class="kilim-bar" role="group" aria-label={labels.filters}>
+        <label class="kilim-field kilim-search">
+            <span class="kilim-name">{labels.search}</span>
             <input type="search" value={search} oninput={handleSearch} />
         </label>
         <template for:each={selects} for:item="filter">
-            <label key={filter.name} class="field">
-                <span class="name">{filter.label}</span>
+            <label key={filter.name} class="kilim-field">
+                <span class="kilim-name">{filter.label}</span>
                 <select data-name={filter.name} onchange={handleSelect} oninput={stopInput}>
                     <template for:each={filter.options} for:item="option">
                         <option key={option.value} value={option.value} selected={option.selected}>{option.label}</option>
@@ -15,17 +15,17 @@
             </label>
         </template>
     </div>
-    <div lwc:if={isActive} class="active">
+    <div lwc:if={isActive} class="kilim-active">
         <ul aria-label={labels.active}>
             <template for:each={chips} for:item="chip">
                 <li key={chip.name}>
-                    <button type="button" class="chip" data-name={chip.name} aria-label={chip.removeName} onclick={handleRemove}>
+                    <button type="button" class="kilim-chip" data-name={chip.name} aria-label={chip.removeName} onclick={handleRemove}>
                         <span>{chip.text}</span>
                         <span aria-hidden="true">✕</span>
                     </button>
                 </li>
             </template>
         </ul>
-        <button type="button" class="clear" onclick={handleClear}>{labels.clearAll}</button>
+        <button type="button" class="kilim-clear" onclick={handleClear}>{labels.clearAll}</button>
     </div>
 </template>

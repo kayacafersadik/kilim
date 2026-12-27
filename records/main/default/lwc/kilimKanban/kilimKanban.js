@@ -24,6 +24,8 @@ export default class KilimKanban extends LightningElement {
     announcement = '';
     draggedId;
     focusTarget;
+    /** { column, card } that the dragged card is over */
+    over;
 
     /** [{ id, label, cards: [{ id, title, subtitle, badgeLabel, badgeVariant }] }] */
     @api
@@ -40,11 +42,13 @@ export default class KilimKanban extends LightningElement {
     get viewColumns() {
         return this.board.map((column, columnIndex) => ({
             id: column.id,
+            columnClass: String(column.id) === this.over?.column ? 'kilim-column kilim-over' : 'kilim-column',
             label: column.label,
             count: column.cards.length,
             isEmpty: column.cards.length === 0,
             cards: column.cards.map((card, index) => ({
                 ...card,
+                cardClass: String(card.id) === this.over?.card ? 'kilim-card kilim-over' : 'kilim-card',
                 moves: this.movesFor(card, columnIndex, index)
             }))
         }));
@@ -97,7 +101,8 @@ export default class KilimKanban extends LightningElement {
         if (!from || !target) {
             return false;
         }
-        const source = this.board[from.column];
+        const before = this.board;
+        const source = before[from.column];
         const card = source.cards[from.index];
         const room = target.cards.length - (target === source ? 1 : 0);
         const index = Math.max(0, Math.min(toIndex, room));
@@ -118,10 +123,19 @@ export default class KilimKanban extends LightningElement {
             this.announce(fill(labelNotMoved, card.title));
             return false;
         }
-        const board = this.board.map((column) => ({ ...column, cards: column.cards.filter((item) => item !== card) }));
-        board[toColumnIndex].cards.splice(index, 0, card);
-        this.board = board;
-        this.announce(fill(labelMoved, card.title, target.label, index + 1, board[toColumnIndex].cards.length));
+        // A listener may have set new columns while it ran: then those are the truth.
+        if (this.board === before) {
+            const board = before.map((column) => ({ ...column, cards: column.cards.filter((item) => item !== card) }));
+            board[toColumnIndex].cards.splice(index, 0, card);
+            this.board = board;
+        }
+        const to = this.locate(String(card.id));
+        const column = to && this.board[to.column];
+        if (!column || column.id !== target.id) {
+            this.announce(fill(labelNotMoved, card.title));
+            return false;
+        }
+        this.announce(fill(labelMoved, card.title, column.label, to.index + 1, column.cards.length));
         return true;
     }
 
@@ -151,11 +165,23 @@ export default class KilimKanban extends LightningElement {
     }
     handleDragEnd() {
         this.draggedId = undefined;
+        this.over = undefined;
     }
     handleDragOver(event) {
         // Only cards of this board can be dropped here.
         if (this.draggedId !== undefined) {
             event.preventDefault();
+            const { column } = event.currentTarget.dataset;
+            const card = event.target.closest('li')?.dataset.card;
+            if (column !== this.over?.column || card !== this.over?.card) {
+                this.over = { column, card };
+            }
+        }
+    }
+    handleDragLeave(event) {
+        // Moving between the cards of a column is not leaving it.
+        if (!event.currentTarget.contains(event.relatedTarget)) {
+            this.over = undefined;
         }
     }
     handleDrop(event) {
@@ -170,6 +196,7 @@ export default class KilimKanban extends LightningElement {
         const toIndex = card === undefined ? this.board[toColumn].cards.length : this.locate(card).index;
         const dragged = this.draggedId;
         this.draggedId = undefined;
+        this.over = undefined;
         this.move(dragged, toColumn, toIndex);
     }
 }

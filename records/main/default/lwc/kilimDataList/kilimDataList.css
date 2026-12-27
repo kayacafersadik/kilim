@@ -3,7 +3,7 @@
 :host {
     display: block;
 }
-.frame {
+.kilim-frame {
     overflow-x: auto;
     background: var(--kilim-surface);
     border: 1px solid var(--kilim-border);
@@ -28,21 +28,21 @@ th {
 tbody tr {
     border-top: 1px solid var(--kilim-border);
 }
-.clickable tbody tr {
+.kilim-clickable tbody tr {
     cursor: pointer;
 }
-.clickable tbody tr:hover,
-tbody tr.selected {
+.kilim-clickable tbody tr:hover,
+tbody tr.kilim-selected {
     background: var(--kilim-surface-hover);
 }
-.number {
+.kilim-number {
     text-align: right;
     font-variant-numeric: tabular-nums;
 }
-.pick {
+.kilim-pick {
     width: 1.5rem;
 }
-.hit {
+.kilim-hit {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -59,18 +59,18 @@ button {
     text-align: inherit;
     cursor: pointer;
 }
-.sort {
+.kilim-sort {
     color: inherit;
     font-weight: inherit;
 }
-.sort:hover {
+.kilim-sort:hover {
     color: var(--kilim-text);
 }
-.mark {
+.kilim-mark {
     display: inline-block;
     width: 1em;
 }
-.open {
+.kilim-open {
     color: var(--kilim-focus);
 }
 button:focus-visible,
@@ -78,7 +78,7 @@ input:focus-visible {
     outline: 2px solid var(--kilim-focus);
     outline-offset: 1px;
 }
-.cell-label {
+.kilim-cell-label {
     display: none;
 }
 
@@ -92,11 +92,24 @@ input:focus-visible {
     thead tr {
         display: flex;
         flex-wrap: wrap;
+        align-items: center;
         column-gap: var(--kilim-space-3);
+        padding: var(--kilim-space-1) var(--kilim-space-2);
     }
     th,
     td {
         display: block;
+    }
+    th {
+        padding: 0;
+        text-align: left;
+        white-space: nowrap;
+    }
+    th.kilim-pick {
+        width: auto;
+    }
+    .kilim-mark:empty {
+        display: none;
     }
     tbody tr {
         position: relative;
@@ -112,11 +125,18 @@ input:focus-visible {
         text-align: right;
         overflow-wrap: anywhere;
     }
-    tbody td.pick {
+    /* The checkbox stands beside its record, not on a line of its own. */
+    tbody td.kilim-pick {
+        position: absolute;
+        top: var(--kilim-space-1);
+        left: var(--kilim-space-1);
         width: auto;
-        justify-content: flex-start;
+        padding: var(--kilim-space-1) 0;
     }
-    .cell-label {
+    tbody td.kilim-pick ~ td {
+        padding-left: 2.5rem;
+    }
+    .kilim-cell-label {
         display: inline;
         flex: none;
         max-width: 40%;

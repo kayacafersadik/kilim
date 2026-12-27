@@ -126,4 +126,11 @@
         <shortDescription>Kilim NotMoved</shortDescription>
         <value>{0} was not moved.</value>
     </labels>
+    <labels>
+        <fullName>Kilim_OpenRow</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim OpenRow</shortDescription>
+        <value>Open {0}</value>
+    </labels>
 </CustomLabels>

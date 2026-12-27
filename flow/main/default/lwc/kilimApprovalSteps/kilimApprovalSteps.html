@@ -2,15 +2,15 @@
     <c-kilim-empty-state lwc:if={isEmpty} title={emptyTitle}></c-kilim-empty-state>
     <ol lwc:else>
         <template for:each={steps} for:item="step">
-            <li key={step.key}>
-                <div class="head">
-                    <span class="number" aria-hidden="true">{step.number}.</span>
-                    <span class="name">{step.name}</span>
+            <li key={step.key} tabindex="-1">
+                <div class="kilim-head">
+                    <span class="kilim-number" aria-hidden="true">{step.number}.</span>
+                    <span class="kilim-name">{step.name}</span>
                     <c-kilim-badge label={step.statusName} variant={step.variant}></c-kilim-badge>
                     <time lwc:if={step.when} datetime={step.when.iso}>{step.when.full}</time>
                 </div>
                 <p lwc:if={step.comment}>{step.comment}</p>
-                <div lwc:if={step.canAct} class="actions">
+                <div lwc:if={step.canAct} class="kilim-actions">
                     <lightning-button variant="brand" label={labels.approve} data-name="approve" data-index={step.index} onclick={handleAction}></lightning-button>
                     <lightning-button label={labels.reject} data-name="reject" data-index={step.index} onclick={handleAction}></lightning-button>
                 </div>
