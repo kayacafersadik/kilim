@@ -1,13 +1,14 @@
 # Changelog
 
-## 0.2.0 — unreleased
+## 0.2.0 — 2026-12-27
 
 - Building parts in `ui/`: badge, empty state, stat tile, design tokens and formatting helpers.
 - `flow/`: stage path, timeline, approval steps.
 - `records/`: record header, filter bar, data list, kanban.
 - `demo/`: the Kilim Showcase tab with made-up data.
 - Screen texts and Apex error messages are Custom Labels.
-- Optional Turkish translations in `tr/`.
+- Optional Turkish translations in `tr/`; they now need `ui/`, `flow/` and `records/` installed too.
+- Shelf and player: class names are prefixed so Lightning global styles cannot reach them; the shelf shows the move bar below the file list.
 
 ## 0.1.0 — 2026-12-26
 
