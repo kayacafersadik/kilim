@@ -51,7 +51,7 @@ describe('c-kilim-showcase', () => {
         const element = mount();
         fire(part(element, 'kanban'), 'move', { cardId: 'd1', fromColumn: 'new', toColumn: 'proposal', toIndex: 0 });
         await Promise.resolve();
-        expect(row(element, 'd1').stageName).toBe('Proposal');
+        expect(row(element, 'd1').stage).toBe('proposal');
         expect(part(element, 'kanban').columns[2].cards.map((card) => card.id)).toEqual(['d1', 'd4']);
         expect(part(element, 'stage-path').current).toBe('proposal');
         expect(part(element, 'timeline').entries).toHaveLength(3);
@@ -69,7 +69,7 @@ describe('c-kilim-showcase', () => {
 
         fire(part(element, 'stage-path'), 'select', { value: 'new' });
         await Promise.resolve();
-        expect(row(element, 'd3').stageName).toBe('New');
+        expect(row(element, 'd3').stage).toBe('new');
         expect(part(element, 'stage-path').outcome).toBeUndefined();
 
         fire(part(element, 'approval-steps'), 'approve', { id: 'a2' });
@@ -82,6 +82,15 @@ describe('c-kilim-showcase', () => {
         expect(part(element, 'timeline').entries).toHaveLength(2);
     });
 
+
+    it('moves a deal to its group when the stage is picked in the list', async () => {
+        const element = mount();
+        fire(part(element, 'data-list'), 'cellchange', { key: 'd3', field: 'stage', value: 'won' });
+        await Promise.resolve();
+        const lists = [...element.shadowRoot.querySelectorAll('c-kilim-data-list')];
+        expect(lists.map((list) => [list.tone, list.rows.length])).toEqual([['indigo', 4], ['green', 1]]);
+        expect(part(element, 'stage-path').outcome).toBe('won');
+    });
 
     it('counts only selected rows that are on screen, and brings them back with the filter', async () => {
         const element = mount();

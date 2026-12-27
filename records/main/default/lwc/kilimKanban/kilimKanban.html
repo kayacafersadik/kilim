@@ -2,7 +2,7 @@
     <div class="kilim-board" role="group" aria-label={label}>
         <template for:each={viewColumns} for:item="column">
             <section key={column.id} class={column.columnClass} data-column={column.id} ondragover={handleDragOver} ondragleave={handleDragLeave} ondrop={handleDrop}>
-                <h3>
+                <h3 class={column.headClass}>
                     <span>{column.label}</span>
                     <span class="kilim-count">
                         <span lwc:if={column.summary} class="kilim-summary">{column.summary}</span>

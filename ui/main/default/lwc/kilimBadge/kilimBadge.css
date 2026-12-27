@@ -10,7 +10,9 @@
     gap: var(--kilim-space-1);
     max-width: 100%;
     padding: 0 var(--kilim-space-2);
-    border-radius: var(--kilim-radius-pill);
+    border-radius: var(--kilim-radius);
+    background: var(--kilim-tone);
+    color: var(--kilim-on-tone);
     font-size: var(--kilim-font-small);
     font-weight: 600;
     line-height: 1.25rem;
@@ -25,27 +27,4 @@
     stroke-width: 2.5;
     stroke-linecap: round;
     stroke-linejoin: round;
-}
-.kilim-neutral {
-    background: var(--slds-g-color-surface-container-2, #f3f3f3);
-    color: var(--slds-g-color-on-surface-2, #2e2e2e);
-    /* The tint alone disappears on a grey page. */
-    outline: 1px solid var(--kilim-border);
-    outline-offset: -1px;
-}
-.kilim-info {
-    background: var(--slds-g-color-info-container-1, #d8e6fe);
-    color: var(--slds-g-color-on-info-1, #0b5cab);
-}
-.kilim-success {
-    background: var(--slds-g-color-success-container-1, #acf3e4);
-    color: var(--slds-g-color-on-success-1, #056764);
-}
-.kilim-warning {
-    background: var(--slds-g-color-warning-container-1, #f9e3b6);
-    color: var(--slds-g-color-on-warning-1, #8c4b02);
-}
-.kilim-error {
-    background: var(--slds-g-color-error-container-1, #fddde3);
-    color: var(--slds-g-color-on-error-1, #b60554);
 }

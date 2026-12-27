@@ -1,12 +1,12 @@
 # Kilim design language
 
-A dense skeleton with soft status: hairline borders and compact rows, with pill-shaped, lightly tinted badges. The org's theme colour carries progress and shares. There is no ornament.
+A dense grid with solid status: hairline borders, compact rows, and states filled with kilim dye colours. The dyes are fixed, so a state looks the same in every org theme; indigo is the accent. Focus keeps the org's colour. There is no ornament.
 
 In LWC it is the CSS-only module `kilimTokens` (`@import 'c/kilimTokens';`). Without Salesforce it is [reference/kilim.css](reference/kilim.css), shown in [reference/index.html](reference/index.html).
 
 ## Colour
 
-Colours come from SLDS 2 global styling hooks, so the org theme and dark themes apply. The fallback is used where the hook is not defined. Never write a colour without its hook.
+Colours come from SLDS 2 global styling hooks, so the org theme and dark themes apply. The fallback is used where the hook is not defined. Apart from the dyes, never write a colour without its hook. The dyes (`--kilim-indigo`, `-teal`, `-plum`, `-walnut`, `-green`, `-madder`, `-saffron`, `-stone`) are fixed; a `kilim-tone-…` class sets one with a text colour that reads on it (dark on saffron, white on the others).
 
 | Token | Hook (`--slds-g-color-…`) | Fallback |
 |---|---|---|
@@ -16,7 +16,7 @@ Colours come from SLDS 2 global styling hooks, so the org theme and dark themes 
 | `--kilim-text-weak` | `on-surface-1` | `#5c5c5c` |
 | `--kilim-border` | `border-1` | `#c9c9c9` |
 | `--kilim-focus` | `accent-1` | `#066afe` |
-| `--kilim-accent`, `--kilim-on-accent` | `accent-1`, `on-accent-1` | `#066afe`, `#fff` |
+| `--kilim-accent`, `--kilim-on-accent` | none: the indigo dye | `#2f4b7c`, `#fff` |
 | `--kilim-tint` | a 12% wash of the accent | |
 | `--kilim-sunk` | `surface-container-2` | `#f3f3f3` |
 

@@ -9,12 +9,20 @@ const STAGES = [
     { value: 'proposal', label: 'Proposal' },
     { value: 'negotiation', label: 'Negotiation' }
 ];
+const STAGE_TONES = { new: 'indigo', qualified: 'teal', proposal: 'plum', negotiation: 'walnut', won: 'green', lost: 'madder' };
 
-const PRIORITY_VARIANTS = { High: 'warning', Medium: 'info', Low: 'neutral' };
+// Dye names, not statuses: a high priority is not an error.
+const PRIORITY_VARIANTS = { High: 'madder', Medium: 'saffron', Low: 'stone' };
 const OUTCOMES = {
     won: { label: 'Won', variant: 'success' },
     lost: { label: 'Lost', variant: 'error' }
 };
+
+const GROUPS = [
+    { key: 'open', title: 'Open deals', tone: 'indigo', headingClass: 'kilim-group kilim-open-group' },
+    { key: 'won', title: 'Closed won', tone: 'green', headingClass: 'kilim-group kilim-won-group' },
+    { key: 'lost', title: 'Closed lost', tone: 'madder', headingClass: 'kilim-group kilim-lost-group' }
+];
 
 const FILTERS = [
     { name: 'stage', label: 'Stage', options: STAGES },
@@ -23,9 +31,25 @@ const FILTERS = [
 
 const COLUMNS = [
     { key: 'name', label: 'Deal' },
-    { key: 'stageName', label: 'Stage' },
-    { key: 'priority', label: 'Priority', type: 'badge', variants: PRIORITY_VARIANTS },
-    { key: 'value', label: 'Value', type: 'number', bar: true },
+    {
+        key: 'stage',
+        label: 'Stage',
+        type: 'badge',
+        variants: STAGE_TONES,
+        options: [...STAGES, { value: 'won', label: 'Won' }, { value: 'lost', label: 'Lost' }],
+        fill: true,
+        summary: true
+    },
+    {
+        key: 'priority',
+        label: 'Priority',
+        type: 'badge',
+        variants: PRIORITY_VARIANTS,
+        options: Object.keys(PRIORITY_VARIANTS).map((value) => ({ label: value, value })),
+        fill: true,
+        summary: true
+    },
+    { key: 'value', label: 'Value', type: 'number', summary: true },
     { key: 'closes', label: 'Closes', type: 'date' }
 ];
 
@@ -89,13 +113,23 @@ export default class KilimShowcase extends LightningElement {
         );
     }
     get rows() {
-        return this.visibleDeals.map((deal) => ({ ...deal, stageName: this.stageName(deal.stage) }));
+        return this.visibleDeals.map((deal) => ({ ...deal, stage: deal.outcome ?? deal.stage }));
+    }
+    get groups() {
+        const rows = this.rows;
+        return GROUPS.map((group) => ({
+            ...group,
+            rows: rows.filter((row) => (OUTCOMES[row.stage] ? row.stage : 'open') === group.key)
+        }))
+            .filter((group) => group.rows.length)
+            .map((group) => ({ ...group, count: group.rows.length === 1 ? '1 deal' : `${group.rows.length} deals` }));
     }
     get board() {
         const visible = this.visibleDeals;
         return STAGES.map((stage) => ({
             id: stage.value,
             label: stage.label,
+            tone: STAGE_TONES[stage.value],
             summary: formatNumber(this.sumOf(visible.filter((deal) => deal.stage === stage.value))),
             cards: visible
                 .filter((deal) => deal.stage === stage.value)
@@ -146,13 +180,17 @@ export default class KilimShowcase extends LightningElement {
         return formatNumber(this.sumOf(this.openDeals));
     }
     get countByStage() {
-        return STAGES.map((stage) => ({ value: this.openDeals.filter((deal) => deal.stage === stage.value).length }));
+        return STAGES.map((stage) => ({
+            label: stage.label,
+            tone: STAGE_TONES[stage.value],
+            value: this.openDeals.filter((deal) => deal.stage === stage.value).length
+        }));
     }
     get valueByStage() {
-        return STAGES.map((stage) => ({ value: this.sumOf(this.openDeals.filter((deal) => deal.stage === stage.value)) }));
-    }
-    get countNote() {
-        return `${this.countByStage[0].value} of them new`;
+        return STAGES.map((stage) => ({
+            tone: STAGE_TONES[stage.value],
+            value: this.sumOf(this.openDeals.filter((deal) => deal.stage === stage.value))
+        }));
     }
     get valueNote() {
         const values = this.valueByStage.map((part) => part.value);
@@ -162,7 +200,7 @@ export default class KilimShowcase extends LightningElement {
     }
     get highShare() {
         return [
-            { value: this.highCount, tone: 'warning' },
+            { value: this.highCount, tone: 'madder' },
             { value: this.openCount - this.highCount, tone: 'muted' }
         ];
     }
@@ -226,6 +264,19 @@ export default class KilimShowcase extends LightningElement {
     }
     handleSelection(event) {
         this.selectedKeys = event.detail.keptKeys;
+    }
+
+    handleCell(event) {
+        const { key, field, value } = event.detail;
+        const { name } = this.deals.find((deal) => deal.id === key);
+        if (field === 'stage') {
+            this.update(key, OUTCOMES[value] ? { outcome: value } : { stage: value, outcome: undefined });
+            this.record(`${name}: ${OUTCOMES[value]?.label ?? `stage changed to ${this.stageName(value)}`}`);
+        } else {
+            this.update(key, { priority: value });
+            this.record(`${name}: priority changed to ${value}`);
+        }
+        this.currentId = key;
     }
 
     handleMove(event) {

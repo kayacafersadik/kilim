@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0 — unreleased
+
+- Kilim dye colours in place of the org theme colour; badges are solid.
+- Data list: filled cells with a picker (`fill`, `options`, `cellchange`), column `summary` and a `tone` stripe.
+- Kanban: filled column headers (`tone`). Stat tile: titled card and `legend`.
+- Showcase: open and closed deals in their own lists.
+
 ## 0.3.1 — 2026-12-27
 
 - Removed the toothed edge of the record header and the stepped shape of the stage path.

@@ -3,7 +3,7 @@
         <p class="kilim-note">Every Kilim part with made-up data. Nothing is saved; reloading the page starts again.</p>
 
         <section class="kilim-tiles">
-            <c-kilim-stat-tile label="Open deals" value={openCount} segments={countByStage} note={countNote} clickable onselect={clearFilters}></c-kilim-stat-tile>
+            <c-kilim-stat-tile label="Open deals" value={openCount} segments={countByStage} legend clickable onselect={clearFilters}></c-kilim-stat-tile>
             <c-kilim-stat-tile label="Open value" value={openValue} segments={valueByStage} note={valueNote}></c-kilim-stat-tile>
             <c-kilim-stat-tile label="High priority" value={highCount} segments={highShare} note={highNote} clickable onselect={showHigh}></c-kilim-stat-tile>
             <c-kilim-stat-tile label="Won" value={wonCount} note={wonNote} delta={wonDelta} delta-direction={wonDirection}></c-kilim-stat-tile>
@@ -47,16 +47,25 @@
                 action-label="Clear filters"
                 onaction={clearFilters}
             ></c-kilim-empty-state>
-            <c-kilim-data-list
-                lwc:else
-                columns={columns}
-                rows={rows}
-                selected-keys={selectedKeys}
-                selectable
-                clickable
-                onrowclick={handleRow}
-                onselectionchange={handleSelection}
-            ></c-kilim-data-list>
+            <template lwc:else>
+                <template for:each={groups} for:item="group">
+                    <div key={group.key}>
+                        <h3 class={group.headingClass}>{group.title} <span>{group.count}</span></h3>
+                        <c-kilim-data-list
+                            columns={columns}
+                            rows={group.rows}
+                            label={group.title}
+                            tone={group.tone}
+                            selected-keys={selectedKeys}
+                            selectable
+                            clickable
+                            onrowclick={handleRow}
+                            onselectionchange={handleSelection}
+                            oncellchange={handleCell}
+                        ></c-kilim-data-list>
+                    </div>
+                </template>
+            </template>
         </section>
 
         <section>

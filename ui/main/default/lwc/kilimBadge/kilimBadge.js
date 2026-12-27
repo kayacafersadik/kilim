@@ -1,4 +1,5 @@
 import { LightningElement, api } from 'lwc';
+import { toneOf } from 'c/kilimFormat';
 import labelInfo from '@salesforce/label/c.Kilim_Info';
 import labelSuccess from '@salesforce/label/c.Kilim_Success';
 import labelWarning from '@salesforce/label/c.Kilim_Warning';
@@ -12,16 +13,16 @@ const STATUS = {
     error: { icon: 'M6 6l12 12M18 6L6 18', name: labelError }
 };
 
-/** A short status in a tinted pill. */
+/** A short status in a filled label. */
 export default class KilimBadge extends LightningElement {
     @api label;
-    /** neutral (default), info, success, warning or error */
+    /** neutral (default), info, success, warning, error, or a dye: indigo, teal, plum, walnut, green, madder, saffron, stone */
     @api variant = 'neutral';
 
     get status() {
         return STATUS[this.variant];
     }
     get badgeClass() {
-        return `kilim-badge kilim-${this.status ? this.variant : 'neutral'}`;
+        return `kilim-badge kilim-${this.status ? this.variant : 'neutral'} kilim-tone-${toneOf(this.variant)}`;
     }
 }
