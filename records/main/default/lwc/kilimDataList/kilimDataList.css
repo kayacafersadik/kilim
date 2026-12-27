@@ -34,7 +34,7 @@ td + td {
     border-left: 1px solid var(--kilim-border);
 }
 .kilim-striped {
-    border-left: 6px solid var(--kilim-tone);
+    border-left: 6px solid var(--kilim-tone-strong);
 }
 td.kilim-fill {
     padding: 0;
@@ -77,7 +77,7 @@ option {
 }
 .kilim-part {
     flex-basis: 0;
-    background: var(--kilim-tone);
+    background: var(--kilim-tone-strong);
 }
 .kilim-total {
     font-variant-numeric: tabular-nums;

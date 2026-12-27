@@ -2,9 +2,9 @@
 
 ## 0.4.0 — unreleased
 
-- Kilim dye colours in place of the org theme colour; badges are solid.
+- A soft colour scale of eight tones (ground, ink, strong) in place of the org theme colour; see `docs/design-language.md`. Showcase lists it.
 - Data list: filled cells with a picker (`fill`, `options`, `cellchange`), column `summary` and a `tone` stripe.
-- Kanban: filled column headers (`tone`). Stat tile: titled card and `legend`.
+- Kanban: tinted column headers (`tone`). Stat tile: titled card and `legend`.
 - Showcase: open and closed deals in their own lists.
 
 ## 0.3.1 — 2026-12-27

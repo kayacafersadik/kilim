@@ -11,7 +11,7 @@ const DIRECTIONS = {
     flat: { mark: '▬', name: labelNoChange }
 };
 
-// Tones of the bar itself; any other name is a dye or a status.
+// Tones of the bar itself; any other name is a tone or a status.
 const PLAIN_TONES = ['accent', 'muted'];
 const isPresent = (value) => value !== undefined && value !== null && value !== '';
 
@@ -26,7 +26,7 @@ export default class KilimStatTile extends LightningElement {
     @api clickable = false;
     /** a short line under the number */
     @api note;
-    /** [{ value, tone, label }] drawn as a share bar; tone is accent (default), warning, muted or a dye name. Put the meaning in "note" or use "legend". */
+    /** [{ value, tone, label }] drawn as a share bar; tone is accent (default), warning, muted or a tone name. Put the meaning in "note" or use "legend". */
     @api segments;
     /** lists the labelled segments under the bar */
     @api legend = false;

@@ -29,7 +29,7 @@
 }
 .kilim-part {
     flex-basis: 0;
-    background: var(--kilim-tone, var(--kilim-accent));
+    background: var(--kilim-tone-strong, var(--kilim-accent));
 }
 .kilim-label {
     font-size: var(--kilim-font-small);
@@ -59,7 +59,7 @@
     height: 0.5rem;
     margin-right: var(--kilim-space-1);
     border-radius: 2px;
-    background: var(--kilim-tone);
+    background: var(--kilim-tone-strong);
 }
 /* Lighter to darker, so neighbouring parts can be told apart. */
 .kilim-part.kilim-accent:nth-child(4n + 1) {
@@ -72,7 +72,7 @@
     opacity: 0.75;
 }
 .kilim-part.kilim-warning {
-    background: var(--kilim-saffron);
+    background: var(--kilim-saffron-strong);
 }
 .kilim-part.kilim-muted {
     background: transparent;

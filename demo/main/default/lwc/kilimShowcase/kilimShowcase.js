@@ -11,7 +11,7 @@ const STAGES = [
 ];
 const STAGE_TONES = { new: 'indigo', qualified: 'teal', proposal: 'plum', negotiation: 'walnut', won: 'green', lost: 'madder' };
 
-// Dye names, not statuses: a high priority is not an error.
+// Tone names, not statuses: a high priority is not an error.
 const PRIORITY_VARIANTS = { High: 'madder', Medium: 'saffron', Low: 'stone' };
 const OUTCOMES = {
     won: { label: 'Won', variant: 'success' },
@@ -23,6 +23,11 @@ const GROUPS = [
     { key: 'won', title: 'Closed won', tone: 'green', headingClass: 'kilim-group kilim-won-group' },
     { key: 'lost', title: 'Closed lost', tone: 'madder', headingClass: 'kilim-group kilim-lost-group' }
 ];
+
+const SWATCHES = ['indigo', 'teal', 'plum', 'walnut', 'green', 'madder', 'saffron', 'stone'].map((name) => ({
+    name,
+    swatchClass: `kilim-swatch kilim-tone-${name}`
+}));
 
 const FILTERS = [
     { name: 'stage', label: 'Stage', options: STAGES },
@@ -75,6 +80,7 @@ const history = () => [
 /** Every Kilim part on one page, with made-up data. */
 export default class KilimShowcase extends LightningElement {
     stages = STAGES;
+    swatches = SWATCHES;
     filterDefinitions = FILTERS;
     columns = COLUMNS;
 

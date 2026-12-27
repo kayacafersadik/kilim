@@ -28,6 +28,15 @@
             ></c-kilim-stage-path>
         </section>
 
+        <section>
+            <h2>Colours</h2>
+            <ul class="kilim-swatches">
+                <template for:each={swatches} for:item="swatch">
+                    <li key={swatch.name} class={swatch.swatchClass}><span>{swatch.name}</span><i></i></li>
+                </template>
+            </ul>
+        </section>
+
         <div class="kilim-columns">
             <div class="kilim-main">
         <section>
