@@ -1,0 +1,9 @@
+/* Kilim card: @import 'c/kilimTokens'; @import 'c/kilimCard'; <div class="kilim-card"> */
+.kilim-card {
+    padding: var(--kilim-space-4);
+    border: 1px solid var(--kilim-border);
+    border-radius: var(--kilim-radius-panel);
+    background: var(--kilim-surface);
+    color: var(--kilim-text);
+    overflow-wrap: break-word;
+}

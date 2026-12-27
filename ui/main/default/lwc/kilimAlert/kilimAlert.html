@@ -1,0 +1,14 @@
+<template>
+    <div class={alertClass} role={role}>
+        <svg class="kilim-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d={status.icon}></path>
+        </svg>
+        <div class="kilim-message">
+            <span class="kilim-sr-only">{status.name}: </span>
+            <strong lwc:if={title}>{title}</strong>
+            <p lwc:if={text}>{text}</p>
+        </div>
+        <button lwc:if={actionLabel} type="button" onclick={handleAction}>{actionLabel}</button>
+        <button lwc:if={dismissible} type="button" onclick={handleDismiss}>{labels.dismiss}</button>
+    </div>
+</template>

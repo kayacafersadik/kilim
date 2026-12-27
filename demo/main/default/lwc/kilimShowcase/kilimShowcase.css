@@ -1,5 +1,7 @@
 @import 'c/kilimTokens';
 @import 'c/kilimThemes';
+@import 'c/kilimLayout';
+@import 'c/kilimCard';
 
 :host {
     display: block;
@@ -23,6 +25,7 @@ h2,
 h3 {
     font-family: var(--kilim-font-head);
     color: var(--kilim-text);
+    font-weight: 600;
 }
 h2 {
     margin-bottom: var(--kilim-space-2);

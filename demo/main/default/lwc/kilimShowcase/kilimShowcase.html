@@ -41,6 +41,35 @@
             </ul>
         </section>
 
+        <section>
+            <h2>Messages and loading</h2>
+            <div class="kilim-stack">
+                <c-kilim-alert
+                    lwc:if={showOverdue}
+                    data-overdue
+                    variant="warning"
+                    title="2 invoices are overdue"
+                    text="The oldest is 18 days late."
+                    dismissible
+                    ondismiss={dismissOverdue}
+                ></c-kilim-alert>
+                <div class="kilim-grid">
+                    <c-kilim-alert title="The quote is in review"></c-kilim-alert>
+                    <c-kilim-alert variant="success" title="The contract is signed"></c-kilim-alert>
+                    <c-kilim-alert variant="error" title="The record was not sent"></c-kilim-alert>
+                </div>
+                <div class="kilim-split">
+                    <div class="kilim-card">
+                        <h3>Layout and card</h3>
+                        <p>This pair uses kilim-split and kilim-card; the three messages above use kilim-grid. They fold on a narrow column.</p>
+                    </div>
+                    <div class="kilim-card">
+                        <c-kilim-skeleton label="Loading recent activity"></c-kilim-skeleton>
+                    </div>
+                </div>
+            </div>
+        </section>
+
         <div class="kilim-columns">
             <div class="kilim-main">
         <template lwc:if={showList}>

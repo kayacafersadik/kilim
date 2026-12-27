@@ -1,0 +1,8 @@
+<template>
+    <div class="kilim-skeleton" role="status">
+        <span class="kilim-sr-only">{spoken}</span>
+        <template for:each={bars} for:item="bar">
+            <div key={bar} class="kilim-bar" aria-hidden="true"></div>
+        </template>
+    </div>
+</template>

@@ -1,0 +1,35 @@
+/*
+ * Kilim layout: @import 'c/kilimTokens'; @import 'c/kilimLayout';
+ * Arrangements that fold on a narrow column without column classes.
+ * For fixed columns and margins use the SLDS classes or lightning-layout.
+ */
+.kilim-grid {
+    display: grid;
+    gap: var(--kilim-space-4);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--kilim-min, 15rem)), 1fr));
+}
+.kilim-split {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--kilim-space-4);
+}
+.kilim-split > :first-child {
+    flex: 3 1 24rem;
+    min-width: 0;
+}
+.kilim-split > :last-child {
+    flex: 1 1 15rem;
+    min-width: 0;
+}
+.kilim-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--kilim-space-3);
+}
+.kilim-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--kilim-space-2);
+}

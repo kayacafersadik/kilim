@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- New parts: `kilimAlert` (a message inside the page) and `kilimSkeleton` (content still loading).
+- Layout classes (`kilimLayout`: `kilim-grid`, `kilim-split`, `kilim-stack`, `kilim-row`) and a card class (`kilimCard`).
+
 ## 0.5.0 — 2026-12-27
 
 - **Kilim Related List**: a record page component that lists child records and edits them in place, with the `Kilim_Related_List` permission set and Turkish texts.
