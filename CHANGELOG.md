@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.4.0 — unreleased
+## 0.4.0 — 2026-12-27
 
 - Four themes in `kilimThemes`: soft (the default), ledger, night and studio; the Showcase can switch between them. See `docs/design-language.md`.
 - A soft colour scale of eight tones (ground, ink, strong) in place of the org theme colour; see `docs/design-language.md`. Showcase lists it.
