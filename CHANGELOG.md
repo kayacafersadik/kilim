@@ -2,6 +2,7 @@
 
 ## 0.4.0 — unreleased
 
+- Four themes in `kilimThemes`: soft (the default), ledger, night and studio; the Showcase can switch between them. See `docs/design-language.md`.
 - A soft colour scale of eight tones (ground, ink, strong) in place of the org theme colour; see `docs/design-language.md`. Showcase lists it.
 - Data list: filled cells with a picker (`fill`, `options`, `cellchange`), column `summary` and a `tone` stripe.
 - Kanban: tinted column headers (`tone`). Stat tile: titled card and `legend`.

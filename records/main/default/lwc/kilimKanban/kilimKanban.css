@@ -27,6 +27,7 @@
     border-top: 3px solid var(--kilim-focus);
 }
 h3 {
+    font-family: var(--kilim-font-head);
     display: flex;
     justify-content: space-between;
     gap: var(--kilim-space-2);

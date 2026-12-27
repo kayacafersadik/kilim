@@ -1,4 +1,5 @@
 @import 'c/kilimTokens';
+@import 'c/kilimThemes';
 
 :host {
     display: block;
@@ -17,6 +18,11 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--kilim-space-3);
+}
+h2,
+h3 {
+    font-family: var(--kilim-font-head);
+    color: var(--kilim-text);
 }
 h2 {
     margin-bottom: var(--kilim-space-2);

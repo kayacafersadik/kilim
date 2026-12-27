@@ -41,6 +41,7 @@
     gap: var(--kilim-space-2);
 }
 h2 {
+    font-family: var(--kilim-font-head);
     min-width: 0;
     margin: 0;
     font-size: var(--slds-g-font-scale-3, 1.25rem);

@@ -91,7 +91,8 @@ export default class KilimStatTile extends LightningElement {
         return DIRECTIONS[this.deltaDirection];
     }
     get tileClass() {
-        return this.link || this.clickable ? 'kilim-tile kilim-active' : 'kilim-tile';
+        const tile = this.link || this.clickable ? 'kilim-tile kilim-active' : 'kilim-tile';
+        return `${tile} kilim-tone-${toneOf(this.tone)}`;
     }
     get link() {
         return safeHref(this.href);

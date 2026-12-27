@@ -21,7 +21,10 @@ function mount() {
     document.body.appendChild(element);
     return element;
 }
-const part = (element, name) => element.shadowRoot.querySelector(`c-kilim-${name}`);
+const part = (element, name) =>
+    name === 'tabs'
+        ? [...element.shadowRoot.querySelectorAll('c-kilim-tabs')].find((tabs) => tabs.label === 'View')
+        : element.shadowRoot.querySelector(`c-kilim-${name}`);
 const fire = (node, type, detail) => node.dispatchEvent(new CustomEvent(type, { detail }));
 const row = (element, id) => part(element, 'data-list').rows.find((item) => item.id === id);
 
@@ -180,5 +183,18 @@ describe('c-kilim-showcase', () => {
         const element = mount();
         const cards = part(element, 'kanban').columns.flatMap((column) => column.cards);
         expect(cards.every((card) => card.avatarName && card.owner)).toBe(true);
+    });
+
+    it('puts the chosen theme on the page', async () => {
+        const element = mount();
+        const page = element.shadowRoot.querySelector('.kilim-page');
+        expect(page.classList).toContain('kilim-theme-soft');
+        const [picker] = element.shadowRoot.querySelectorAll('c-kilim-tabs');
+        expect(picker.tabs.map((tab) => tab.value)).toEqual(['soft', 'ledger', 'night', 'studio']);
+
+        fire(picker, 'select', { value: 'night' });
+        await Promise.resolve();
+        expect(page.classList).toContain('kilim-theme-night');
+        expect(page.classList).not.toContain('kilim-theme-soft');
     });
 });

@@ -29,6 +29,12 @@ const SWATCHES = ['indigo', 'teal', 'plum', 'walnut', 'green', 'madder', 'saffro
     swatchClass: `kilim-swatch kilim-tone-${name}`
 }));
 
+const THEMES = [
+    { value: 'soft', label: 'Soft' },
+    { value: 'ledger', label: 'Ledger' },
+    { value: 'night', label: 'Night' },
+    { value: 'studio', label: 'Studio' }
+];
 const VIEWS = [
     { value: 'all', label: 'Everything' },
     { value: 'list', label: 'List' },
@@ -89,6 +95,8 @@ export default class KilimShowcase extends LightningElement {
     stages = STAGES;
     swatches = SWATCHES;
     views = VIEWS;
+    themes = THEMES;
+    theme = 'soft';
     // Made-up history for the small bars.
     countTrend = [3, 4, 4, 6, 5, 5, 5];
     valueTrend = [21, 26, 30, 28, 36, 41, 44];
@@ -164,6 +172,9 @@ export default class KilimShowcase extends LightningElement {
         }));
     }
 
+    get pageClass() {
+        return `kilim-page kilim-theme kilim-theme-${this.theme}`;
+    }
     get showList() {
         return this.view !== 'board';
     }
@@ -298,6 +309,9 @@ export default class KilimShowcase extends LightningElement {
         this.filters = { priority: 'High' };
     }
 
+    handleTheme(event) {
+        this.theme = event.detail.value;
+    }
     handleView(event) {
         this.view = event.detail.value;
     }

@@ -8,9 +8,31 @@ In LWC it is the CSS-only module `kilimTokens` (`@import 'c/kilimTokens';`). Wit
 
 Colours come from SLDS 2 global styling hooks, so the org theme and dark themes apply. The fallback is used where the hook is not defined. Apart from the colour scale, never write a colour without its hook.
 
+## Themes
+
+The default look is **soft**. `kilimThemes` adds three more. Put two classes on the element that wraps the parts:
+
+```css
+@import 'c/kilimTokens';
+@import 'c/kilimThemes';
+```
+
+```html
+<div class="kilim-theme kilim-theme-night">…</div>
+```
+
+| Theme | Look | Meant for |
+|---|---|---|
+| soft (`kilim-theme` alone) | the org's surfaces, soft colour cells | everyday work |
+| `ledger` | serif headings, square corners, dark green | finance and approvals |
+| `night` | dark ground, tinted tiles, tick bars | dashboards |
+| `studio` | warm neutral, black buttons | calm, long work |
+
+A theme sets `--kilim-theme-…` properties, which the tokens read before their defaults, and the SLDS hooks that `lightning-button` uses. Your own theme is one more class that sets the same properties. A test checks text contrast in every theme.
+
 ## Colour scale
 
-Fixed in every org theme. A `kilim-tone-…` class sets `--kilim-tone` (soft), `--kilim-on-tone` (ink) and `--kilim-tone-strong`. A test keeps each ink at 4.5:1 or better on its ground.
+Fixed in every org theme (the themes above bring their own shades). A `kilim-tone-…` class sets `--kilim-tone` (soft), `--kilim-on-tone` (ink) and `--kilim-tone-strong`. A test keeps each ink at 4.5:1 or better on its ground.
 
 | Tone | Soft (ground) | Ink (text) | Strong (bars, stripes) |
 |---|---|---|---|

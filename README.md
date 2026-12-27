@@ -46,6 +46,8 @@ Good to know:
 - Links in the record header and stat tile work for relative, `http`, `https`, `mailto` and `tel` addresses only.
 - The look is described in [the design language](docs/design-language.md).
 
+Four themes change the look without changing the parts: soft, ledger, night and studio. See [docs/design-language.md](docs/design-language.md#themes).
+
 ## Who it is for
 
 Salesforce admins and developers whose users keep recordings, images and documents on records and want to open and sort them where they are.

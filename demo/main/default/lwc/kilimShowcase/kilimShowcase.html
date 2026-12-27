@@ -1,6 +1,8 @@
 <template>
-    <div class="kilim-page">
+    <div class={pageClass}>
         <p class="kilim-note">Every Kilim part with made-up data. Nothing is saved; reloading the page starts again.</p>
+
+        <c-kilim-tabs tabs={themes} value={theme} label="Theme" onselect={handleTheme}></c-kilim-tabs>
 
         <c-kilim-tabs tabs={views} value={view} label="View" onselect={handleView}></c-kilim-tabs>
 
