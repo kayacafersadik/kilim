@@ -1,0 +1,17 @@
+@import 'c/kilimTokens';
+
+:host {
+    display: inline-block;
+    flex: none;
+}
+.kilim-avatar {
+    display: grid;
+    place-items: center;
+    width: var(--kilim-avatar-size, 1.875rem);
+    height: var(--kilim-avatar-size, 1.875rem);
+    border-radius: 50%;
+    background: var(--kilim-tone);
+    color: var(--kilim-on-tone);
+    font-size: var(--kilim-font-small);
+    font-weight: 700;
+}

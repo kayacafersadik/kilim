@@ -82,6 +82,42 @@
     color: var(--kilim-text-weak);
     font-size: var(--kilim-font-small);
 }
+.kilim-head {
+    display: flex;
+    align-items: center;
+    gap: var(--kilim-space-3);
+}
+.kilim-symbol {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: var(--kilim-radius-panel);
+    background: var(--kilim-tone);
+    color: var(--kilim-on-tone);
+    font-weight: 700;
+}
+.kilim-spark {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 2rem;
+    margin-left: auto;
+}
+.kilim-spark span {
+    width: 0.3125rem;
+    border-radius: 2px;
+    background: var(--kilim-tone-strong);
+}
+.kilim-delta.kilim-colored {
+    align-self: flex-start;
+    padding: 0 var(--kilim-space-2);
+    border-radius: var(--kilim-radius);
+    background: var(--kilim-tone);
+    color: var(--kilim-on-tone);
+    font-weight: 600;
+}
 .kilim-value {
     font-size: var(--slds-g-font-scale-6, 1.75rem);
     font-weight: 700;

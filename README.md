@@ -20,7 +20,7 @@ Video, audio and images of a record, played on the record page. Read-only.
 
 ## Building parts
 
-Ten components to use inside your own Lightning Web Components. They only show what you pass in and fire events; they read and write no records.
+Thirteen components to use inside your own Lightning Web Components. They only show what you pass in and fire events; they read and write no records.
 
 | Folder | Components | Needs |
 |---|---|---|
@@ -38,7 +38,7 @@ sf org assign permset --name Kilim_Showcase --target-org <alias>
 
 Then open the **Kilim Showcase** tab. Leave out `demo/` if you only want the parts.
 
-**Not in App Builder:** the ten components and the two helper modules are not exposed (`isExposed` is false), so you cannot drag them onto a page. Use them from your own component, for example `<c-kilim-badge label="Paid" variant="success"></c-kilim-badge>`; the properties and events are described in each component's script, and the demo shows them together. Only the showcase appears in App Builder.
+**Not in App Builder:** the thirteen components and the two helper modules are not exposed (`isExposed` is false), so you cannot drag them onto a page. Use them from your own component, for example `<c-kilim-badge label="Paid" variant="success"></c-kilim-badge>`; the properties and events are described in each component's script, and the demo shows them together. Only the showcase appears in App Builder.
 
 Good to know:
 

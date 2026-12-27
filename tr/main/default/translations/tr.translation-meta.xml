@@ -333,6 +333,10 @@
         <name>Kilim_NoCards</name>
     </customLabels>
     <customLabels>
+        <label>Bekleyen işiniz yok</label>
+        <name>Kilim_NothingWaiting</name>
+    </customLabels>
+    <customLabels>
         <label>{0} kartını {1} sütununa taşı</label>
         <name>Kilim_MoveTo</name>
     </customLabels>

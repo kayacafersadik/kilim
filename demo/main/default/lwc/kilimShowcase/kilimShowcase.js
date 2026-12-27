@@ -29,6 +29,13 @@ const SWATCHES = ['indigo', 'teal', 'plum', 'walnut', 'green', 'madder', 'saffro
     swatchClass: `kilim-swatch kilim-tone-${name}`
 }));
 
+const VIEWS = [
+    { value: 'all', label: 'Everything' },
+    { value: 'list', label: 'List' },
+    { value: 'board', label: 'Board' }
+];
+const OWNERS = { d1: 'Ada Lee', d2: 'Ben Cole', d3: 'Ada Lee', d4: 'Cem Demir', d5: 'Ben Cole' };
+
 const FILTERS = [
     { name: 'stage', label: 'Stage', options: STAGES },
     { name: 'priority', label: 'Priority', options: Object.keys(PRIORITY_VARIANTS).map((value) => ({ label: value, value })) }
@@ -81,6 +88,10 @@ const history = () => [
 export default class KilimShowcase extends LightningElement {
     stages = STAGES;
     swatches = SWATCHES;
+    views = VIEWS;
+    // Made-up history for the small bars.
+    countTrend = [3, 4, 4, 6, 5, 5, 5];
+    valueTrend = [21, 26, 30, 28, 36, 41, 44];
     filterDefinitions = FILTERS;
     columns = COLUMNS;
 
@@ -93,6 +104,7 @@ export default class KilimShowcase extends LightningElement {
     selectedKeys;
     currentId;
     count;
+    view;
 
     connectedCallback() {
         this.reset();
@@ -107,6 +119,7 @@ export default class KilimShowcase extends LightningElement {
         this.selectedKeys = [];
         this.currentId = 'd4';
         this.count = 0;
+        this.view = 'all';
     }
 
     get visibleDeals() {
@@ -143,10 +156,30 @@ export default class KilimShowcase extends LightningElement {
                     id: deal.id,
                     title: deal.name,
                     subtitle: formatNumber(deal.value),
+                    avatarName: deal.name,
+                    owner: OWNERS[deal.id],
                     badgeLabel: OUTCOMES[deal.outcome]?.label ?? deal.priority,
                     badgeVariant: OUTCOMES[deal.outcome]?.variant ?? PRIORITY_VARIANTS[deal.priority]
                 }))
         }));
+    }
+
+    get showList() {
+        return this.view !== 'board';
+    }
+    get showBoard() {
+        return this.view !== 'list';
+    }
+    /** The next approval, then the open deals with a high priority. */
+    get queue() {
+        const approver = this.approvers.find((step) => step.status === 'pending');
+        const approval = approver
+            ? [{ id: approver.id, title: approver.name, subtitle: 'Approval is waiting', tone: 'walnut', actionLabel: 'Approve', primary: true }]
+            : [];
+        const high = this.openDeals
+            .filter((deal) => deal.priority === 'High')
+            .map((deal) => ({ id: deal.id, title: deal.name, subtitle: `High priority, ${formatNumber(deal.value)}`, tone: 'plum', actionLabel: 'Open' }));
+        return [...approval, ...high];
     }
 
     get current() {
@@ -263,6 +296,18 @@ export default class KilimShowcase extends LightningElement {
     showHigh() {
         this.search = '';
         this.filters = { priority: 'High' };
+    }
+
+    handleView(event) {
+        this.view = event.detail.value;
+    }
+    handleQueue(event) {
+        const { id } = event.detail;
+        if (this.approvers.some((step) => step.id === id)) {
+            this.decide(id, 'approved', 'approved');
+        } else {
+            this.currentId = id;
+        }
     }
 
     handleRow(event) {

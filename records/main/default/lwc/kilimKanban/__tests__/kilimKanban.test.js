@@ -158,3 +158,29 @@ describe('c-kilim-kanban', () => {
         expect(findAll(element, '.kilim-summary').map((node) => node.textContent)).toEqual(['6,000']);
     });
 });
+
+describe('c-kilim-kanban rich cards', () => {
+    afterEach(() => {
+        document.body.innerHTML = '';
+    });
+
+    it('shows the card mark and a footer with the owner and the badge', () => {
+        const { element } = mount([
+            { id: 'new', label: 'New', tone: 'teal', cards: [{ id: 'a', title: 'Alpha', avatarName: 'Alpha Beta', owner: 'Ada Lee', badgeLabel: '80%' }] }
+        ]);
+        const avatars = findAll(element, 'c-kilim-avatar');
+        expect(avatars.map((avatar) => [avatar.name, avatar.tone])).toEqual([
+            ['Alpha Beta', 'teal'],
+            ['Ada Lee', 'stone']
+        ]);
+        expect(find(element, '.kilim-owner-name').textContent).toBe('Ada Lee');
+        expect(find(element, '.kilim-owner c-kilim-badge').label).toBe('80%');
+        expect(findAll(element, 'c-kilim-badge').length).toBe(1);
+    });
+
+    it('keeps a plain card without marks or footer', () => {
+        const { element } = mount();
+        expect(findAll(element, 'c-kilim-avatar').length).toBe(0);
+        expect(find(element, '.kilim-owner')).toBeNull();
+    });
+});

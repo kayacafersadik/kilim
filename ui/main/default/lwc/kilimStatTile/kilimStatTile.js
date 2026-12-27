@@ -30,6 +30,31 @@ export default class KilimStatTile extends LightningElement {
     @api segments;
     /** lists the labelled segments under the bar */
     @api legend = false;
+    /** one or two characters shown beside the number, on "tone" */
+    @api mark;
+    /** a tone or a status for "mark" and "trend" */
+    @api tone = 'indigo';
+    /** numbers drawn as small bars, oldest first. Decoration: say the change with "delta". */
+    @api trend;
+    /** success, error or another status; without it a delta has no colour */
+    @api deltaVariant;
+
+    get symbolClass() {
+        return `kilim-symbol kilim-tone-${toneOf(this.tone)}`;
+    }
+    get sparkClass() {
+        return `kilim-spark kilim-tone-${toneOf(this.tone)}`;
+    }
+    get deltaClass() {
+        return this.deltaVariant ? `kilim-delta kilim-colored kilim-tone-${toneOf(this.deltaVariant)}` : 'kilim-delta';
+    }
+    get spark() {
+        const values = (this.trend || []).map((value) => Math.max(Number(value) || 0, 0));
+        const top = Math.max(...values, 0);
+        return values.length
+            ? values.map((value, index) => ({ key: `point-${index}`, style: `height: ${top ? Math.round((value / top) * 100) : 0}%` }))
+            : undefined;
+    }
 
     get keys() {
         const named = this.legend ? (this.segments || []).filter((segment) => segment.label) : [];

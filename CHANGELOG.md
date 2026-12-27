@@ -5,7 +5,8 @@
 - A soft colour scale of eight tones (ground, ink, strong) in place of the org theme colour; see `docs/design-language.md`. Showcase lists it.
 - Data list: filled cells with a picker (`fill`, `options`, `cellchange`), column `summary` and a `tone` stripe.
 - Kanban: tinted column headers (`tone`). Stat tile: titled card and `legend`.
-- Showcase: open and closed deals in their own lists.
+- New parts: `kilimAvatar`, `kilimTabs`, `kilimQueue`. Stat tile: `mark`, `trend`, `tone`, `deltaVariant`. Kanban cards: `avatarName`, `owner`.
+- Showcase: open and closed deals in their own lists; tabs, a waiting queue and richer cards.
 
 ## 0.3.1 — 2026-12-27
 

@@ -48,3 +48,13 @@ const VARIANT_TONES = { neutral: 'stone', info: 'indigo', success: 'green', warn
 export function toneOf(name) {
     return TONES.includes(name) ? name : VARIANT_TONES[name] || 'stone';
 }
+
+/** Up to two letters from a name. */
+export function initialsOf(name) {
+    return String(name || '')
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((word) => Array.from(word)[0].toLocaleUpperCase())
+        .join('');
+}

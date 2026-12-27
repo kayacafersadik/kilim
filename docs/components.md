@@ -1,13 +1,13 @@
 # Components
 
-The ten building parts, with an example of each. They show what you pass in and fire events; they read and write no records. Use them inside your own Lightning Web Component (they are not exposed in App Builder). The [showcase](../demo/main/default/lwc/kilimShowcase) uses all of them together.
+The thirteen building parts, with an example of each. They show what you pass in and fire events; they read and write no records. Use them inside your own Lightning Web Component (they are not exposed in App Builder). The [showcase](../demo/main/default/lwc/kilimShowcase) uses all of them together.
 
 In the examples, `handle…` is your own method and the other names in braces are your own properties.
 
 | Folder | Components |
 |---|---|
-| `ui/` | [Badge](#badge), [Stat tile](#stat-tile), [Empty state](#empty-state) |
-| `flow/` | [Stage path](#stage-path), [Timeline](#timeline), [Approval steps](#approval-steps) |
+| `ui/` | [Badge](#badge), [Stat tile](#stat-tile), [Empty state](#empty-state), [Avatar](#avatar), [Tabs](#tabs) |
+| `flow/` | [Stage path](#stage-path), [Timeline](#timeline), [Approval steps](#approval-steps), [Queue](#queue) |
 | `records/` | [Record header](#record-header), [Filter bar](#filter-bar), [Data list](#data-list), [Kanban](#kanban) |
 
 ## Badge
@@ -33,7 +33,8 @@ share = [{ value: 2, tone: 'warning' }, { value: 3, tone: 'muted' }];
 ```
 
 - `segments` draws a share bar; `tone` is `accent` (default), `warning`, `muted` or a tone. With `legend`, segments that have a `label` are listed under the bar. The bar is decoration for screen readers, so put its meaning in `note`.
-- `delta` with `delta-direction` (`up`, `down`, `flat`) shows a change.
+- `delta` with `delta-direction` (`up`, `down`, `flat`) shows a change. `delta-variant` (`success`, `error`, …) gives it a colour; without it there is none, because up is not always good.
+- `mark` (one or two characters) sits beside the number; `trend` (numbers, oldest first) draws small bars. Both use `tone`, default `indigo`, and are decoration.
 - `href` makes the tile a link; `clickable` makes it a button that fires `select`.
 
 ## Empty state
@@ -43,6 +44,46 @@ Says that there is nothing here, and what can be done.
 ```html
 <c-kilim-empty-state title="No deals yet" text="Create the first one." action-label="New deal" onaction={handleNew}></c-kilim-empty-state>
 ```
+
+## Avatar
+
+The initials of a name on a tone. It is decoration, so show the name beside it.
+
+```html
+<c-kilim-avatar name="Ada Lee" tone="teal"></c-kilim-avatar>
+```
+
+## Tabs
+
+One choice of a few views, as pressed buttons. Show the content of the chosen view yourself.
+
+```html
+<c-kilim-tabs tabs={views} value={view} label="View" onselect={handleView}></c-kilim-tabs>
+```
+
+```js
+views = [{ value: 'list', label: 'List' }, { value: 'board', label: 'Board', count: 5 }];
+handleView(event) {
+    const { value } = event.detail;
+}
+```
+
+## Queue
+
+What is waiting for the user, one action each.
+
+```html
+<c-kilim-queue items={waiting} onaction={handleAction}></c-kilim-queue>
+```
+
+```js
+waiting = [{ id: 'q1', title: 'Discount approval', subtitle: 'Cedar hall', tone: 'walnut', actionLabel: 'Approve', primary: true }];
+handleAction(event) {
+    const { id } = event.detail;
+}
+```
+
+`emptyText` replaces the line shown when there is nothing.
 
 ## Stage path
 
@@ -168,3 +209,5 @@ handleMove(event) {
 ```
 
 Your data is not changed by the component: update `columns` yourself. `event.preventDefault()` leaves the card where it was. Drag and drop does not work on most touch screens; the arrows do.
+
+A card with `avatarName` shows initials beside its title; with `owner` it gets a footer with the owner and the badge.

@@ -1,0 +1,67 @@
+@import 'c/kilimTokens';
+
+:host {
+    display: block;
+}
+ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+li {
+    display: flex;
+    align-items: center;
+    gap: var(--kilim-space-3);
+    padding: var(--kilim-space-2) 0;
+    border-top: 1px solid var(--kilim-border);
+}
+li:first-child {
+    border-top: 0;
+}
+.kilim-symbol {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2.125rem;
+    height: 2.125rem;
+    border-radius: var(--kilim-radius-panel);
+    background: var(--kilim-tone);
+    color: var(--kilim-on-tone);
+    font-weight: 700;
+}
+.kilim-text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    overflow-wrap: anywhere;
+}
+.kilim-title {
+    font-weight: 600;
+}
+.kilim-subtitle,
+.kilim-none {
+    color: var(--kilim-text-weak);
+    font-size: var(--kilim-font-small);
+}
+.kilim-action {
+    flex: none;
+    min-height: 2rem;
+    padding: 0 var(--kilim-space-3);
+    background: var(--kilim-surface);
+    color: var(--kilim-text);
+    border: 1px solid var(--kilim-border);
+    border-radius: var(--kilim-radius);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+.kilim-action.kilim-primary {
+    background: var(--kilim-accent);
+    border-color: var(--kilim-accent);
+    color: var(--kilim-on-accent);
+}
+.kilim-action:focus-visible {
+    outline: 2px solid var(--kilim-focus);
+    outline-offset: 1px;
+}

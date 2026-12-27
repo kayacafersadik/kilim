@@ -11,7 +11,9 @@ const PARTS = [
     'approval-steps',
     'timeline',
     'badge',
-    'empty-state'
+    'empty-state',
+    'tabs',
+    'queue'
 ];
 
 function mount() {
@@ -142,5 +144,41 @@ describe('c-kilim-showcase', () => {
             });
         walk(mount().shadowRoot);
         expect(unsafe).toEqual([]);
+    });
+
+    it('shows only the list or only the board when its tab is chosen', async () => {
+        const element = mount();
+        fire(part(element, 'tabs'), 'select', { value: 'board' });
+        await Promise.resolve();
+        expect(part(element, 'data-list')).toBeNull();
+        expect(part(element, 'kanban')).not.toBeNull();
+
+        fire(part(element, 'tabs'), 'select', { value: 'list' });
+        await Promise.resolve();
+        expect(part(element, 'data-list')).not.toBeNull();
+        expect(part(element, 'kanban')).toBeNull();
+    });
+
+    it('approves from the queue and moves on to the next approver', async () => {
+        const element = mount();
+        const [first] = part(element, 'queue').items;
+        expect(first.title).toBe('Finance reviewer');
+        fire(part(element, 'queue'), 'action', { id: first.id });
+        await Promise.resolve();
+        expect(part(element, 'approval-steps').approvers[1].status).toBe('approved');
+        expect(part(element, 'queue').items[0].title).toBe('Director');
+    });
+
+    it('opens a high priority deal from the queue', async () => {
+        const element = mount();
+        fire(part(element, 'queue'), 'action', { id: 'd3' });
+        await Promise.resolve();
+        expect(part(element, 'record-header').title).toBe('Indigo wall pieces');
+    });
+
+    it('gives every board card a mark and an owner', () => {
+        const element = mount();
+        const cards = part(element, 'kanban').columns.flatMap((column) => column.cards);
+        expect(cards.every((card) => card.avatarName && card.owner)).toBe(true);
     });
 });
