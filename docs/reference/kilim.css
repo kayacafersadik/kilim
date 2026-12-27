@@ -1,0 +1,188 @@
+/* Kilim parts in plain CSS. The same names and values as the kilimTokens LWC module. */
+:root {
+    color-scheme: light dark;
+    --kilim-page: var(--slds-g-color-surface-2, #f3f3f3);
+    --kilim-surface: var(--slds-g-color-surface-container-1, #fff);
+    --kilim-surface-hover: var(--slds-g-color-surface-container-2, #f3f3f3);
+    --kilim-text: var(--slds-g-color-on-surface-2, #2e2e2e);
+    --kilim-text-weak: var(--slds-g-color-on-surface-1, #5c5c5c);
+    --kilim-border: var(--slds-g-color-border-1, #c9c9c9);
+    --kilim-focus: var(--slds-g-color-accent-1, #066afe);
+    --kilim-neutral-bg: var(--slds-g-color-surface-container-2, #f3f3f3);
+    --kilim-neutral-text: var(--slds-g-color-on-surface-2, #2e2e2e);
+    --kilim-info-bg: var(--slds-g-color-info-container-1, #d8e6fe);
+    --kilim-info-text: var(--slds-g-color-on-info-1, #0b5cab);
+    --kilim-success-bg: var(--slds-g-color-success-container-1, #acf3e4);
+    --kilim-success-text: var(--slds-g-color-on-success-1, #056764);
+    --kilim-warning-bg: var(--slds-g-color-warning-container-1, #f9e3b6);
+    --kilim-warning-text: var(--slds-g-color-on-warning-1, #8c4b02);
+    --kilim-error-bg: var(--slds-g-color-error-container-1, #fddde3);
+    --kilim-error-text: var(--slds-g-color-on-error-1, #b60554);
+    --kilim-radius: var(--slds-g-radius-border-1, 0.25rem);
+    --kilim-radius-pill: var(--slds-g-radius-border-pill, 15rem);
+    --kilim-space-1: var(--slds-g-spacing-1, 0.25rem);
+    --kilim-space-2: var(--slds-g-spacing-2, 0.5rem);
+    --kilim-space-3: var(--slds-g-spacing-3, 0.75rem);
+    --kilim-space-4: var(--slds-g-spacing-4, 1rem);
+    --kilim-font-small: var(--slds-g-font-scale-neg-1, 0.75rem);
+    --kilim-font: var(--slds-g-font-scale-base, 0.8125rem);
+    --kilim-font-title: var(--slds-g-font-scale-2, 1rem);
+    --kilim-font-value: var(--slds-g-font-scale-4, 1.5rem);
+}
+@media (prefers-color-scheme: dark) {
+    :root {
+        --kilim-page: var(--slds-g-color-surface-2, #121212);
+        --kilim-surface: var(--slds-g-color-surface-container-1, #1c1c1c);
+        --kilim-surface-hover: var(--slds-g-color-surface-container-2, #2a2a2a);
+        --kilim-text: var(--slds-g-color-on-surface-2, #e5e5e5);
+        --kilim-text-weak: var(--slds-g-color-on-surface-1, #aeaeae);
+        --kilim-border: var(--slds-g-color-border-1, #444);
+        --kilim-focus: var(--slds-g-color-accent-1, #7cb1fe);
+        --kilim-neutral-bg: var(--slds-g-color-surface-container-2, #2e2e2e);
+        --kilim-neutral-text: var(--slds-g-color-on-surface-2, #e5e5e5);
+        --kilim-info-bg: var(--slds-g-color-info-container-1, #0a2a55);
+        --kilim-info-text: var(--slds-g-color-on-info-1, #aacbff);
+        --kilim-success-bg: var(--slds-g-color-success-container-1, #023434);
+        --kilim-success-text: var(--slds-g-color-on-success-1, #acf3e4);
+        --kilim-warning-bg: var(--slds-g-color-warning-container-1, #4a2c04);
+        --kilim-warning-text: var(--slds-g-color-on-warning-1, #f9e3b6);
+        --kilim-error-bg: var(--slds-g-color-error-container-1, #570e23);
+        --kilim-error-text: var(--slds-g-color-on-error-1, #fdb6c5);
+    }
+}
+body {
+    margin: 0;
+    padding: var(--kilim-space-4);
+    background: var(--kilim-page);
+    color: var(--kilim-text);
+    font: var(--kilim-font) / 1.5 system-ui, sans-serif;
+}
+main {
+    max-width: 40rem;
+    margin: 0 auto;
+}
+h1,
+h2 {
+    font-size: var(--kilim-font-title);
+    font-weight: 600;
+    margin: var(--kilim-space-4) 0 var(--kilim-space-2);
+}
+.kilim-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* Badge */
+.kilim-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--kilim-space-1);
+    padding: 0 var(--kilim-space-2);
+    border-radius: var(--kilim-radius-pill);
+    background: var(--kilim-neutral-bg);
+    color: var(--kilim-neutral-text);
+    font-size: var(--kilim-font-small);
+    font-weight: 600;
+    line-height: 1.25rem;
+}
+.kilim-badge:not(.info, .success, .warning, .error) {
+    /* The tint alone disappears on a grey page. */
+    outline: 1px solid var(--kilim-border);
+    outline-offset: -1px;
+}
+.kilim-badge.info { background: var(--kilim-info-bg); color: var(--kilim-info-text); }
+.kilim-badge.success { background: var(--kilim-success-bg); color: var(--kilim-success-text); }
+.kilim-badge.warning { background: var(--kilim-warning-bg); color: var(--kilim-warning-text); }
+.kilim-badge.error { background: var(--kilim-error-bg); color: var(--kilim-error-text); }
+
+/* Compact rows */
+.kilim-rows {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    background: var(--kilim-surface);
+    border: 1px solid var(--kilim-border);
+    border-radius: var(--kilim-radius);
+}
+.kilim-rows li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--kilim-space-1) var(--kilim-space-2);
+    padding: var(--kilim-space-1) var(--kilim-space-2);
+    min-height: 1.5rem;
+}
+.kilim-rows li + li {
+    border-top: 1px solid var(--kilim-border);
+}
+
+/* Stat tiles */
+.kilim-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: var(--kilim-space-2);
+}
+.kilim-tile {
+    display: flex;
+    flex-direction: column;
+    padding: var(--kilim-space-2) var(--kilim-space-3);
+    background: var(--kilim-surface);
+    border: 1px solid var(--kilim-border);
+    border-radius: var(--kilim-radius);
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    text-decoration: none;
+}
+a.kilim-tile:hover,
+button.kilim-tile:hover {
+    background: var(--kilim-surface-hover);
+    cursor: pointer;
+}
+.kilim-tile .name,
+.kilim-tile .delta {
+    color: var(--kilim-text-weak);
+    font-size: var(--kilim-font-small);
+}
+.kilim-tile .value {
+    font-size: var(--kilim-font-value);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.25;
+}
+
+/* Empty state */
+.kilim-empty {
+    padding: var(--kilim-space-4);
+    border: 1px dashed var(--kilim-border);
+    border-radius: var(--kilim-radius);
+    text-align: center;
+}
+.kilim-empty h3 {
+    margin: 0;
+    font-size: var(--kilim-font-title);
+}
+.kilim-empty p {
+    margin: var(--kilim-space-1) 0 0;
+    color: var(--kilim-text-weak);
+}
+.kilim-button {
+    margin-top: var(--kilim-space-3);
+    padding: var(--kilim-space-1) var(--kilim-space-3);
+    background: var(--kilim-surface);
+    color: var(--kilim-focus);
+    border: 1px solid var(--kilim-border);
+    border-radius: var(--kilim-radius);
+    font: inherit;
+    cursor: pointer;
+}
+a:focus-visible,
+button:focus-visible {
+    outline: 2px solid var(--kilim-focus);
+    outline-offset: 1px;
+}

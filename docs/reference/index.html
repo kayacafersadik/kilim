@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kilim reference</title>
+    <link rel="stylesheet" href="kilim.css">
+</head>
+<body>
+<main>
+    <h1>Kilim reference</h1>
+    <p>Plain HTML and CSS. All data is made up. Light or dark follows your system.</p>
+
+    <h2>Badge</h2>
+    <p>
+        <span class="kilim-badge">Draft</span>
+        <span class="kilim-badge info"><span aria-hidden="true">i</span><span class="kilim-sr-only">Information: </span>In review</span>
+        <span class="kilim-badge success"><span aria-hidden="true">✓</span><span class="kilim-sr-only">Success: </span>Paid</span>
+        <span class="kilim-badge warning"><span aria-hidden="true">!</span><span class="kilim-sr-only">Warning: </span>Due soon</span>
+        <span class="kilim-badge error"><span aria-hidden="true">✕</span><span class="kilim-sr-only">Error: </span>Overdue</span>
+    </p>
+
+    <h2>Compact rows</h2>
+    <ul class="kilim-rows">
+        <li><span>INV-1001 · Example Trading</span><span class="kilim-badge success"><span aria-hidden="true">✓</span><span class="kilim-sr-only">Success: </span>Paid</span></li>
+        <li><span>INV-1002 · Sample Foods</span><span class="kilim-badge warning"><span aria-hidden="true">!</span><span class="kilim-sr-only">Warning: </span>Due soon</span></li>
+        <li><span>INV-1003 · Demo Logistics</span><span class="kilim-badge error"><span aria-hidden="true">✕</span><span class="kilim-sr-only">Error: </span>Overdue</span></li>
+        <li><span>INV-1004 · Placeholder Studio</span><span class="kilim-badge">Draft</span></li>
+    </ul>
+
+    <h2>Stat tile</h2>
+    <div class="kilim-tiles">
+        <div class="kilim-tile"><span class="name">Open invoices</span><span class="value">24</span><span class="delta"><span aria-hidden="true">▲</span><span class="kilim-sr-only">Up: </span> 3 this week</span></div>
+        <a class="kilim-tile" href="#empty"><span class="name">Overdue (a link)</span><span class="value">5</span><span class="delta"><span aria-hidden="true">▼</span><span class="kilim-sr-only">Down: </span> 2 this week</span></a>
+        <button class="kilim-tile" type="button"><span class="name">Drafts (a button)</span><span class="value">0</span><span class="delta"><span aria-hidden="true">▬</span><span class="kilim-sr-only">No change: </span> 0 this week</span></button>
+    </div>
+
+    <h2 id="empty">Empty state</h2>
+    <div class="kilim-empty">
+        <h3>No credit notes</h3>
+        <p>Credit notes you create for this account appear here.</p>
+        <button class="kilim-button" type="button">New credit note</button>
+    </div>
+</main>
+</body>
+</html>

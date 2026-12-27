@@ -1,0 +1,29 @@
+/* Kilim design tokens: @import 'c/kilimTokens'; See docs/design-language.md. */
+:host {
+    --kilim-surface: var(--slds-g-color-surface-container-1, #fff);
+    --kilim-surface-hover: var(--slds-g-color-surface-container-2, #f3f3f3);
+    --kilim-text: var(--slds-g-color-on-surface-2, #2e2e2e);
+    --kilim-text-weak: var(--slds-g-color-on-surface-1, #5c5c5c);
+    --kilim-border: var(--slds-g-color-border-1, #c9c9c9);
+    --kilim-focus: var(--slds-g-color-accent-1, #066afe);
+    --kilim-radius: var(--slds-g-radius-border-1, 0.25rem);
+    --kilim-radius-pill: var(--slds-g-radius-border-pill, 15rem);
+    --kilim-space-1: var(--slds-g-spacing-1, 0.25rem);
+    --kilim-space-2: var(--slds-g-spacing-2, 0.5rem);
+    --kilim-space-3: var(--slds-g-spacing-3, 0.75rem);
+    --kilim-space-4: var(--slds-g-spacing-4, 1rem);
+    --kilim-font-small: var(--slds-g-font-scale-neg-1, 0.75rem);
+    --kilim-font: var(--slds-g-font-scale-base, 0.8125rem);
+    --kilim-font-title: var(--slds-g-font-scale-2, 1rem);
+    --kilim-font-value: var(--slds-g-font-scale-4, 1.5rem);
+    color: var(--kilim-text);
+    font-size: var(--kilim-font);
+}
+.kilim-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}

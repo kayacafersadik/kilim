@@ -1,0 +1,60 @@
+import { createElement } from 'lwc';
+import KilimStatTile from 'c/kilimStatTile';
+
+function mount(props) {
+    const element = createElement('c-kilim-stat-tile', { is: KilimStatTile });
+    Object.assign(element, props);
+    document.body.appendChild(element);
+    return element;
+}
+const find = (element, selector) => element.shadowRoot.querySelector(selector);
+
+describe('c-kilim-stat-tile', () => {
+    afterEach(() => {
+        document.body.innerHTML = '';
+    });
+
+    it('shows a zero value, without delta or action', () => {
+        const element = mount({ label: 'Open cases', value: 0 });
+        expect(find(element, '.label').textContent).toBe('Open cases');
+        expect(find(element, '.value').textContent).toBe('0');
+        expect(find(element, '.delta')).toBeNull();
+        expect(find(element, 'a')).toBeNull();
+        expect(find(element, 'button')).toBeNull();
+    });
+
+    it.each([
+        ['up', 'c.Kilim_Up'],
+        ['down', 'c.Kilim_Down'],
+        ['flat', 'c.Kilim_NoChange']
+    ])('says the direction %s in words', (deltaDirection, name) => {
+        const element = mount({ label: 'Orders', value: 12, delta: '3', deltaDirection });
+        expect(find(element, '.mark').getAttribute('aria-hidden')).toBe('true');
+        expect(find(element, '.kilim-sr-only').textContent).toContain(name);
+        expect(find(element, '.amount').textContent).toBe('3');
+    });
+
+    it('shows a delta without a direction as it is', () => {
+        const element = mount({ label: 'Orders', value: 12, delta: 0 });
+        expect(find(element, '.amount').textContent).toBe('0');
+        expect(find(element, '.mark')).toBeNull();
+    });
+
+    it('is a named link when it has an href', () => {
+        const element = mount({ label: 'Orders', value: 12, href: '/orders', clickable: true });
+        expect(find(element, 'a').getAttribute('href')).toBe('/orders');
+        expect(find(element, 'a').getAttribute('aria-label')).toBe('Orders: 12');
+        expect(find(element, 'button')).toBeNull();
+    });
+
+    it('is a button that fires select when clickable', () => {
+        const element = mount({ label: 'Orders', value: 12, clickable: true });
+        const handler = jest.fn();
+        element.addEventListener('select', handler);
+        const button = find(element, 'button');
+        expect(button.getAttribute('type')).toBe('button');
+        expect(button.getAttribute('aria-label')).toBe('Orders: 12');
+        button.click();
+        expect(handler).toHaveBeenCalledTimes(1);
+    });
+});

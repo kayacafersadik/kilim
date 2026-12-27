@@ -1,0 +1,43 @@
+@import 'c/kilimTokens';
+
+:host {
+    display: block;
+}
+.tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    box-sizing: border-box;
+    padding: var(--kilim-space-2) var(--kilim-space-3);
+    background: var(--kilim-surface);
+    border: 1px solid var(--kilim-border);
+    border-radius: var(--kilim-radius);
+    overflow-wrap: anywhere;
+}
+.tile.active:hover {
+    background: var(--kilim-surface-hover);
+}
+.label,
+.delta {
+    color: var(--kilim-text-weak);
+    font-size: var(--kilim-font-small);
+}
+.value {
+    font-size: var(--kilim-font-value);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.25;
+}
+.hit {
+    position: absolute;
+    inset: 0;
+    background: transparent;
+    border: 0;
+    border-radius: var(--kilim-radius);
+    cursor: pointer;
+}
+.hit:focus-visible {
+    outline: 2px solid var(--kilim-focus);
+    outline-offset: 1px;
+}
