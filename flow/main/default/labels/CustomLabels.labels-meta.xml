@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomLabels xmlns="http://soap.sforce.com/2006/04/metadata">
+    <labels>
+        <fullName>Kilim_StagePath</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim StagePath</shortDescription>
+        <value>Stages</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_StageDone</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim StageDone</shortDescription>
+        <value>Completed</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_StageCurrent</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim StageCurrent</shortDescription>
+        <value>Current</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_StageUpcoming</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim StageUpcoming</shortDescription>
+        <value>Not started</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_StageWon</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim StageWon</shortDescription>
+        <value>Won</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_StageLost</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim StageLost</shortDescription>
+        <value>Lost</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_TimelineEmptyTitle</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim TimelineEmptyTitle</shortDescription>
+        <value>No activity yet</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_TimelineEmptyText</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim TimelineEmptyText</shortDescription>
+        <value>Activity appears here as it happens.</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_TimelineNoDate</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim TimelineNoDate</shortDescription>
+        <value>No date</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ApprovalPending</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ApprovalPending</shortDescription>
+        <value>Pending</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ApprovalApproved</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ApprovalApproved</shortDescription>
+        <value>Approved</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ApprovalRejected</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ApprovalRejected</shortDescription>
+        <value>Rejected</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ApprovalSkipped</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ApprovalSkipped</shortDescription>
+        <value>Skipped</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ApprovalApprove</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ApprovalApprove</shortDescription>
+        <value>Approve</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ApprovalReject</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ApprovalReject</shortDescription>
+        <value>Reject</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ApprovalEmptyTitle</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ApprovalEmptyTitle</shortDescription>
+        <value>No approvers</value>
+    </labels>
+</CustomLabels>

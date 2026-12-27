@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kilim flow reference</title>
+    <link rel="stylesheet" href="kilim.css">
+    <style>
+    .path { display: flex; flex-wrap: wrap; gap: var(--kilim-space-1); list-style: none; margin: 0 0 var(--kilim-space-2); padding: 0; }
+    .path li { display: flex; flex: 1 1 8rem; min-width: 0; }
+    .path .body { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: var(--kilim-space-1); box-sizing: border-box; min-height: 2rem; padding: var(--kilim-space-1) var(--kilim-space-2); background: var(--kilim-surface); color: var(--kilim-text); border: 1px solid var(--kilim-border); border-radius: var(--kilim-radius); font: inherit; text-align: left; overflow-wrap: anywhere; }
+    .path button.body { cursor: pointer; }
+    .path button.body:hover { background: var(--kilim-surface-hover); }
+    .path .upcoming .body { color: var(--kilim-text-weak); }
+    .path .current .body { border: 2px solid var(--kilim-focus); font-weight: 600; }
+    .path .won .body { background: var(--kilim-success-bg); color: var(--kilim-success-text); font-weight: 600; }
+    .path .lost .body { background: var(--kilim-error-bg); color: var(--kilim-error-text); font-weight: 600; }
+    .path .state { margin-left: auto; font-size: var(--kilim-font-small); }
+    h3.day { margin: var(--kilim-space-3) 0 var(--kilim-space-1); color: var(--kilim-text-weak); font-size: var(--kilim-font-small); }
+    .list { list-style: none; margin: 0; padding: 0; background: var(--kilim-surface); border: 1px solid var(--kilim-border); border-radius: var(--kilim-radius); }
+    .list li { padding: var(--kilim-space-1) var(--kilim-space-2); overflow-wrap: anywhere; }
+    .list li + li { border-top: 1px solid var(--kilim-border); }
+    .head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--kilim-space-1) var(--kilim-space-2); }
+    .name { font-weight: 600; }
+    .number, time { color: var(--kilim-text-weak); }
+    time { margin-left: auto; font-size: var(--kilim-font-small); }
+    .list p { margin: 0; color: var(--kilim-text-weak); }
+    .actions { display: flex; flex-wrap: wrap; gap: var(--kilim-space-2); margin: var(--kilim-space-1) 0; }
+    .actions .kilim-button { margin: 0; }
+    </style>
+</head>
+<body>
+<main>
+    <h1>Kilim flow reference</h1>
+    <p>Plain HTML and CSS. All data is made up. Light or dark follows your system.</p>
+
+    <h2>Stage path: in progress, selectable</h2>
+    <ol class="path" aria-label="Stages of the Example Trading deal">
+        <li class="done"><button class="body" type="button"><span aria-hidden="true">✓</span><span>Enquiry</span><span class="kilim-sr-only">, Completed</span></button></li>
+        <li class="current"><button class="body" type="button" aria-current="step"><span aria-hidden="true">●</span><span>Quote</span><span class="kilim-sr-only">, Current</span></button></li>
+        <li class="upcoming"><button class="body" type="button"><span aria-hidden="true">○</span><span>Review</span><span class="kilim-sr-only">, Not started</span></button></li>
+        <li class="upcoming"><button class="body" type="button"><span aria-hidden="true">○</span><span>Closed</span><span class="kilim-sr-only">, Not started</span></button></li>
+    </ol>
+
+    <h2>Stage path: won</h2>
+    <ol class="path" aria-label="Stages of the Sample Foods deal">
+        <li class="done"><span class="body"><span aria-hidden="true">✓</span><span>Enquiry</span><span class="kilim-sr-only">, Completed</span></span></li>
+        <li class="done"><span class="body"><span aria-hidden="true">✓</span><span>Quote</span><span class="kilim-sr-only">, Completed</span></span></li>
+        <li class="done"><span class="body"><span aria-hidden="true">✓</span><span>Review</span><span class="kilim-sr-only">, Completed</span></span></li>
+        <li class="won"><span class="body" aria-current="step"><span aria-hidden="true">★</span><span>Closed</span><span class="state">Won</span></span></li>
+    </ol>
+
+    <h2>Stage path: lost</h2>
+    <ol class="path" aria-label="Stages of the Demo Logistics deal">
+        <li class="done"><span class="body"><span aria-hidden="true">✓</span><span>Enquiry</span><span class="kilim-sr-only">, Completed</span></span></li>
+        <li class="done"><span class="body"><span aria-hidden="true">✓</span><span>Quote</span><span class="kilim-sr-only">, Completed</span></span></li>
+        <li class="lost"><span class="body" aria-current="step"><span aria-hidden="true">✕</span><span>Review</span><span class="state">Lost</span></span></li>
+        <li class="upcoming"><span class="body"><span aria-hidden="true">○</span><span>Closed</span><span class="kilim-sr-only">, Not started</span></span></li>
+    </ol>
+
+    <h2>Timeline</h2>
+    <h3 class="day">5 Mar 2026</h3>
+    <ol class="list">
+        <li><div class="head"><span class="kilim-badge">Call</span><span class="name">Follow-up with Example Trading</span><time datetime="2026-03-05T09:00">09:00</time></div><p>Asked for a revised quote by Friday.</p></li>
+        <li><div class="head"><span class="kilim-badge">Email</span><span class="name">Quote sent</span><time datetime="2026-03-05T08:15">08:15</time></div></li>
+    </ol>
+    <h3 class="day">1 Mar 2026</h3>
+    <ol class="list">
+        <li><div class="head"><span class="kilim-badge">Note</span><span class="name">Record created</span><time datetime="2026-03-01T13:00">13:00</time></div></li>
+    </ol>
+
+    <h2>Timeline: empty</h2>
+    <div class="kilim-empty"><h3>No activity yet</h3><p>Activity appears here as it happens.</p></div>
+
+    <h2>Approval steps</h2>
+    <ol class="list">
+        <li><div class="head"><span class="number" aria-hidden="true">1.</span><span class="name">Alex Example</span><span class="kilim-badge success"><span aria-hidden="true">✓</span><span class="kilim-sr-only">Success: </span>Approved</span><time>4 Mar 2026, 09:05</time></div><p>Within budget.</p></li>
+        <li><div class="head"><span class="number" aria-hidden="true">2.</span><span class="name">Sam Sample</span><span class="kilim-badge info"><span aria-hidden="true">i</span><span class="kilim-sr-only">Information: </span>Pending</span></div><div class="actions"><button class="kilim-button" type="button">Approve</button><button class="kilim-button" type="button">Reject</button></div></li>
+        <li><div class="head"><span class="number" aria-hidden="true">3.</span><span class="name">Robin Placeholder</span><span class="kilim-badge info"><span aria-hidden="true">i</span><span class="kilim-sr-only">Information: </span>Pending</span></div></li>
+    </ol>
+
+    <h2>Approval steps: rejected</h2>
+    <ol class="list">
+        <li><div class="head"><span class="number" aria-hidden="true">1.</span><span class="name">Alex Example</span><span class="kilim-badge error"><span aria-hidden="true">✕</span><span class="kilim-sr-only">Error: </span>Rejected</span><time>2 Mar 2026, 16:40</time></div><p>The discount is above the limit.</p></li>
+        <li><div class="head"><span class="number" aria-hidden="true">2.</span><span class="name">Sam Sample</span><span class="kilim-badge">Skipped</span></div></li>
+    </ol>
+</main>
+</body>
+</html>

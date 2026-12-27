@@ -1,0 +1,68 @@
+@import 'c/kilimTokens';
+
+:host {
+    display: block;
+}
+ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--kilim-space-1);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+li {
+    display: flex;
+    flex: 1 1 8rem;
+    min-width: 0;
+}
+.body {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--kilim-space-1);
+    box-sizing: border-box;
+    min-height: 2rem;
+    padding: var(--kilim-space-1) var(--kilim-space-2);
+    background: var(--kilim-surface);
+    color: var(--kilim-text);
+    border: 1px solid var(--kilim-border);
+    border-radius: var(--kilim-radius);
+    font: inherit;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+button.body {
+    cursor: pointer;
+}
+button.body:hover {
+    background: var(--kilim-surface-hover);
+}
+button.body:focus-visible {
+    outline: 2px solid var(--kilim-focus);
+    outline-offset: 1px;
+}
+.upcoming .body {
+    color: var(--kilim-text-weak);
+}
+.current .body {
+    border: 2px solid var(--kilim-focus);
+    font-weight: 600;
+}
+.won .body,
+.lost .body {
+    font-weight: 600;
+}
+.won .body {
+    background: var(--slds-g-color-success-container-1, #acf3e4);
+    color: var(--slds-g-color-on-success-1, #056764);
+}
+.lost .body {
+    background: var(--slds-g-color-error-container-1, #fddde3);
+    color: var(--slds-g-color-on-error-1, #b60554);
+}
+.state {
+    margin-left: auto;
+    font-size: var(--kilim-font-small);
+}
