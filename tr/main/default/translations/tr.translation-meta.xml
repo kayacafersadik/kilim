@@ -360,4 +360,80 @@
         <label>Aç: {0}</label>
         <name>Kilim_OpenRow</name>
     </customLabels>
+    <customLabels>
+        <label>{0} okuyabileceğiniz bir object değil.</label>
+        <name>Kilim_ListNoObject</name>
+    </customLabels>
+    <customLabels>
+        <label>{0} object’inde {1} adlı bir field yok.</label>
+        <name>Kilim_ListNoField</name>
+    </customLabels>
+    <customLabels>
+        <label>{1}, {0} object’inde bu kayda bağlanan bir lookup değil.</label>
+        <name>Kilim_ListBadRelationship</name>
+    </customLabels>
+    <customLabels>
+        <label>{0} bu listede gösterilemez.</label>
+        <name>Kilim_ListFieldNotShown</name>
+    </customLabels>
+    <customLabels>
+        <label>Bu listedeki field’ların hiçbirini okuyamıyorsunuz.</label>
+        <name>Kilim_ListNoFields</name>
+    </customLabels>
+    <customLabels>
+        <label>{0} burada düzenlenemez.</label>
+        <name>Kilim_ListFieldNotEditable</name>
+    </customLabels>
+    <customLabels>
+        <label>{0}: bu değer kullanılamaz.</label>
+        <name>Kilim_ListBadValue</name>
+    </customLabels>
+    <customLabels>
+        <label>Bu kayıt bu listede değil.</label>
+        <name>Kilim_ListNotChild</name>
+    </customLabels>
+    <customLabels>
+        <label>Değişiklikler okunamadı.</label>
+        <name>Kilim_ListBadRequest</name>
+    </customLabels>
+    <customLabels>
+        <label>{0} için düzenleme izniniz yok; liste salt okunur.</label>
+        <name>Kilim_ListNoEdit</name>
+    </customLabels>
+    <customLabels>
+        <label>Sayfa düzenleyicide alt object’i ve lookup field’ını girin.</label>
+        <name>Kilim_ListNotSetUp</name>
+    </customLabels>
+    <customLabels>
+        <label>Kayıtlar yükleniyor</label>
+        <name>Kilim_ListLoading</name>
+    </customLabels>
+    <customLabels>
+        <label>Kayıtlar yüklenemedi.</label>
+        <name>Kilim_ListLoadFailed</name>
+    </customLabels>
+    <customLabels>
+        <label>Yalnız en yeni {0} kayıt gösteriliyor.</label>
+        <name>Kilim_ListTruncated</name>
+    </customLabels>
+    <customLabels>
+        <label>Değişen satır: {0}</label>
+        <name>Kilim_ListChanged</name>
+    </customLabels>
+    <customLabels>
+        <label>Kaydet</label>
+        <name>Kilim_ListSave</name>
+    </customLabels>
+    <customLabels>
+        <label>Vazgeç</label>
+        <name>Kilim_ListCancel</name>
+    </customLabels>
+    <customLabels>
+        <label>Kaydediliyor</label>
+        <name>Kilim_ListSaving</name>
+    </customLabels>
+    <customLabels>
+        <label>Değişiklikler kaydedilemedi.</label>
+        <name>Kilim_ListSaveFailed</name>
+    </customLabels>
 </Translations>

@@ -133,4 +133,137 @@
         <shortDescription>Kilim OpenRow</shortDescription>
         <value>Open {0}</value>
     </labels>
+    <labels>
+        <fullName>Kilim_ListNoObject</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ListNoObject</shortDescription>
+        <value>{0} is not an object you can read.</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ListNoField</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ListNoField</shortDescription>
+        <value>{0} has no field called {1}.</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ListBadRelationship</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ListBadRelationship</shortDescription>
+        <value>{1} is not a lookup on {0} to this record.</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ListFieldNotShown</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ListFieldNotShown</shortDescription>
+        <value>{0} cannot be shown in this list.</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ListNoFields</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ListNoFields</shortDescription>
+        <value>You cannot read any of the fields of this list.</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ListFieldNotEditable</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ListFieldNotEditable</shortDescription>
+        <value>{0} cannot be edited here.</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ListBadValue</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ListBadValue</shortDescription>
+        <value>{0}: this value cannot be used.</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ListNotChild</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ListNotChild</shortDescription>
+        <value>This record is not in this list.</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ListBadRequest</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ListBadRequest</shortDescription>
+        <value>The changes could not be read.</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ListNoEdit</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ListNoEdit</shortDescription>
+        <value>You cannot edit {0}, so this list is read-only.</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ListNotSetUp</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ListNotSetUp</shortDescription>
+        <value>Set the child object and its lookup field in the page editor.</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ListLoading</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ListLoading</shortDescription>
+        <value>Loading records</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ListLoadFailed</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ListLoadFailed</shortDescription>
+        <value>The records could not be loaded.</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ListTruncated</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ListTruncated</shortDescription>
+        <value>Only the newest {0} records are shown.</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ListChanged</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ListChanged</shortDescription>
+        <value>Changed rows: {0}</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ListSave</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ListSave</shortDescription>
+        <value>Save</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ListCancel</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ListCancel</shortDescription>
+        <value>Cancel</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ListSaving</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ListSaving</shortDescription>
+        <value>Saving</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ListSaveFailed</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ListSaveFailed</shortDescription>
+        <value>The changes could not be saved.</value>
+    </labels>
 </CustomLabels>

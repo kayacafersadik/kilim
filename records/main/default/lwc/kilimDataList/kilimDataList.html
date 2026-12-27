@@ -47,6 +47,54 @@
                                         <option key={option.value} value={option.value} selected={option.selected}>{option.label}</option>
                                     </template>
                                 </select>
+                                <input
+                                    lwc:elseif={cell.isInput}
+                                    type={cell.inputType}
+                                    step={cell.step}
+                                    style={cell.fit}
+                                    class="kilim-input"
+                                    aria-label={cell.pickName}
+                                    value={cell.inputValue}
+                                    data-key={row.key}
+                                    data-field={cell.key}
+                                    data-value={cell.inputValue}
+                                    onchange={handleEdit}
+                                />
+                                <textarea
+                                    lwc:elseif={cell.isTextArea}
+                                    class="kilim-input"
+                                    rows="2"
+                                    aria-label={cell.pickName}
+                                    data-key={row.key}
+                                    data-field={cell.key}
+                                    data-value={cell.inputValue}
+                                    onchange={handleEdit}
+                                ></textarea>
+                                <input
+                                    lwc:elseif={cell.isCheckbox}
+                                    type="checkbox"
+                                    class="kilim-check"
+                                    aria-label={cell.pickName}
+                                    checked={cell.checked}
+                                    disabled={cell.readOnly}
+                                    data-key={row.key}
+                                    data-field={cell.key}
+                                    data-value={cell.inputValue}
+                                    onchange={handleEdit}
+                                />
+                                <select
+                                    lwc:elseif={cell.isSelect}
+                                    class="kilim-input"
+                                    aria-label={cell.pickName}
+                                    data-key={row.key}
+                                    data-field={cell.key}
+                                    data-value={cell.inputValue}
+                                    onchange={handleEdit}
+                                >
+                                    <template for:each={cell.options} for:item="option">
+                                        <option key={option.value} value={option.value} selected={option.selected}>{option.label}</option>
+                                    </template>
+                                </select>
                                 <c-kilim-badge lwc:elseif={cell.isBadge} label={cell.text} variant={cell.variant}></c-kilim-badge>
                                 <button lwc:elseif={cell.isBadgeButton} type="button" class="kilim-open">
                                     <c-kilim-badge label={cell.text} variant={cell.variant}></c-kilim-badge>

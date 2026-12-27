@@ -1,0 +1,227 @@
+import { createElement } from 'lwc';
+import KilimRelatedList from 'c/kilimRelatedList';
+import getList from '@salesforce/apex/KilimRelatedListController.getList';
+import saveRows from '@salesforce/apex/KilimRelatedListController.saveRows';
+import { refreshApex } from '@salesforce/apex';
+import { notifyRecordUpdateAvailable } from 'lightning/uiRecordApi';
+
+jest.mock(
+    '@salesforce/apex/KilimRelatedListController.getList',
+    () => {
+        const { createApexTestWireAdapter } = require('@salesforce/sfdx-lwc-jest');
+        return { default: createApexTestWireAdapter(jest.fn()) };
+    },
+    { virtual: true }
+);
+jest.mock('@salesforce/apex/KilimRelatedListController.saveRows', () => ({ default: jest.fn() }), { virtual: true });
+jest.mock('@salesforce/apex', () => ({ refreshApex: jest.fn(() => Promise.resolve()) }), { virtual: true });
+jest.mock('lightning/uiRecordApi', () => ({ notifyRecordUpdateAvailable: jest.fn(() => Promise.resolve()) }), { virtual: true });
+jest.mock('@salesforce/label/c.Kilim_ListChanged', () => ({ default: 'Changed rows: {0}' }), { virtual: true });
+jest.mock('@salesforce/label/c.Kilim_ListNoEdit', () => ({ default: 'You cannot edit {0}.' }), { virtual: true });
+jest.mock('@salesforce/label/c.Kilim_ListTruncated', () => ({ default: 'Only {0}.' }), { virtual: true });
+
+const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+const listing = (extra) => ({
+    label: 'Contacts',
+    canEdit: true,
+    truncated: false,
+    columns: [
+        { key: 'LastName', label: 'Last name', type: 'text', editable: true },
+        { key: 'Email', label: 'Email', type: 'text', editable: true }
+    ],
+    rows: [
+        { id: 'c1', LastName: 'Ada', Email: 'ada@example.com' },
+        { id: 'c2', LastName: 'Bora', Email: null }
+    ],
+    ...extra
+});
+
+function mount(props) {
+    const element = createElement('c-kilim-related-list', { is: KilimRelatedList });
+    Object.assign(element, {
+        recordId: '001000000000001',
+        childObject: 'Contact',
+        relationshipField: 'AccountId',
+        fields: ' LastName, Email ,',
+        ...props
+    });
+    document.body.appendChild(element);
+    return element;
+}
+async function loaded(data = listing(), props) {
+    const element = mount(props);
+    getList.emit(data);
+    await flush();
+    return element;
+}
+const find = (element, selector) => element.shadowRoot.querySelector(selector);
+const findAll = (element, selector) => [...element.shadowRoot.querySelectorAll(selector)];
+const table = (element) => find(element, 'c-kilim-data-list');
+const button = (element, label) => findAll(element, 'lightning-button').find((node) => node.label === label);
+const text = (element) => element.shadowRoot.textContent;
+const valueOf = (element, id, field) => table(element).rows.find((row) => row.id === id)[field];
+async function edit(element, id, field, value) {
+    const row = table(element).rows.find((item) => item.id === id);
+    table(element).dispatchEvent(new CustomEvent('cellchange', { cancelable: true, detail: { key: id, field, value, row: { ...row } } }));
+    await flush();
+}
+async function save(element) {
+    button(element, 'c.Kilim_ListSave').click();
+    await flush();
+    await flush();
+}
+
+describe('c-kilim-related-list', () => {
+    afterEach(() => {
+        document.body.innerHTML = '';
+        jest.clearAllMocks();
+    });
+
+    it('asks for the fields as a list and shows the rows under the object name', async () => {
+        const element = await loaded(listing(), { maxRows: 25 });
+        expect(getList.getLastConfig()).toEqual({
+            recordId: '001000000000001',
+            childObject: 'Contact',
+            relationshipField: 'AccountId',
+            fieldNames: ['LastName', 'Email'],
+            maxRows: 25
+        });
+        expect(find(element, 'h2').textContent).toBe('Contacts');
+        expect(table(element).columns).toEqual(listing().columns);
+        expect(table(element).rows).toEqual(listing().rows);
+        expect(button(element, 'c.Kilim_ListSave')).toBeUndefined();
+    });
+
+    it('prefers its own title, and says when the list is cut short or read-only', async () => {
+        const element = await loaded(listing({ canEdit: false, truncated: true }), { title: 'People' });
+        expect(find(element, 'h2').textContent).toBe('People');
+        expect(text(element)).toContain('You cannot edit Contacts.');
+        expect(text(element)).toContain('Only 2.');
+    });
+
+    it('asks to be set up when the object or the lookup is missing', async () => {
+        const element = mount({ childObject: undefined });
+        await flush();
+        expect(text(element)).toContain('c.Kilim_ListNotSetUp');
+        expect(find(element, 'lightning-spinner')).toBeNull();
+    });
+
+    it('shows a spinner while loading and the message of a failed load', async () => {
+        const element = mount();
+        await flush();
+        expect(find(element, 'lightning-spinner')).not.toBeNull();
+        getList.error({ message: 'Contact has no field called Nope.' });
+        await flush();
+        expect(find(element, '[role="alert"]').textContent).toContain('no field called Nope');
+        expect(table(element)).toBeNull();
+    });
+
+    it('keeps drafts and counts the changed rows; going back to the old value is no change', async () => {
+        const element = await loaded();
+        await edit(element, 'c1', 'LastName', 'Lovelace');
+        await edit(element, 'c1', 'Email', 'l@example.com');
+        expect(valueOf(element, 'c1', 'LastName')).toBe('Lovelace');
+        expect(text(element)).toContain('Changed rows: 1');
+
+        await edit(element, 'c1', 'LastName', 'Ada');
+        await edit(element, 'c1', 'Email', 'ada@example.com');
+        await edit(element, 'c2', 'Email', null);
+        expect(button(element, 'c.Kilim_ListSave')).toBeUndefined();
+    });
+
+    it('cancels every draft', async () => {
+        const element = await loaded();
+        await edit(element, 'c1', 'LastName', 'Lovelace');
+        button(element, 'c.Kilim_ListCancel').click();
+        await flush();
+        expect(valueOf(element, 'c1', 'LastName')).toBe('Ada');
+        expect(button(element, 'c.Kilim_ListSave')).toBeUndefined();
+        expect(saveRows).not.toHaveBeenCalled();
+    });
+
+    it('saves the changed values only, then reads the list again and tells the record page', async () => {
+        saveRows.mockResolvedValue([{ id: 'c1', success: true }]);
+        const element = await loaded();
+        await edit(element, 'c1', 'LastName', 'Lovelace');
+        await save(element);
+
+        expect(saveRows).toHaveBeenCalledWith({
+            recordId: '001000000000001',
+            childObject: 'Contact',
+            relationshipField: 'AccountId',
+            changesJson: JSON.stringify([{ id: 'c1', values: { LastName: 'Lovelace' } }])
+        });
+        expect(refreshApex).toHaveBeenCalled();
+        expect(notifyRecordUpdateAvailable).toHaveBeenCalledWith([{ recordId: 'c1' }, { recordId: '001000000000001' }]);
+        expect(button(element, 'c.Kilim_ListSave')).toBeUndefined();
+    });
+
+    it('keeps the draft of a failed row and shows the message with its name', async () => {
+        saveRows.mockResolvedValue([
+            { id: 'c1', success: true },
+            { id: 'c2', success: false, message: 'Email: invalid email address' }
+        ]);
+        const element = await loaded();
+        await edit(element, 'c1', 'LastName', 'Lovelace');
+        await edit(element, 'c2', 'Email', 'nope');
+        await save(element);
+
+        expect(findAll(element, '[role="alert"] li').map((item) => item.textContent)).toEqual(['Bora: Email: invalid email address']);
+        expect(valueOf(element, 'c2', 'Email')).toBe('nope');
+        expect(text(element)).toContain('Changed rows: 1');
+        expect(refreshApex).toHaveBeenCalledTimes(1);
+
+        // Editing the row again takes its message away.
+        await edit(element, 'c2', 'Email', 'bora@example.com');
+        expect(findAll(element, '[role="alert"] li')).toHaveLength(0);
+    });
+
+    it('does not read again when nothing was saved, and keeps drafts when the call fails', async () => {
+        saveRows.mockResolvedValueOnce([{ id: 'c1', success: false, message: 'No.' }]).mockRejectedValueOnce({ body: { message: 'Gone.' } });
+        const element = await loaded();
+        await edit(element, 'c1', 'LastName', 'Lovelace');
+        await save(element);
+        expect(refreshApex).not.toHaveBeenCalled();
+        expect(notifyRecordUpdateAvailable).not.toHaveBeenCalled();
+
+        await save(element);
+        expect(find(element, '[role="alert"]').textContent).toContain('Gone.');
+        expect(valueOf(element, 'c1', 'LastName')).toBe('Lovelace');
+        expect(button(element, 'c.Kilim_ListSave').disabled).toBe(false);
+    });
+
+    it('saves once at a time and keeps what was typed while saving', async () => {
+        let finish;
+        saveRows.mockReturnValue(new Promise((resolve) => (finish = resolve)));
+        const element = await loaded();
+        await edit(element, 'c1', 'LastName', 'Lovelace');
+        await save(element);
+        expect(button(element, 'c.Kilim_ListSave').disabled).toBe(true);
+        expect(button(element, 'c.Kilim_ListCancel').disabled).toBe(true);
+        await edit(element, 'c1', 'Email', 'later@example.com');
+        finish([{ id: 'c1', success: true }]);
+        await flush();
+        await flush();
+
+        expect(saveRows).toHaveBeenCalledTimes(1);
+        expect(valueOf(element, 'c1', 'Email')).toBe('later@example.com');
+        expect(text(element)).toContain('Changed rows: 1');
+    });
+
+    it('carries no draft or message to another record, even from a save still running', async () => {
+        let finish;
+        saveRows.mockReturnValue(new Promise((resolve) => (finish = resolve)));
+        const element = await loaded();
+        await edit(element, 'c1', 'LastName', 'Lovelace');
+        await save(element);
+        element.recordId = '001000000000002';
+        getList.emit(listing());
+        finish([{ id: 'c1', success: false, message: 'Old record.' }]);
+        await flush();
+        await flush();
+
+        expect(valueOf(element, 'c1', 'LastName')).toBe('Ada');
+        expect(findAll(element, '[role="alert"]')).toHaveLength(0);
+        expect(button(element, 'c.Kilim_ListSave')).toBeUndefined();
+    });
+});

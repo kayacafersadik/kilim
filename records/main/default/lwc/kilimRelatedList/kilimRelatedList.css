@@ -1,0 +1,64 @@
+@import 'c/kilimTokens';
+
+:host {
+    display: block;
+}
+.kilim-related {
+    display: flex;
+    flex-direction: column;
+    gap: var(--kilim-space-2);
+    padding: var(--kilim-space-3);
+    background: var(--kilim-surface);
+    border: 1px solid var(--kilim-border);
+    border-radius: var(--kilim-radius-panel);
+    color: var(--kilim-text);
+    font-size: var(--kilim-font);
+}
+h2 {
+    margin: 0;
+    font-size: var(--kilim-font-title);
+    font-weight: 600;
+}
+p,
+ul {
+    margin: 0;
+}
+.kilim-notice {
+    color: var(--kilim-text-weak);
+}
+.kilim-body,
+.kilim-wait {
+    position: relative;
+}
+.kilim-wait {
+    min-height: 4rem;
+}
+.kilim-problem {
+    padding: var(--kilim-space-2) var(--kilim-space-3);
+    background: var(--slds-g-color-error-container-1, #fddde3);
+    color: var(--slds-g-color-on-error-1, #b60554);
+    border-radius: var(--kilim-radius);
+    list-style: none;
+}
+ul {
+    padding: 0;
+    list-style: none;
+}
+/* Stays in view below a long list. */
+.kilim-savebar {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--kilim-space-2);
+    padding: var(--kilim-space-2) var(--kilim-space-3);
+    background: var(--kilim-surface);
+    border: 1px solid var(--kilim-border);
+    border-radius: var(--kilim-radius-panel);
+}
+.kilim-savebar span {
+    margin-right: auto;
+}

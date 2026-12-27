@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>Kilim Related List</label>
+    <description>Use the Kilim editable related list: its Apex class. Object, field and record access stay the user's own.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <classAccesses><apexClass>KilimRelatedListController</apexClass><enabled>true</enabled></classAccesses>
+</PermissionSet>

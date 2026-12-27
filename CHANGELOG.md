@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Kilim Related List**: a record page component that lists child records and edits them in place, with the `Kilim_Related_List` permission set and Turkish texts.
+- Data list: editable cells (`editable`, `multiline`) and the `datetime`, `checkbox` and `picklist` column types.
+
 ## 0.4.0 — 2026-12-27
 
 - Four themes in `kilimThemes`: soft (the default), ledger, night and studio; the Showcase can switch between them. See `docs/design-language.md`.

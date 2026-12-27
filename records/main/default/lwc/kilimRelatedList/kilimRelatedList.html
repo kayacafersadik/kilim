@@ -1,0 +1,38 @@
+<template>
+    <div class="kilim-related">
+        <p lwc:if={notSetUp} class="kilim-notice">{labels.notSetUp}</p>
+        <p lwc:elseif={loadError} class="kilim-problem" role="alert">{loadError}</p>
+        <div lwc:elseif={loading} class="kilim-wait">
+            <lightning-spinner alternative-text={labels.loading} size="small"></lightning-spinner>
+        </div>
+        <template lwc:else>
+            <h2>{heading}</h2>
+            <template for:each={notices} for:item="notice">
+                <p key={notice} class="kilim-notice">{notice}</p>
+            </template>
+            <div class="kilim-body">
+                <c-kilim-data-list
+                    columns={listing.columns}
+                    rows={rows}
+                    key-field="id"
+                    label={heading}
+                    oncellchange={handleCellChange}
+                ></c-kilim-data-list>
+                <lightning-spinner lwc:if={busy} alternative-text={labels.saving} size="small"></lightning-spinner>
+            </div>
+            <div lwc:if={hasProblem} class="kilim-problem" role="alert">
+                <p lwc:if={saveError}>{saveError}</p>
+                <ul>
+                    <template for:each={failedRows} for:item="row">
+                        <li key={row.id}>{row.text}</li>
+                    </template>
+                </ul>
+            </div>
+            <div lwc:if={dirty} class="kilim-savebar">
+                <span role="status">{changedText}</span>
+                <lightning-button label={labels.cancel} disabled={busy} onclick={discard}></lightning-button>
+                <lightning-button variant="brand" label={labels.save} disabled={busy} onclick={handleSave}></lightning-button>
+            </div>
+        </template>
+    </div>
+</template>
