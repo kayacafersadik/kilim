@@ -15,6 +15,7 @@ import labelSaving from '@salesforce/label/c.Kilim_ListSaving';
 import labelSaveFailed from '@salesforce/label/c.Kilim_ListSaveFailed';
 
 const fill = (label, value) => label.replace('{0}', () => value);
+const without = (object, key) => Object.fromEntries(Object.entries(object).filter(([name]) => name !== key));
 // An empty control and a field without a value are the same thing.
 const same = (a, b) => (a ?? '') === (b ?? '');
 
@@ -147,8 +148,7 @@ export default class KilimRelatedList extends LightningElement {
             delete draft[field];
         }
         this.setDraft(key, draft);
-        const { [key]: edited, ...failures } = this.failures;
-        this.failures = failures;
+        this.failures = without(this.failures, key);
     }
 
     setDraft(id, draft) {
