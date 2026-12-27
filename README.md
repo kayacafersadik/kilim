@@ -4,7 +4,7 @@ Small Salesforce Lightning Web Components: players and folders for the files of 
 
 A kilim is a woven rug: separate threads, one piece.
 
-**Version 0.3.0.** Tried in one Developer Edition org, with made-up demo data.
+**Version 0.3.1.** Tried in one Developer Edition org, with made-up demo data.
 
 ## Shelf
 

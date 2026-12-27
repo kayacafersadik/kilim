@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.1 — unreleased
+## 0.3.1 — 2026-12-27
 
 - Removed the toothed edge of the record header and the stepped shape of the stage path.
 - Component reference in `docs/components.md`; fuller roadmap.
