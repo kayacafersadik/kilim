@@ -1,0 +1,167 @@
+# Components
+
+The ten building parts, with an example of each. They show what you pass in and fire events; they read and write no records. Use them inside your own Lightning Web Component (they are not exposed in App Builder). The [showcase](../demo/main/default/lwc/kilimShowcase) uses all of them together.
+
+In the examples, `handle…` is your own method and the other names in braces are your own properties.
+
+| Folder | Components |
+|---|---|
+| `ui/` | [Badge](#badge), [Stat tile](#stat-tile), [Empty state](#empty-state) |
+| `flow/` | [Stage path](#stage-path), [Timeline](#timeline), [Approval steps](#approval-steps) |
+| `records/` | [Record header](#record-header), [Filter bar](#filter-bar), [Data list](#data-list), [Kanban](#kanban) |
+
+## Badge
+
+A short status in a tinted pill.
+
+```html
+<c-kilim-badge label="Paid" variant="success"></c-kilim-badge>
+```
+
+`variant`: `neutral` (default), `info`, `success`, `warning`, `error`.
+
+## Stat tile
+
+One number with its name.
+
+```html
+<c-kilim-stat-tile label="High priority" value="2" note="of 5 open deals" segments={share} clickable onselect={handleSelect}></c-kilim-stat-tile>
+```
+
+```js
+share = [{ value: 2, tone: 'warning' }, { value: 3, tone: 'muted' }];
+```
+
+- `segments` draws a share bar; `tone` is `accent` (default), `warning` or `muted`. The bar is decoration for screen readers, so put its meaning in `note`.
+- `delta` with `delta-direction` (`up`, `down`, `flat`) shows a change.
+- `href` makes the tile a link; `clickable` makes it a button that fires `select`.
+
+## Empty state
+
+Says that there is nothing here, and what can be done.
+
+```html
+<c-kilim-empty-state title="No deals yet" text="Create the first one." action-label="New deal" onaction={handleNew}></c-kilim-empty-state>
+```
+
+## Stage path
+
+The stages of a process and where it is.
+
+```html
+<c-kilim-stage-path stages={stages} current="proposal" selectable onselect={handleStage}></c-kilim-stage-path>
+```
+
+```js
+stages = [{ value: 'new', label: 'New' }, { value: 'proposal', label: 'Proposal' }];
+handleStage(event) {
+    const { value } = event.detail;
+}
+```
+
+`outcome` is `won` or `lost` when the process has ended.
+
+## Timeline
+
+Activity entries grouped by day, newest first (`oldest-first` turns it round).
+
+```html
+<c-kilim-timeline entries={entries} empty-title="No activity"></c-kilim-timeline>
+```
+
+```js
+entries = [{ id: '1', date: '2026-12-21T14:00:00Z', type: 'Call', title: 'Sizes confirmed', detail: 'Three sizes.' }];
+```
+
+## Approval steps
+
+Approvers in order.
+
+```html
+<c-kilim-approval-steps approvers={approvers} actionable onapprove={handleApprove} onreject={handleReject}></c-kilim-approval-steps>
+```
+
+```js
+approvers = [
+    { id: 'a1', name: 'Sales lead', status: 'approved', comment: 'In range.', date: '2026-12-21T09:30:00Z' },
+    { id: 'a2', name: 'Finance', status: 'pending' }
+];
+handleApprove(event) {
+    const { id } = event.detail;
+}
+```
+
+`status`: `pending`, `approved`, `rejected`, `skipped`. With `actionable`, the first pending step has the buttons, unless an earlier step was rejected. The component does not save the decision.
+
+## Record header
+
+Name, status, key fields and actions.
+
+```html
+<c-kilim-record-header title="Saffron studio set" badge-label="Open" badge-variant="info" fields={fields} actions={actions} onaction={handleAction}></c-kilim-record-header>
+```
+
+```js
+fields = [{ label: 'Value', value: 9700, type: 'number' }, { label: 'Closes', value: '2027-02-05', type: 'date' }];
+actions = [{ name: 'won', label: 'Mark won', variant: 'brand' }, { name: 'lost', label: 'Mark lost' }];
+handleAction(event) {
+    const { name } = event.detail;
+}
+```
+
+`subtitle` adds a line under the title. A field may have an `href`.
+
+## Filter bar
+
+A search box, select filters and a chip for each chosen filter.
+
+```html
+<c-kilim-filter-bar filters={filters} search={search} values={values} onchange={handleFilter}></c-kilim-filter-bar>
+```
+
+```js
+filters = [{ name: 'stage', label: 'Stage', options: [{ label: 'New', value: 'new' }] }];
+handleFilter(event) {
+    const { search, filters } = event.detail;
+}
+```
+
+It only reports the choice; you filter the rows.
+
+## Data list
+
+A sortable table. On a narrow screen each row becomes a block.
+
+```html
+<c-kilim-data-list columns={columns} rows={rows} selectable clickable onrowclick={handleRow} onselectionchange={handleSelection}></c-kilim-data-list>
+```
+
+```js
+columns = [
+    { key: 'name', label: 'Deal' },
+    { key: 'priority', label: 'Priority', type: 'badge', variants: { High: 'warning' } },
+    { key: 'value', label: 'Value', type: 'number', bar: true }
+];
+rows = [{ id: 'd1', name: 'Amber runner order', priority: 'High', value: 4200 }];
+```
+
+- `type`: `text` (default), `number`, `date`, `badge`. `bar` draws a number against the largest one.
+- A row is identified by `key-field` (default `id`).
+- Rows you filter out stay selected but are not counted. If you pass `selected-keys` back, pass `keptKeys` from the `selectionchange` event.
+
+## Kanban
+
+Columns of cards, moved by drag and drop or with the arrow buttons.
+
+```html
+<c-kilim-kanban columns={board} onmove={handleMove}></c-kilim-kanban>
+```
+
+```js
+board = [{ id: 'new', label: 'New', summary: '4,200', cards: [{ id: 'd1', title: 'Amber runner order', subtitle: '4,200', badgeLabel: 'High', badgeVariant: 'warning' }] }];
+handleMove(event) {
+    const { cardId, toColumn, toIndex } = event.detail;
+}
+```
+
+Your data is not changed by the component: update `columns` yourself. `event.preventDefault()` leaves the card where it was. Drag and drop does not work on most touch screens; the arrows do.

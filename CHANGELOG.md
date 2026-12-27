@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1 — unreleased
+
+- Removed the toothed edge of the record header and the stepped shape of the stage path.
+- Component reference in `docs/components.md`; fuller roadmap.
+
 ## 0.3.0 — 2026-12-27
 
 - A new look for the building parts in the org theme colour: woven edge and initials on the record header, stepped stage path, connected timeline and approval steps, drawn badge icons.
