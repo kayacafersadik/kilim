@@ -18,15 +18,6 @@
     border: 1px solid transparent;
     border-radius: var(--kilim-radius-panel);
 }
-.kilim-column:nth-child(4n + 1) h3 {
-    border-bottom-color: color-mix(in srgb, var(--kilim-accent) 35%, var(--kilim-surface));
-}
-.kilim-column:nth-child(4n + 2) h3 {
-    border-bottom-color: color-mix(in srgb, var(--kilim-accent) 55%, var(--kilim-surface));
-}
-.kilim-column:nth-child(4n + 3) h3 {
-    border-bottom-color: color-mix(in srgb, var(--kilim-accent) 75%, var(--kilim-surface));
-}
 /* Where a dragged card would land. */
 .kilim-column.kilim-over {
     background: var(--kilim-surface-hover);
@@ -39,9 +30,11 @@ h3 {
     display: flex;
     justify-content: space-between;
     gap: var(--kilim-space-2);
-    margin: 0 0 var(--kilim-space-2);
-    padding-bottom: var(--kilim-space-1);
-    border-bottom: 3px solid var(--kilim-accent);
+    margin: calc(-1 * var(--kilim-space-2)) calc(-1 * var(--kilim-space-2)) var(--kilim-space-2);
+    padding: var(--kilim-space-2) var(--kilim-space-3);
+    border-radius: var(--kilim-radius-panel) var(--kilim-radius-panel) 0 0;
+    background: var(--kilim-tone);
+    color: var(--kilim-on-tone);
     font-size: var(--kilim-font);
     font-weight: 600;
     overflow-wrap: anywhere;
@@ -49,7 +42,6 @@ h3 {
 .kilim-count {
     display: flex;
     gap: var(--kilim-space-2);
-    color: var(--kilim-text-weak);
     font-variant-numeric: tabular-nums;
 }
 .kilim-summary {

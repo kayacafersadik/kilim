@@ -40,3 +40,11 @@ export function safeHref(href) {
     const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(String(href).replace(/[\u0000-\u0020]/g, ''));
     return !scheme || SAFE_SCHEMES.includes(scheme[1].toLowerCase()) ? href : undefined;
 }
+
+const TONES = ['indigo', 'teal', 'plum', 'walnut', 'green', 'madder', 'saffron', 'stone'];
+const VARIANT_TONES = { neutral: 'stone', info: 'indigo', success: 'green', warning: 'saffron', error: 'madder' };
+
+/** The dye for a status variant or a dye name; anything else is stone. */
+export function toneOf(name) {
+    return TONES.includes(name) ? name : VARIANT_TONES[name] || 'stone';
+}

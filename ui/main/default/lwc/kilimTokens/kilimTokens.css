@@ -8,9 +8,17 @@
     --kilim-focus: var(--slds-g-color-accent-1, #066afe);
     --kilim-radius: var(--slds-g-radius-border-1, 0.25rem);
     --kilim-radius-panel: var(--slds-g-radius-border-2, 0.5rem);
-    /* The org's theme colour, and a light wash of it. */
-    --kilim-accent: var(--slds-g-color-accent-1, #066afe);
-    --kilim-on-accent: var(--slds-g-color-on-accent-1, #fff);
+    /* Kilim dyes. Fixed, so a state keeps its colour in every org theme. */
+    --kilim-indigo: #2f4b7c;
+    --kilim-teal: #3f6b62;
+    --kilim-plum: #7c4a63;
+    --kilim-walnut: #7a5234;
+    --kilim-green: #4d6b35;
+    --kilim-madder: #9b3a2c;
+    --kilim-saffron: #d99a2b;
+    --kilim-stone: #6b6459;
+    --kilim-accent: var(--kilim-indigo);
+    --kilim-on-accent: #fff;
     --kilim-tint: color-mix(in srgb, var(--kilim-accent) 12%, var(--kilim-surface));
     --kilim-sunk: var(--slds-g-color-surface-container-2, #f3f3f3);
     --kilim-radius-pill: var(--slds-g-radius-border-pill, 15rem);
@@ -32,4 +40,36 @@
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+}
+.kilim-tone-indigo {
+    --kilim-tone: var(--kilim-indigo);
+    --kilim-on-tone: #fff;
+}
+.kilim-tone-teal {
+    --kilim-tone: var(--kilim-teal);
+    --kilim-on-tone: #fff;
+}
+.kilim-tone-plum {
+    --kilim-tone: var(--kilim-plum);
+    --kilim-on-tone: #fff;
+}
+.kilim-tone-walnut {
+    --kilim-tone: var(--kilim-walnut);
+    --kilim-on-tone: #fff;
+}
+.kilim-tone-green {
+    --kilim-tone: var(--kilim-green);
+    --kilim-on-tone: #fff;
+}
+.kilim-tone-madder {
+    --kilim-tone: var(--kilim-madder);
+    --kilim-on-tone: #fff;
+}
+.kilim-tone-saffron {
+    --kilim-tone: var(--kilim-saffron);
+    --kilim-on-tone: #231a05;
+}
+.kilim-tone-stone {
+    --kilim-tone: var(--kilim-stone);
+    --kilim-on-tone: #fff;
 }

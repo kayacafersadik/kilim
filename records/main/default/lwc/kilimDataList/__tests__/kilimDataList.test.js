@@ -193,4 +193,45 @@ describe('c-kilim-data-list', () => {
         const element = mount({ columns: [COLUMNS[0], { ...COLUMNS[1], bar: true }] });
         expect(findAll(element, '.kilim-bar').map((bar) => bar.style.width)).toEqual(['75%', '100%']);
     });
+
+    const STATE = {
+        key: 'status',
+        label: 'Status',
+        type: 'badge',
+        variants: { Paid: 'success' },
+        options: [{ value: 'Open', label: 'Still open' }, { value: 'Paid', label: 'Paid' }],
+        fill: true,
+        summary: true
+    };
+
+    it('fills a cell with a picker and reports the choice without opening the row', () => {
+        const element = mount({ columns: [COLUMNS[0], STATE], clickable: true });
+        const changes = [];
+        const opened = jest.fn();
+        element.addEventListener('cellchange', (event) => changes.push(event.detail));
+        element.addEventListener('rowclick', opened);
+        const select = findAll(element, 'select')[1];
+        expect(select.value).toBe('Open');
+        select.click();
+        select.value = 'Paid';
+        select.dispatchEvent(new CustomEvent('change'));
+        expect(changes).toEqual([expect.objectContaining({ key: 2, field: 'status', value: 'Paid' })]);
+        expect(opened).not.toHaveBeenCalled();
+    });
+
+    it('puts the choice back when the change is refused', () => {
+        const element = mount({ columns: [COLUMNS[0], STATE] });
+        element.addEventListener('cellchange', (event) => event.preventDefault());
+        const select = findAll(element, 'select')[1];
+        select.value = 'Paid';
+        select.dispatchEvent(new CustomEvent('change'));
+        expect(select.value).toBe('Open');
+    });
+
+    it('sums number columns, shows the share of badge values and can have a stripe', () => {
+        const element = mount({ columns: [COLUMNS[0], { ...COLUMNS[1], summary: true }, STATE], tone: 'green' });
+        expect(find(element, 'tfoot .kilim-total').textContent).toBe('2,100');
+        expect(find(element, 'tfoot .kilim-sr-only').textContent).toBe('Paid 1, Still open 1');
+        expect(find(element, '.kilim-frame').classList).toContain('kilim-tone-green');
+    });
 });

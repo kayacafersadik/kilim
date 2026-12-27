@@ -27,19 +27,30 @@ h2 {
 .kilim-selection {
     color: var(--kilim-text-weak);
 }
-/* One strip of figures: the tiles give up their own frames, and the gap draws the dividers. */
 .kilim-tiles {
     display: grid;
-    gap: 1px;
-    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
-    overflow: hidden;
-    background: var(--kilim-border);
-    border: 1px solid var(--kilim-border);
-    border-radius: var(--kilim-radius-panel);
+    gap: var(--kilim-space-3);
+    grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
 }
-.kilim-tiles c-kilim-stat-tile {
-    --kilim-tile-border: 0;
-    --kilim-tile-radius: 0;
+.kilim-group {
+    margin: var(--kilim-space-3) 0 var(--kilim-space-1);
+    font-size: var(--kilim-font-title);
+    font-weight: 700;
+}
+.kilim-group span {
+    margin-left: var(--kilim-space-1);
+    color: var(--kilim-text-weak);
+    font-size: var(--kilim-font-small);
+    font-weight: 400;
+}
+.kilim-open-group {
+    color: var(--kilim-indigo);
+}
+.kilim-won-group {
+    color: var(--kilim-green);
+}
+.kilim-lost-group {
+    color: var(--kilim-madder);
 }
 .kilim-columns {
     display: flex;

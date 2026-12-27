@@ -1,6 +1,6 @@
 <template>
     <c-kilim-empty-state lwc:if={isEmpty} title={emptyTitle} text={emptyText}></c-kilim-empty-state>
-    <div lwc:else class="kilim-frame">
+    <div lwc:else class={frameClass}>
         <!-- The roles keep it a table for screen readers when the narrow layout changes its display. -->
         <table role="table" aria-label={label} class={tableClass}>
             <thead role="rowgroup">
@@ -31,9 +31,23 @@
                             </label>
                         </td>
                         <template for:each={row.cells} for:item="cell">
-                            <td key={cell.key} role="cell" class={cell.cellClass}>
+                            <td key={cell.key} role="cell" class={cell.cellClass} onclick={stopOnPicker}>
                                 <span class="kilim-cell-label" aria-hidden="true">{cell.label}</span>
-                                <c-kilim-badge lwc:if={cell.isBadge} label={cell.text} variant={cell.variant}></c-kilim-badge>
+                                <span lwc:if={cell.isFill} class={cell.fillClass}>{cell.text}</span>
+                                <select
+                                    lwc:elseif={cell.isPicker}
+                                    class={cell.fillClass}
+                                    aria-label={cell.pickName}
+                                    data-key={row.key}
+                                    data-field={cell.key}
+                                    data-value={cell.value}
+                                    onchange={handlePick}
+                                >
+                                    <template for:each={cell.options} for:item="option">
+                                        <option key={option.value} value={option.value} selected={option.selected}>{option.label}</option>
+                                    </template>
+                                </select>
+                                <c-kilim-badge lwc:elseif={cell.isBadge} label={cell.text} variant={cell.variant}></c-kilim-badge>
                                 <button lwc:elseif={cell.isBadgeButton} type="button" class="kilim-open">
                                     <c-kilim-badge label={cell.text} variant={cell.variant}></c-kilim-badge>
                                 </button>
@@ -45,6 +59,24 @@
                     </tr>
                 </template>
             </tbody>
+            <tfoot lwc:if={footer} role="rowgroup">
+                <tr role="row">
+                    <td lwc:if={selectable} role="cell" class="kilim-pick"></td>
+                    <template for:each={footer} for:item="cell">
+                        <td key={cell.key} role="cell" class={cell.cellClass}>
+                            <strong lwc:if={cell.total} class="kilim-total">{cell.total}</strong>
+                            <template lwc:if={cell.share}>
+                                <span class="kilim-share" aria-hidden="true">
+                                    <template for:each={cell.share} for:item="part">
+                                        <span key={part.key} class={part.partClass} style={part.style}></span>
+                                    </template>
+                                </span>
+                                <span class="kilim-sr-only">{cell.shareText}</span>
+                            </template>
+                        </td>
+                    </template>
+                </tr>
+            </tfoot>
         </table>
     </div>
 </template>

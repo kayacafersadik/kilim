@@ -12,13 +12,13 @@ In the examples, `handle…` is your own method and the other names in braces ar
 
 ## Badge
 
-A short status in a tinted pill.
+A short status in a filled label.
 
 ```html
 <c-kilim-badge label="Paid" variant="success"></c-kilim-badge>
 ```
 
-`variant`: `neutral` (default), `info`, `success`, `warning`, `error`.
+`variant`: `neutral` (default), `info`, `success`, `warning`, `error`, or a dye: `indigo`, `teal`, `plum`, `walnut`, `green`, `madder`, `saffron`, `stone`.
 
 ## Stat tile
 
@@ -32,7 +32,7 @@ One number with its name.
 share = [{ value: 2, tone: 'warning' }, { value: 3, tone: 'muted' }];
 ```
 
-- `segments` draws a share bar; `tone` is `accent` (default), `warning` or `muted`. The bar is decoration for screen readers, so put its meaning in `note`.
+- `segments` draws a share bar; `tone` is `accent` (default), `warning`, `muted` or a dye. With `legend`, segments that have a `label` are listed under the bar. The bar is decoration for screen readers, so put its meaning in `note`.
 - `delta` with `delta-direction` (`up`, `down`, `flat`) shows a change.
 - `href` makes the tile a link; `clickable` makes it a button that fires `select`.
 
@@ -146,12 +146,15 @@ rows = [{ id: 'd1', name: 'Amber runner order', priority: 'High', value: 4200 }]
 ```
 
 - `type`: `text` (default), `number`, `date`, `badge`. `bar` draws a number against the largest one.
+- `fill: true` on a badge column colours the whole cell. With `options: [{ label, value }]` the cell is a picker that fires `cellchange` `{ key, field, value, row }`; pass new `rows`, or `preventDefault()` to refuse.
+- `summary: true` adds a footer: the sum of a number column, or the share of each value of a badge column.
+- `tone` (a dye) draws a stripe down the left side.
 - A row is identified by `key-field` (default `id`).
 - Rows you filter out stay selected but are not counted. If you pass `selected-keys` back, pass `keptKeys` from the `selectionchange` event.
 
 ## Kanban
 
-Columns of cards, moved by drag and drop or with the arrow buttons.
+Columns of cards, moved by drag and drop or with the arrow buttons. A column's `tone` (a dye, default `indigo`) fills its header.
 
 ```html
 <c-kilim-kanban columns={board} onmove={handleMove}></c-kilim-kanban>

@@ -1,5 +1,5 @@
 import { LightningElement, api } from 'lwc';
-import { safeHref } from 'c/kilimFormat';
+import { safeHref, toneOf } from 'c/kilimFormat';
 import labelUp from '@salesforce/label/c.Kilim_Up';
 import labelDown from '@salesforce/label/c.Kilim_Down';
 import labelNoChange from '@salesforce/label/c.Kilim_NoChange';
@@ -11,6 +11,8 @@ const DIRECTIONS = {
     flat: { mark: '▬', name: labelNoChange }
 };
 
+// Tones of the bar itself; any other name is a dye or a status.
+const PLAIN_TONES = ['accent', 'muted'];
 const isPresent = (value) => value !== undefined && value !== null && value !== '';
 
 /** One number with its name. A link with "href", or a button that fires "select" with "clickable". */
@@ -24,8 +26,22 @@ export default class KilimStatTile extends LightningElement {
     @api clickable = false;
     /** a short line under the number */
     @api note;
-    /** [{ value, tone }] drawn as a share bar; tone is accent (default), warning or muted. Put the meaning in "note". */
+    /** [{ value, tone, label }] drawn as a share bar; tone is accent (default), warning, muted or a dye name. Put the meaning in "note" or use "legend". */
     @api segments;
+    /** lists the labelled segments under the bar */
+    @api legend = false;
+
+    get keys() {
+        const named = this.legend ? (this.segments || []).filter((segment) => segment.label) : [];
+        return named.map((segment, index) => ({
+            key: `key-${index}`,
+            keyClass: `kilim-key kilim-tone-${toneOf(segment.tone)}`,
+            text: `${segment.label} ${segment.value}`
+        }));
+    }
+    get hasKeys() {
+        return this.keys.length > 0;
+    }
 
     get bar() {
         const parts = (this.segments || []).map((segment) => ({ ...segment, value: Math.max(Number(segment.value) || 0, 0) }));
@@ -35,7 +51,10 @@ export default class KilimStatTile extends LightningElement {
         }
         return parts.map((part, index) => ({
             key: `part-${index}`,
-            partClass: `kilim-part kilim-${part.tone || 'accent'}`,
+            partClass:
+                part.tone && !PLAIN_TONES.includes(part.tone)
+                    ? `kilim-part kilim-${part.tone} kilim-tone-${toneOf(part.tone)}`
+                    : `kilim-part kilim-${part.tone || 'accent'}`,
             style: `flex-grow: ${part.value / total}`
         }));
     }

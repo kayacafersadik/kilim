@@ -1,4 +1,5 @@
 import { LightningElement, api } from 'lwc';
+import { toneOf } from 'c/kilimFormat';
 import labelBoard from '@salesforce/label/c.Kilim_Board';
 import labelNoCards from '@salesforce/label/c.Kilim_NoCards';
 import labelMoveTo from '@salesforce/label/c.Kilim_MoveTo';
@@ -27,7 +28,7 @@ export default class KilimKanban extends LightningElement {
     /** { column, card } that the dragged card is over */
     over;
 
-    /** [{ id, label, summary, cards: [{ id, title, subtitle, badgeLabel, badgeVariant }] }] */
+    /** [{ id, label, summary, tone, cards: [{ id, title, subtitle, badgeLabel, badgeVariant }] }] */
     @api
     get columns() {
         return this.board;
@@ -46,6 +47,7 @@ export default class KilimKanban extends LightningElement {
             label: column.label,
             count: column.cards.length,
             summary: column.summary,
+            headClass: `kilim-head kilim-tone-${toneOf(column.tone || 'indigo')}`,
             isEmpty: column.cards.length === 0,
             cards: column.cards.map((card, index) => ({
                 ...card,

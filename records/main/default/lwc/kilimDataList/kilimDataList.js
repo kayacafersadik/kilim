@@ -1,6 +1,6 @@
 import { LightningElement, api } from 'lwc';
 import LOCALE from '@salesforce/i18n/locale';
-import { formatDate, formatNumber, toTime } from 'c/kilimFormat';
+import { formatDate, formatNumber, toTime, toneOf } from 'c/kilimFormat';
 import labelRecords from '@salesforce/label/c.Kilim_Records';
 import labelNoRecords from '@salesforce/label/c.Kilim_NoRecords';
 import labelSelectAll from '@salesforce/label/c.Kilim_SelectAll';
@@ -28,6 +28,8 @@ function format(value, type) {
 
 /**
  * A dense, sortable table. On a narrow screen each row becomes a block.
+ * A badge column with "fill" colours the whole cell; with "options" too it is a picker that fires a cancelable
+ * "cellchange" { key, field, value, row }. The rows are not changed here: pass new "rows".
  * Fires "rowclick" { key, row } when "clickable", and "selectionchange" { selectedKeys, keptKeys } when "selectable".
  *
  * A row is identified by its keyField, else its Id, else its position.
@@ -38,7 +40,7 @@ function format(value, type) {
 export default class KilimDataList extends LightningElement {
     labels = { selectAll: labelSelectAll };
 
-    /** [{ key, label, type: text|number|date|badge, variants: { value: badgeVariant }, bar }]; "bar" draws a number against the largest one */
+    /** [{ key, label, type: text|number|date|badge, variants: { value: badgeVariant }, bar, fill, options: [{ label, value }], summary }]; "bar" draws a number against the largest one, "summary" adds a footer: the sum of numbers, or the share of each badge value */
     @api columns = [];
     /** The field of a row that identifies it. */
     @api keyField = 'id';
@@ -48,6 +50,8 @@ export default class KilimDataList extends LightningElement {
     @api clickable = false;
     @api emptyTitle = labelNoRecords;
     @api emptyText;
+    /** A dye name; draws a stripe down the left side. */
+    @api tone;
 
     _rows = [];
     _selected = [];
@@ -93,6 +97,40 @@ export default class KilimDataList extends LightningElement {
     }
     get allSelected() {
         return !this.isEmpty && this.selectedRows.length === this._rows.length;
+    }
+    get frameClass() {
+        return this.tone ? `kilim-frame kilim-striped kilim-tone-${toneOf(this.tone)}` : 'kilim-frame';
+    }
+    textOf(column, value) {
+        const option = column.options?.find((item) => String(item.value) === String(value));
+        return option ? option.label : format(value, column.type);
+    }
+    get footer() {
+        const columns = this.columns || [];
+        if (!columns.some((column) => column.summary)) {
+            return undefined;
+        }
+        return columns.map((column) => {
+            const cell = { key: column.key, cellClass: column.type === 'number' ? 'kilim-number' : '' };
+            if (column.summary && column.type === 'number') {
+                cell.total = formatNumber(this._rows.reduce((sum, row) => sum + (Number(row[column.key]) || 0), 0));
+            } else if (column.summary && column.type === 'badge') {
+                const counts = new Map();
+                this._rows.forEach((row) => {
+                    const value = row[column.key];
+                    if (!isBlank(value)) {
+                        counts.set(value, (counts.get(value) || 0) + 1);
+                    }
+                });
+                cell.share = [...counts].map(([value, count]) => ({
+                    key: String(value),
+                    partClass: `kilim-part kilim-tone-${toneOf(column.variants?.[value])}`,
+                    style: `flex-grow: ${count}`
+                }));
+                cell.shareText = [...counts].map(([value, count]) => `${this.textOf(column, value)} ${count}`).join(', ');
+            }
+            return cell;
+        });
     }
     get tableClass() {
         return this.clickable ? 'kilim-clickable' : '';
@@ -140,7 +178,7 @@ export default class KilimDataList extends LightningElement {
         return this.sortedRows.map(({ row, key: id }) => {
             const key = String(id);
             const selected = this._selected.includes(key);
-            const texts = columns.map((column) => format(row[column.key], column.type));
+            const texts = columns.map((column) => this.textOf(column, row[column.key]));
             // A blank first cell names the row by the first cell that says something.
             const name = texts.find((text) => text !== '') || key;
             return {
@@ -153,18 +191,26 @@ export default class KilimDataList extends LightningElement {
                     const isBadge = column.type === 'badge' && text !== '';
                     // The first cell is a native button, so the keyboard can open a row.
                     const isButton = this.clickable && index === 0;
+                    const isFill = isBadge && !isButton && Boolean(column.fill);
+                    const value = row[column.key];
                     return {
                         key: column.key,
                         label: column.label,
                         text: isButton && text === '' ? '—' : text,
                         openName: isButton && text === '' ? labelOpenRow.replace('{0}', () => name) : null,
                         isButton,
-                        isBadge: isBadge && !isButton,
+                        isBadge: isBadge && !isButton && !isFill,
+                        isFill: isFill && !column.options,
+                        isPicker: isFill && Boolean(column.options),
+                        value,
+                        fillClass: `kilim-status kilim-tone-${toneOf(column.variants?.[value])}`,
+                        options: (column.options || []).map((option) => ({ ...option, selected: String(option.value) === String(value) })),
+                        pickName: `${column.label}, ${name}`,
                         isBadgeButton: isBadge && isButton,
                         isTextButton: isButton && !isBadge,
                         variant: column.variants?.[row[column.key]],
                         barStyle: barOf(column, row[column.key]),
-                        cellClass: column.type === 'number' ? 'kilim-number' : ''
+                        cellClass: column.type === 'number' ? 'kilim-number' : isFill ? 'kilim-fill' : ''
                     };
                 })
             };
@@ -176,6 +222,10 @@ export default class KilimDataList extends LightningElement {
         if (all) {
             all.indeterminate = !this.allSelected && this.selectedRows.length > 0;
         }
+        // A rendered option does not move the choice back by itself.
+        this.template.querySelectorAll('select').forEach((select) => {
+            select.value = select.dataset.value;
+        });
     }
 
     handleSort(event) {
@@ -203,6 +253,27 @@ export default class KilimDataList extends LightningElement {
         const hidden = this._selected.filter((key) => !shown.includes(key));
         this._selected = event.target.checked ? [...hidden, ...shown] : hidden;
         this.emitSelection();
+    }
+    handlePick(event) {
+        event.stopPropagation();
+        const select = event.target;
+        const { key, field, value: before } = select.dataset;
+        const item = this.keyedRows.find((keyed) => String(keyed.key) === key);
+        const column = this.columns.find((candidate) => String(candidate.key) === field);
+        const option = column.options.find((candidate) => String(candidate.value) === select.value);
+        const change = new CustomEvent('cellchange', {
+            cancelable: true,
+            detail: { key: item.key, field: column.key, value: option.value, row: { ...item.row } }
+        });
+        if (!this.dispatchEvent(change)) {
+            select.value = before;
+        }
+    }
+
+    stopOnPicker(event) {
+        if (event.currentTarget.querySelector('select')) {
+            event.stopPropagation();
+        }
     }
     // Choosing a row is not opening it.
     stop(event) {

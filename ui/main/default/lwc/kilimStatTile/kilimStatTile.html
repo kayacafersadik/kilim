@@ -1,12 +1,18 @@
 <template>
     <div class={tileClass}>
         <span class="kilim-label">{label}</span>
+        <span class="kilim-body">
         <span class="kilim-value">{value}</span>
         <span lwc:if={bar} class="kilim-bar" aria-hidden="true">
             <template for:each={bar} for:item="part">
                 <span key={part.key} class={part.partClass} style={part.style}></span>
             </template>
         </span>
+        <ul lwc:if={hasKeys} class="kilim-legend">
+            <template for:each={keys} for:item="item">
+                <li key={item.key} class={item.keyClass}>{item.text}</li>
+            </template>
+        </ul>
         <span lwc:if={note} class="kilim-note">{note}</span>
         <span lwc:if={hasDelta} class="kilim-delta">
             <template lwc:if={direction}>
@@ -14,6 +20,7 @@
                 <span class="kilim-sr-only">{direction.name}: </span>
             </template>
             <span class="kilim-amount">{delta}</span>
+        </span>
         </span>
         <!-- Covers the tile, so the whole tile is one native link or button. -->
         <a lwc:if={link} class="kilim-hit" href={link} aria-label={actionName}></a>
