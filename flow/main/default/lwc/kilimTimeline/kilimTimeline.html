@@ -1,0 +1,22 @@
+<template>
+    <c-kilim-empty-state lwc:if={isEmpty} title={emptyTitle} text={emptyText}></c-kilim-empty-state>
+    <template lwc:else>
+        <template for:each={days} for:item="day">
+            <section key={day.key}>
+                <h3>{day.heading}</h3>
+                <ol>
+                    <template for:each={day.entries} for:item="entry">
+                        <li key={entry.key}>
+                            <div class="kilim-head">
+                                <c-kilim-badge lwc:if={entry.type} label={entry.type}></c-kilim-badge>
+                                <span class="kilim-title">{entry.title}</span>
+                                <time lwc:if={entry.time} datetime={entry.iso}>{entry.time}</time>
+                            </div>
+                            <p lwc:if={entry.detail}>{entry.detail}</p>
+                        </li>
+                    </template>
+                </ol>
+            </section>
+        </template>
+    </template>
+</template>

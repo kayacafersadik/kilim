@@ -11,7 +11,7 @@
                 <img key={file.versionId} src={src} alt={file.title} onerror={handleError} />
             </template>
             <template lwc:if={unplayable}>
-                <p class="note">{message}</p>
+                <p class="kilim-note">{message}</p>
             </template>
         </div>
         <lightning-button label={label.openPreview} icon-name="utility:preview" onclick={handlePreview}></lightning-button>

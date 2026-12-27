@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomLabels xmlns="http://soap.sforce.com/2006/04/metadata">
+    <labels>
+        <fullName>Kilim_FilterSearch</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim FilterSearch</shortDescription>
+        <value>Search</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_All</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim All</shortDescription>
+        <value>All</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ClearAll</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ClearAll</shortDescription>
+        <value>Clear all</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_Filters</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim Filters</shortDescription>
+        <value>Filters</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ActiveFilters</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ActiveFilters</shortDescription>
+        <value>Active filters</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_RemoveFilter</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim RemoveFilter</shortDescription>
+        <value>Remove filter {0}</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_Actions</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim Actions</shortDescription>
+        <value>Actions</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_SelectAll</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim SelectAll</shortDescription>
+        <value>Select all rows</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_SelectRow</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim SelectRow</shortDescription>
+        <value>Select {0}</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_NoRecords</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim NoRecords</shortDescription>
+        <value>No records</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_Records</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim Records</shortDescription>
+        <value>Records</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_Board</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim Board</shortDescription>
+        <value>Board</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_NoCards</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim NoCards</shortDescription>
+        <value>No cards</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_MoveTo</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim MoveTo</shortDescription>
+        <value>Move {0} to {1}</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_MoveUp</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim MoveUp</shortDescription>
+        <value>Move {0} up</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_MoveDown</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim MoveDown</shortDescription>
+        <value>Move {0} down</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_Moved</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim Moved</shortDescription>
+        <value>Moved {0} to {1}, position {2} of {3}.</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_NotMoved</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim NotMoved</shortDescription>
+        <value>{0} was not moved.</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_OpenRow</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim OpenRow</shortDescription>
+        <value>Open {0}</value>
+    </labels>
+</CustomLabels>

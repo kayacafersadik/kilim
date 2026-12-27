@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomLabels xmlns="http://soap.sforce.com/2006/04/metadata">
+    <labels>
+        <fullName>Kilim_Info</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim Info</shortDescription>
+        <value>Information</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_Success</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim Success</shortDescription>
+        <value>Success</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_Warning</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim Warning</shortDescription>
+        <value>Warning</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_Error</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim Error</shortDescription>
+        <value>Error</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_Up</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim Up</shortDescription>
+        <value>Up</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_Down</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim Down</shortDescription>
+        <value>Down</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_NoChange</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim NoChange</shortDescription>
+        <value>No change</value>
+    </labels>
+</CustomLabels>

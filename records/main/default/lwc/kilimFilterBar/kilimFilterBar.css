@@ -1,0 +1,90 @@
+@import 'c/kilimTokens';
+
+:host {
+    display: block;
+}
+.kilim-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--kilim-space-2);
+}
+.kilim-field {
+    display: flex;
+    flex: 1 1 9rem;
+    flex-direction: column;
+    min-width: 0;
+}
+.kilim-field.kilim-search {
+    flex-grow: 2;
+}
+.kilim-name {
+    color: var(--kilim-text-weak);
+    font-size: var(--kilim-font-small);
+}
+input,
+select {
+    box-sizing: border-box;
+    width: 100%;
+    height: 2rem;
+    padding: 0 var(--kilim-space-2);
+    background: var(--kilim-surface);
+    color: var(--kilim-text);
+    border: 1px solid var(--kilim-border);
+    border-radius: var(--kilim-radius);
+    font: inherit;
+}
+.kilim-active {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--kilim-space-2);
+    margin-top: var(--kilim-space-2);
+}
+ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--kilim-space-1);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+li {
+    min-width: 0;
+}
+button {
+    min-height: 1.5rem;
+    border-radius: var(--kilim-radius);
+    font: inherit;
+    cursor: pointer;
+}
+.kilim-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--kilim-space-2);
+    max-width: 100%;
+    padding: 0 var(--kilim-space-2);
+    background: var(--kilim-surface);
+    color: var(--kilim-text);
+    border: 1px solid var(--kilim-border);
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+.kilim-chip:hover {
+    background: var(--kilim-surface-hover);
+}
+.kilim-clear {
+    padding: 0 var(--kilim-space-1);
+    background: transparent;
+    color: var(--kilim-focus);
+    border: 0;
+}
+.kilim-clear:hover {
+    background: var(--kilim-surface-hover);
+}
+input:focus-visible,
+select:focus-visible,
+button:focus-visible {
+    outline: 2px solid var(--kilim-focus);
+    outline-offset: 1px;
+}

@@ -1,6 +1,6 @@
 # Kilim
 
-Small Salesforce Lightning Web Components for the files of a record. Each piece installs on its own; together they make a kit.
+Small Salesforce Lightning Web Components: players and folders for the files of a record, and parts for building your own record screens. Pieces install separately; together they make a kit.
 
 A kilim is a woven rug: separate threads, one piece.
 
@@ -18,6 +18,34 @@ Video, audio and images of a record, played on the record page. Read-only.
 
 ![The player on an Account record, with a video selected above the file list](docs/images/player.png)
 
+## Building parts
+
+Ten components to use inside your own Lightning Web Components. They only show what you pass in and fire events; they read and write no records.
+
+| Folder | Components | Needs |
+|---|---|---|
+| `ui/` | `kilimBadge`, `kilimEmptyState`, `kilimStatTile`; the design tokens `kilimTokens` and formatting helpers `kilimFormat` | nothing |
+| `flow/` | `kilimStagePath`, `kilimTimeline`, `kilimApprovalSteps` | `ui/` |
+| `records/` | `kilimRecordHeader`, `kilimFilterBar`, `kilimDataList`, `kilimKanban` | `ui/` |
+| `demo/` | The "Kilim Showcase" tab: every part with made-up data | `ui/`, `flow/`, `records/` |
+
+Install `ui/` first, or in the same command as what needs it:
+
+```bash
+sf project deploy start --source-dir ui --source-dir flow --source-dir records --source-dir demo --target-org <alias>
+sf org assign permset --name Kilim_Showcase --target-org <alias>
+```
+
+Then open the **Kilim Showcase** tab. Leave out `demo/` if you only want the parts.
+
+**Not in App Builder:** the ten components and the two helper modules are not exposed (`isExposed` is false), so you cannot drag them onto a page. Use them from your own component, for example `<c-kilim-badge label="Paid" variant="success"></c-kilim-badge>`; the properties and events are described in each component's script, and the demo shows them together. Only the showcase appears in App Builder.
+
+Good to know:
+
+- Data list selection: rows that are filtered out stay selected but are not counted. If you pass `selected-keys` back, pass `keptKeys` from the `selectionchange` event.
+- Links in the record header and stat tile work for relative, `http`, `https`, `mailto` and `tel` addresses only.
+- The look is described in [the design language](docs/design-language.md).
+
 ## Who it is for
 
 Salesforce admins and developers whose users keep recordings, images and documents on records and want to open and sort them where they are.
@@ -29,7 +57,7 @@ Salesforce admins and developers whose users keep recordings, images and documen
 | `files/` | Helpers: file kind, size, folder tree | nothing |
 | `player/` | The "Kilim Player" component | `files/` |
 | `shelf/` | The "Kilim Shelf" component | `files/`, `player/` |
-| `tr/` | Turkish translations (optional) | all of the above |
+| `tr/` | Turkish translations (optional) | all of the above and the building parts |
 
 ## Install
 
@@ -41,7 +69,7 @@ Player only:
 sf project deploy start --source-dir files --source-dir player --target-org <alias>
 ```
 
-Everything:
+Files of a record, everything:
 
 ```bash
 sf project deploy start --source-dir files --source-dir player --source-dir shelf --target-org <alias>
@@ -54,7 +82,7 @@ Then:
 
 ### Turkish (optional)
 
-Enable **Setup > Translation Workbench** and Turkish first, install everything, then:
+Enable **Setup > Translation Workbench** and Turkish first, install `files/`, `player/`, `shelf/`, `ui/`, `flow/` and `records/`, then:
 
 ```bash
 sf project deploy start --source-dir tr --target-org <alias>

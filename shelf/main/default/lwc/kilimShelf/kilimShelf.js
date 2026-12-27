@@ -127,7 +127,7 @@ export default class KilimShelf extends LightningElement {
             name: folder.name,
             count: count(folder.id),
             current: folder.id === this.folderId ? 'true' : 'false',
-            css: `folder depth-${folder.depth + 1}`
+            css: `kilim-folder kilim-depth-${folder.depth + 1}`
         }));
     }
     get moveOptions() {
@@ -147,7 +147,7 @@ export default class KilimShelf extends LightningElement {
             tagList: splitTags(file.tags),
             checked: this.checked.has(file.documentId),
             selectLabel: format(labelSelectFile, file.title),
-            css: file.documentId === this.selectedId ? 'row selected' : 'row'
+            css: file.documentId === this.selectedId ? 'kilim-row kilim-selected' : 'kilim-row'
         }));
     }
     get isEmpty() {
@@ -159,6 +159,10 @@ export default class KilimShelf extends LightningElement {
     get selected() {
         return this.shelf?.files.find((file) => file.documentId === this.selectedId);
     }
+    get showMove() {
+        return this.canEdit && this.hasChecked;
+    }
+
     get hasChecked() {
         return this.checked.size > 0;
     }

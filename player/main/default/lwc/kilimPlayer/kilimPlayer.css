@@ -13,6 +13,6 @@ img {
 audio {
     width: 100%;
 }
-.note {
+.kilim-note {
     color: var(--slds-g-color-on-surface-1, #5c5c5c);
 }

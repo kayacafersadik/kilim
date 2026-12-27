@@ -1,0 +1,46 @@
+<template>
+    <div class="kilim-board" role="group" aria-label={label}>
+        <template for:each={viewColumns} for:item="column">
+            <section key={column.id} class={column.columnClass} data-column={column.id} ondragover={handleDragOver} ondragleave={handleDragLeave} ondrop={handleDrop}>
+                <h3>
+                    <span>{column.label}</span>
+                    <span class="kilim-count">{column.count}</span>
+                </h3>
+                <p lwc:if={column.isEmpty} class="kilim-none">{labels.noCards}</p>
+                <ul>
+                    <template for:each={column.cards} for:item="card">
+                        <li
+                            key={card.id}
+                            class={card.cardClass}
+                            draggable="true"
+                            data-card={card.id}
+                            ondragstart={handleDragStart}
+                            ondragend={handleDragEnd}
+                            ondrop={handleDrop}
+                        >
+                            <span class="kilim-title">{card.title}</span>
+                            <span lwc:if={card.subtitle} class="kilim-subtitle">{card.subtitle}</span>
+                            <c-kilim-badge lwc:if={card.badgeLabel} label={card.badgeLabel} variant={card.badgeVariant}></c-kilim-badge>
+                            <span class="kilim-moves">
+                                <template for:each={card.moves} for:item="move">
+                                    <button
+                                        key={move.direction}
+                                        type="button"
+                                        data-card={card.id}
+                                        data-direction={move.direction}
+                                        aria-label={move.name}
+                                        aria-disabled={move.disabled}
+                                        onclick={handleMove}
+                                    >
+                                        <span aria-hidden="true">{move.mark}</span>
+                                    </button>
+                                </template>
+                            </span>
+                        </li>
+                    </template>
+                </ul>
+            </section>
+        </template>
+    </div>
+    <div class="kilim-sr-only" role="status" aria-live="polite">{announcement}</div>
+</template>

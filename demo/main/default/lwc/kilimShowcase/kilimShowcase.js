@@ -1,0 +1,231 @@
+import { LightningElement } from 'lwc';
+import LOCALE from '@salesforce/i18n/locale';
+import { formatNumber } from 'c/kilimFormat';
+
+// Demo only: every name, number and date here is made up, and nothing is saved.
+const STAGES = [
+    { value: 'new', label: 'New' },
+    { value: 'qualified', label: 'Qualified' },
+    { value: 'proposal', label: 'Proposal' },
+    { value: 'negotiation', label: 'Negotiation' }
+];
+
+const PRIORITY_VARIANTS = { High: 'warning', Medium: 'info', Low: 'neutral' };
+const OUTCOMES = {
+    won: { label: 'Won', variant: 'success' },
+    lost: { label: 'Lost', variant: 'error' }
+};
+
+const FILTERS = [
+    { name: 'stage', label: 'Stage', options: STAGES },
+    { name: 'priority', label: 'Priority', options: Object.keys(PRIORITY_VARIANTS).map((value) => ({ label: value, value })) }
+];
+
+const COLUMNS = [
+    { key: 'name', label: 'Deal' },
+    { key: 'stageName', label: 'Stage' },
+    { key: 'priority', label: 'Priority', type: 'badge', variants: PRIORITY_VARIANTS },
+    { key: 'value', label: 'Value', type: 'number' },
+    { key: 'closes', label: 'Closes', type: 'date' }
+];
+
+const deals = () => [
+    { id: 'd1', name: 'Amber runner order', stage: 'new', priority: 'Medium', value: 4200, closes: '2027-02-12' },
+    { id: 'd2', name: 'Cedar hall carpets', stage: 'new', priority: 'Low', value: 1800, closes: '2027-03-03' },
+    { id: 'd3', name: 'Indigo wall pieces', stage: 'qualified', priority: 'High', value: 12500, closes: '2027-01-29' },
+    { id: 'd4', name: 'Saffron studio set', stage: 'proposal', priority: 'High', value: 9700, closes: '2027-02-05' },
+    { id: 'd5', name: 'Slate lobby rugs', stage: 'negotiation', priority: 'Medium', value: 15300, closes: '2027-01-18' }
+];
+
+const approvers = () => [
+    { id: 'a1', name: 'Sales lead', status: 'approved', comment: 'Price is within range.', date: '2026-12-21T09:30:00Z' },
+    { id: 'a2', name: 'Finance reviewer', status: 'pending' },
+    { id: 'a3', name: 'Director', status: 'pending' }
+];
+
+const history = () => [
+    { id: 'h1', date: '2026-12-18', type: 'Note', title: 'Samples sent', detail: 'Three colour samples.' },
+    { id: 'h2', date: '2026-12-21T14:00:00Z', type: 'Call', title: 'Sizes confirmed' }
+];
+
+/** Every Kilim part on one page, with made-up data. */
+export default class KilimShowcase extends LightningElement {
+    stages = STAGES;
+    filterDefinitions = FILTERS;
+    columns = COLUMNS;
+
+    // Only declared fields are reactive; reset() fills them.
+    deals;
+    approvers;
+    entries;
+    search;
+    filters;
+    selectedKeys;
+    currentId;
+    count;
+
+    connectedCallback() {
+        this.reset();
+    }
+
+    reset() {
+        this.deals = deals();
+        this.approvers = approvers();
+        this.entries = history();
+        this.search = '';
+        this.filters = {};
+        this.selectedKeys = [];
+        this.currentId = 'd4';
+        this.count = 0;
+    }
+
+    get visibleDeals() {
+        const text = this.search.trim().toLocaleLowerCase(LOCALE);
+        return this.deals.filter(
+            (deal) =>
+                deal.name.toLocaleLowerCase(LOCALE).includes(text) &&
+                (!this.filters.stage || deal.stage === this.filters.stage) &&
+                (!this.filters.priority || deal.priority === this.filters.priority)
+        );
+    }
+    get rows() {
+        return this.visibleDeals.map((deal) => ({ ...deal, stageName: this.stageName(deal.stage) }));
+    }
+    get board() {
+        const visible = this.visibleDeals;
+        return STAGES.map((stage) => ({
+            id: stage.value,
+            label: stage.label,
+            cards: visible
+                .filter((deal) => deal.stage === stage.value)
+                .map((deal) => ({
+                    id: deal.id,
+                    title: deal.name,
+                    subtitle: formatNumber(deal.value),
+                    badgeLabel: OUTCOMES[deal.outcome]?.label ?? deal.priority,
+                    badgeVariant: OUTCOMES[deal.outcome]?.variant ?? PRIORITY_VARIANTS[deal.priority]
+                }))
+        }));
+    }
+
+    get current() {
+        return this.deals.find((deal) => deal.id === this.currentId);
+    }
+    get badgeLabel() {
+        return OUTCOMES[this.current.outcome]?.label ?? 'Open';
+    }
+    get badgeVariant() {
+        return OUTCOMES[this.current.outcome]?.variant ?? 'info';
+    }
+    get fields() {
+        const { value, priority, closes, stage } = this.current;
+        return [
+            { label: 'Value', value, type: 'number' },
+            { label: 'Priority', value: priority },
+            { label: 'Stage', value: this.stageName(stage) },
+            { label: 'Closes', value: closes, type: 'date' }
+        ];
+    }
+    get actions() {
+        const ended = Boolean(this.current.outcome);
+        return [
+            { name: 'won', label: 'Mark won', variant: 'brand', disabled: ended },
+            { name: 'lost', label: 'Mark lost', disabled: ended },
+            { name: 'reopen', label: 'Reopen', disabled: !ended }
+        ];
+    }
+
+    get openCount() {
+        return this.deals.filter((deal) => !deal.outcome).length;
+    }
+    get openValue() {
+        return formatNumber(this.deals.reduce((sum, deal) => sum + (deal.outcome ? 0 : deal.value), 0));
+    }
+    get highCount() {
+        return this.deals.filter((deal) => deal.priority === 'High' && !deal.outcome).length;
+    }
+    get wonCount() {
+        return this.deals.filter((deal) => deal.outcome === 'won').length;
+    }
+    get wonDelta() {
+        return this.wonCount ? `+${this.wonCount}` : undefined;
+    }
+    get wonDirection() {
+        return this.wonCount ? 'up' : undefined;
+    }
+    get noMatch() {
+        return this.visibleDeals.length === 0;
+    }
+    get selectionText() {
+        // Only rows on screen are counted; the others stay selected for when they come back.
+        const shown = new Set(this.visibleDeals.map((deal) => deal.id));
+        return `${this.selectedKeys.filter((key) => shown.has(key)).length} selected`;
+    }
+
+    stageName(value) {
+        return STAGES.find((stage) => stage.value === value).label;
+    }
+    record(title, type = 'Change') {
+        this.count += 1;
+        this.entries = [...this.entries, { id: `e${this.count}`, date: new Date().toISOString(), type, title }];
+    }
+    update(id, changes) {
+        this.deals = this.deals.map((deal) => (deal.id === id ? { ...deal, ...changes } : deal));
+    }
+
+    handleFilter(event) {
+        const { search, filters } = event.detail;
+        this.search = search;
+        this.filters = filters;
+    }
+    clearFilters() {
+        this.search = '';
+        this.filters = {};
+    }
+    showHigh() {
+        this.search = '';
+        this.filters = { priority: 'High' };
+    }
+
+    handleRow(event) {
+        this.currentId = event.detail.key;
+    }
+    handleSelection(event) {
+        this.selectedKeys = event.detail.keptKeys;
+    }
+
+    handleMove(event) {
+        const { cardId, toColumn, toIndex } = event.detail;
+        const moved = { ...this.deals.find((deal) => deal.id === cardId), stage: toColumn };
+        const others = this.deals.filter((deal) => deal.id !== cardId);
+        // The index counts only the cards on screen, so place it before the card shown there.
+        const after = this.visibleDeals.filter((deal) => deal.id !== cardId && deal.stage === toColumn)[toIndex];
+        const at = after ? others.findIndex((deal) => deal.id === after.id) : others.length;
+        others.splice(at, 0, moved);
+        this.deals = others;
+        this.currentId = cardId;
+        this.record(`${moved.name} moved to ${this.stageName(toColumn)}`);
+    }
+    handleStage(event) {
+        const { value } = event.detail;
+        this.update(this.currentId, { stage: value, outcome: undefined });
+        this.record(`${this.current.name}: stage changed to ${this.stageName(value)}`);
+    }
+    handleHeaderAction(event) {
+        const { name } = event.detail;
+        this.update(this.currentId, { outcome: name === 'reopen' ? undefined : name });
+        this.record(`${this.current.name}: ${OUTCOMES[name]?.label ?? 'Reopened'}`);
+    }
+
+    handleApprove(event) {
+        this.decide(event.detail.id, 'approved', 'approved');
+    }
+    handleReject(event) {
+        this.decide(event.detail.id, 'rejected', 'rejected');
+    }
+    decide(id, status, verb) {
+        const date = new Date().toISOString();
+        this.approvers = this.approvers.map((step) => (step.id === id ? { ...step, status, date } : step));
+        this.record(`${this.approvers.find((step) => step.id === id).name} ${verb}`, 'Approval');
+    }
+}

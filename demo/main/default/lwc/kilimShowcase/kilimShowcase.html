@@ -1,0 +1,99 @@
+<template>
+    <div class="kilim-page">
+        <p class="kilim-note">Every Kilim part with made-up data. Nothing is saved; reloading the page starts again.</p>
+
+        <section class="kilim-tiles">
+            <c-kilim-stat-tile label="Open deals" value={openCount} clickable onselect={clearFilters}></c-kilim-stat-tile>
+            <c-kilim-stat-tile label="Open value" value={openValue}></c-kilim-stat-tile>
+            <c-kilim-stat-tile label="High priority" value={highCount} clickable onselect={showHigh}></c-kilim-stat-tile>
+            <c-kilim-stat-tile label="Won" value={wonCount} delta={wonDelta} delta-direction={wonDirection}></c-kilim-stat-tile>
+        </section>
+
+        <section class="kilim-record">
+            <c-kilim-record-header
+                title={current.name}
+                subtitle="Open a row in the list to show it here"
+                badge-label={badgeLabel}
+                badge-variant={badgeVariant}
+                fields={fields}
+                actions={actions}
+                onaction={handleHeaderAction}
+            ></c-kilim-record-header>
+            <c-kilim-stage-path
+                stages={stages}
+                current={current.stage}
+                outcome={current.outcome}
+                selectable
+                onselect={handleStage}
+            ></c-kilim-stage-path>
+        </section>
+
+        <section>
+            <h2>List</h2>
+            <c-kilim-filter-bar
+                filters={filterDefinitions}
+                search={search}
+                values={filters}
+                onchange={handleFilter}
+            ></c-kilim-filter-bar>
+            <p class="kilim-selection" role="status">{selectionText}</p>
+            <c-kilim-empty-state
+                lwc:if={noMatch}
+                class="kilim-no-match"
+                title="No deal matches the filters"
+                text="Change the search or remove a filter."
+                action-label="Clear filters"
+                onaction={clearFilters}
+            ></c-kilim-empty-state>
+            <c-kilim-data-list
+                lwc:else
+                columns={columns}
+                rows={rows}
+                selected-keys={selectedKeys}
+                selectable
+                clickable
+                onrowclick={handleRow}
+                onselectionchange={handleSelection}
+            ></c-kilim-data-list>
+        </section>
+
+        <section>
+            <h2>Board</h2>
+            <c-kilim-kanban columns={board} onmove={handleMove}></c-kilim-kanban>
+        </section>
+
+        <div class="kilim-pair">
+            <section>
+                <h2>Approvals</h2>
+                <c-kilim-approval-steps
+                    approvers={approvers}
+                    actionable
+                    onapprove={handleApprove}
+                    onreject={handleReject}
+                ></c-kilim-approval-steps>
+            </section>
+            <section>
+                <h2>Activity</h2>
+                <c-kilim-timeline entries={entries}></c-kilim-timeline>
+            </section>
+        </div>
+
+        <section>
+            <h2>Badges and empty state</h2>
+            <div class="kilim-badges">
+                <c-kilim-badge label="Neutral"></c-kilim-badge>
+                <c-kilim-badge label="Info" variant="info"></c-kilim-badge>
+                <c-kilim-badge label="Success" variant="success"></c-kilim-badge>
+                <c-kilim-badge label="Warning" variant="warning"></c-kilim-badge>
+                <c-kilim-badge label="Error" variant="error"></c-kilim-badge>
+            </div>
+            <c-kilim-empty-state
+                class="kilim-reset"
+                title="Start again"
+                text="Put the made-up data back as it was."
+                action-label="Reset the demo"
+                onaction={reset}
+            ></c-kilim-empty-state>
+        </section>
+    </div>
+</template>

@@ -1,0 +1,41 @@
+@import 'c/kilimTokens';
+
+:host {
+    display: block;
+}
+.kilim-page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--kilim-space-4);
+    padding: var(--kilim-space-4);
+    background: var(--kilim-surface);
+}
+.kilim-record {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--kilim-space-3);
+}
+h2 {
+    margin-bottom: var(--kilim-space-2);
+    font-size: var(--kilim-font-title);
+    font-weight: 600;
+}
+.kilim-note,
+.kilim-selection {
+    color: var(--kilim-text-weak);
+}
+.kilim-tiles,
+.kilim-pair {
+    display: grid;
+    gap: var(--kilim-space-3);
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+}
+.kilim-pair {
+    grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+}
+.kilim-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--kilim-space-2);
+    margin-bottom: var(--kilim-space-3);
+}

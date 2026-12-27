@@ -1,0 +1,16 @@
+<template>
+    <div class={tileClass}>
+        <span class="kilim-label">{label}</span>
+        <span class="kilim-value">{value}</span>
+        <span lwc:if={hasDelta} class="kilim-delta">
+            <template lwc:if={direction}>
+                <span class="kilim-mark" aria-hidden="true">{direction.mark}</span>
+                <span class="kilim-sr-only">{direction.name}: </span>
+            </template>
+            <span class="kilim-amount">{delta}</span>
+        </span>
+        <!-- Covers the tile, so the whole tile is one native link or button. -->
+        <a lwc:if={link} class="kilim-hit" href={link} aria-label={actionName}></a>
+        <button lwc:elseif={clickable} class="kilim-hit" type="button" aria-label={actionName} onclick={handleSelect}></button>
+    </div>
+</template>

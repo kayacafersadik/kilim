@@ -53,7 +53,7 @@ export default class KilimRecordPlayer extends LightningElement {
             ...file,
             sizeLabel: formatSize(file.size),
             extensionLabel: (file.extension || '?').toUpperCase(),
-            css: file.documentId === this.selectedId ? 'row selected' : 'row',
+            css: file.documentId === this.selectedId ? 'kilim-row kilim-selected' : 'kilim-row',
             current: file.documentId === this.selectedId ? 'true' : 'false'
         }));
     }

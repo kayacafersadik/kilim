@@ -1,36 +1,40 @@
 <template>
     <lightning-card title={label.files} icon-name="standard:file">
-        <div class="body">
+        <div class="kilim-body">
             <template lwc:if={loading}>
                 <lightning-spinner alternative-text={label.loadingFiles}></lightning-spinner>
             </template>
             <template lwc:if={errorMessage}>
-                <p class="error" role="alert">{errorMessage}</p>
+                <p class="kilim-error" role="alert">{errorMessage}</p>
             </template>
             <template lwc:if={shelf}>
                 <template lwc:if={busy}>
                     <lightning-spinner alternative-text={label.saving} size="small"></lightning-spinner>
                 </template>
-                <div class="toolbar">
+                <div class="kilim-toolbar">
                     <lightning-input type="search" label={label.search} variant="label-hidden" placeholder={label.searchHint} value={search} onchange={handleSearch}></lightning-input>
                     <lightning-combobox label={label.type} variant="label-hidden" options={kindOptions} value={kind} onchange={handleKind}></lightning-combobox>
                 </div>
 
                 <nav aria-label={label.folders}>
-                    <ul class="folders">
+                    <ul class="kilim-folders">
                         <template for:each={folders} for:item="folder">
                             <li key={folder.key}>
                                 <button type="button" class={folder.css} data-id={folder.value} aria-current={folder.current} onclick={openFolder} ondragover={handleDragOver} ondrop={handleDrop}>
                                     <span>{folder.name}</span>
-                                    <span class="count">{folder.count}</span>
+                                    <span class="kilim-count">{folder.count}</span>
                                 </button>
                             </li>
                         </template>
                     </ul>
+                <!-- Below the list, so ticking a file does not push the rows down. -->
+                <template lwc:if={showMove}>
+                    <lightning-combobox class="kilim-move" label={checkedLabel} options={moveOptions} onchange={handleMove}></lightning-combobox>
+                </template>
                 </nav>
 
                 <template lwc:if={canEdit}>
-                    <div class="toolbar">
+                    <div class="kilim-toolbar">
                         <lightning-input label={label.folderName} variant="label-hidden" placeholder={label.folderName} value={folderName} max-length="80" onchange={handleFolderName}></lightning-input>
                         <lightning-button label={label.newFolder} data-action="create" onclick={handleCreate}></lightning-button>
                         <template lwc:if={inFolder}>
@@ -38,42 +42,39 @@
                             <lightning-button label={label.deleteFolder} variant="destructive-text" onclick={handleDeleteFolder}></lightning-button>
                         </template>
                     </div>
-                    <template lwc:if={hasChecked}>
-                        <lightning-combobox class="move" label={checkedLabel} options={moveOptions} onchange={handleMove}></lightning-combobox>
-                    </template>
                 </template>
 
-                <ul class="files">
+                <ul class="kilim-files">
                     <template for:each={files} for:item="file">
                         <li key={file.documentId} class={file.css} draggable="true" data-id={file.documentId} ondragstart={handleDragStart} ondragend={handleDragEnd}>
                             <template lwc:if={canEdit}>
                                 <input type="checkbox" aria-label={file.selectLabel} data-id={file.documentId} checked={file.checked} onchange={handleCheck} />
                             </template>
-                            <span class="badge type">{file.extensionLabel}</span>
-                            <button type="button" class="title" data-id={file.documentId} onclick={handleSelect}>{file.title}</button>
+                            <span class="kilim-badge kilim-type">{file.extensionLabel}</span>
+                            <button type="button" class="kilim-title" data-id={file.documentId} onclick={handleSelect}>{file.title}</button>
                             <template lwc:if={file.category}>
-                                <span class="badge category">{file.category}</span>
+                                <span class="kilim-badge kilim-category">{file.category}</span>
                             </template>
                             <template for:each={file.tagList} for:item="tag">
-                                <span key={tag} class="badge">{tag}</span>
+                                <span key={tag} class="kilim-badge">{tag}</span>
                             </template>
-                            <span class="meta">{file.sizeLabel} · {file.owner}</span>
+                            <span class="kilim-meta">{file.sizeLabel} · {file.owner}</span>
                         </li>
                     </template>
                 </ul>
                 <template lwc:if={shelf.truncated}>
-                    <p class="empty" role="status">{label.shelfTruncated}</p>
+                    <p class="kilim-empty" role="status">{label.shelfTruncated}</p>
                 </template>
                 <template lwc:if={isEmpty}>
-                    <p class="empty">{emptyText}</p>
+                    <p class="kilim-empty">{emptyText}</p>
                 </template>
 
                 <template lwc:if={selected}>
-                    <section class="detail" aria-label={label.selectedFile}>
+                    <section class="kilim-detail" aria-label={label.selectedFile}>
                         <h3>{selected.title}</h3>
                         <c-kilim-player file={selected}></c-kilim-player>
                         <template lwc:if={canEdit}>
-                            <div class="toolbar">
+                            <div class="kilim-toolbar">
                                 <lightning-input label={label.category} data-field="category" value={category} max-length="80" onchange={handleDraft}></lightning-input>
                                 <lightning-input label={label.tags} data-field="tags" value={tags} max-length="255" onchange={handleDraft}></lightning-input>
                                 <lightning-button label={label.saveDetails} data-action="details" onclick={handleDetails}></lightning-button>

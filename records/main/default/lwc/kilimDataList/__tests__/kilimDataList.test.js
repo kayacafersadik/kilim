@@ -1,0 +1,190 @@
+import { createElement } from 'lwc';
+import KilimDataList from 'c/kilimDataList';
+
+jest.mock('@salesforce/label/c.Kilim_OpenRow', () => ({ default: 'Open {0}' }), { virtual: true });
+jest.mock('@salesforce/label/c.Kilim_SelectRow', () => ({ default: 'Select {0}' }), { virtual: true });
+
+const COLUMNS = [
+    { key: 'name', label: 'Name' },
+    { key: 'amount', label: 'Amount', type: 'number' },
+    { key: 'due', label: 'Due', type: 'date' },
+    { key: 'status', label: 'Status', type: 'badge', variants: { Paid: 'success' } }
+];
+const ROWS = [
+    { id: 1, name: 'INV-10', amount: 900, due: '2026-03-01', status: 'Paid' },
+    { id: 2, name: 'INV-9', amount: 1200, due: '2025-12-31', status: 'Open' },
+    { id: 3, name: 'INV-11', amount: null, due: '', status: '' }
+];
+
+function mount(props) {
+    const element = createElement('c-kilim-data-list', { is: KilimDataList });
+    Object.assign(element, { columns: COLUMNS, rows: ROWS, ...props });
+    document.body.appendChild(element);
+    return element;
+}
+const find = (element, selector) => element.shadowRoot.querySelector(selector);
+const findAll = (element, selector) => [...element.shadowRoot.querySelectorAll(selector)];
+const order = (element) => findAll(element, 'tbody tr').map((row) => row.dataset.key);
+const header = (element, key) => find(element, `button.kilim-sort[data-key="${key}"]`);
+const check = (box, checked) => {
+    box.checked = checked;
+    box.dispatchEvent(new CustomEvent('change'));
+};
+
+describe('c-kilim-data-list', () => {
+    afterEach(() => {
+        document.body.innerHTML = '';
+    });
+
+    it('formats numbers and dates, and shows badge columns as badges', () => {
+        const element = mount();
+        const cells = findAll(element, 'tbody tr')[1].querySelectorAll('td');
+        expect(cells[1].querySelector('.kilim-text').textContent).toBe('1,200');
+        expect(cells[2].querySelector('.kilim-text').textContent).toBe('Dec 31, 2025');
+        expect(cells[3].querySelector('c-kilim-badge').label).toBe('Open');
+        expect(findAll(element, 'c-kilim-badge').map((badge) => badge.variant)).toEqual(['success', undefined]);
+    });
+
+    it.each([
+        ['name', ['2', '1', '3'], ['3', '1', '2']],
+        ['amount', ['1', '2', '3'], ['2', '1', '3']],
+        ['due', ['2', '1', '3'], ['1', '2', '3']]
+    ])('sorts by %s both ways, blanks last, without changing the rows', async (key, ascending, descending) => {
+        const rows = ROWS.map((row) => ({ ...row }));
+        const element = mount({ rows });
+        header(element, key).click();
+        await Promise.resolve();
+        expect(order(element)).toEqual(ascending);
+        expect(header(element, key).parentNode.getAttribute('aria-sort')).toBe('ascending');
+        header(element, key).click();
+        await Promise.resolve();
+        expect(order(element)).toEqual(descending);
+        expect(header(element, key).parentNode.getAttribute('aria-sort')).toBe('descending');
+        expect(rows).toEqual(ROWS);
+    });
+
+    it('opens a row only when clickable, from the row or its button', () => {
+        const plain = mount();
+        const none = jest.fn();
+        plain.addEventListener('rowclick', none);
+        find(plain, 'tbody tr').click();
+        expect(none).not.toHaveBeenCalled();
+        expect(find(plain, 'button.kilim-open')).toBeNull();
+
+        const element = mount({ clickable: true });
+        const handler = jest.fn();
+        element.addEventListener('rowclick', (event) => handler(event.detail));
+        find(element, 'button.kilim-open').click();
+        expect(handler).toHaveBeenCalledTimes(1);
+        expect(handler).toHaveBeenLastCalledWith({ key: 1, row: ROWS[0] });
+        findAll(element, 'tbody tr')[1].querySelectorAll('td')[1].click();
+        expect(handler).toHaveBeenLastCalledWith({ key: 2, row: ROWS[1] });
+    });
+
+    it('selects rows and all rows without opening them', async () => {
+        const element = mount({ selectable: true, clickable: true });
+        const selection = jest.fn();
+        const opened = jest.fn();
+        element.addEventListener('selectionchange', (event) => selection(event.detail.selectedKeys));
+        element.addEventListener('rowclick', opened);
+        const box = find(element, 'tbody input');
+        expect(box.parentNode.textContent.trim()).toBe('Select INV-10');
+        box.click();
+        expect(selection).toHaveBeenLastCalledWith([1]);
+        expect(opened).not.toHaveBeenCalled();
+        await Promise.resolve();
+        expect(find(element, 'input.kilim-all').indeterminate).toBe(true);
+
+        check(find(element, 'input.kilim-all'), true);
+        expect(selection).toHaveBeenLastCalledWith([1, 2, 3]);
+        await Promise.resolve();
+        expect(findAll(element, 'tbody input').every((input) => input.checked)).toBe(true);
+        expect(find(element, 'input.kilim-all').indeterminate).toBe(false);
+
+        check(find(element, 'input.kilim-all'), false);
+        expect(selection).toHaveBeenLastCalledWith([]);
+    });
+
+    it('keeps the selection on the same record when sorted, and drops removed records', async () => {
+        const element = mount({ selectable: true, selectedKeys: [2, 99] });
+        expect(element.selectedKeys).toEqual([2]);
+        header(element, 'amount').click();
+        await Promise.resolve();
+        expect(find(element, 'input[data-key="2"]').checked).toBe(true);
+        expect(find(element, 'input[data-key="1"]').checked).toBe(false);
+    });
+
+    it('shows the empty state without rows', () => {
+        const element = mount({ rows: [], emptyText: 'Invoices appear here.' });
+        expect(find(element, 'table')).toBeNull();
+        const empty = find(element, 'c-kilim-empty-state');
+        expect(empty.title).toBe('c.Kilim_NoRecords');
+        expect(empty.text).toBe('Invoices appear here.');
+    });
+
+
+    it('keys rows by Id, then by position, when the key field is missing', () => {
+        const element = mount({ selectable: true, rows: [{ Id: 'x1', name: 'A' }, { name: 'B' }, { name: 'C' }] });
+        expect(order(element)).toEqual(['x1', '1', '2']);
+        const handler = jest.fn();
+        element.addEventListener('selectionchange', (event) => handler(event.detail.selectedKeys));
+        find(element, 'input[data-key="2"]').click();
+        expect(handler).toHaveBeenLastCalledWith([2]);
+    });
+
+    it('forgets a selection by position when the rows change', async () => {
+        const element = mount({ selectable: true, rows: [{ name: 'A' }, { name: 'B' }] });
+        find(element, 'input[data-key="0"]').click();
+        element.rows = [{ name: 'B' }];
+        await Promise.resolve();
+        expect(element.selectedKeys).toEqual([]);
+    });
+
+    it('keeps the selection of hidden rows through both kinds of selecting', async () => {
+        const element = mount({ selectable: true, rows: ROWS });
+        let detail;
+        element.addEventListener('selectionchange', (event) => (detail = event.detail));
+        find(element, 'input[data-key="1"]').click();
+        element.rows = ROWS.slice(1);
+        await Promise.resolve();
+        expect(element.selectedKeys).toEqual([]);
+
+        find(element, 'input[data-key="2"]').click();
+        expect(detail).toEqual({ selectedKeys: [2], keptKeys: ['1', '2'] });
+        check(find(element, 'input.kilim-all'), true);
+        expect(detail).toEqual({ selectedKeys: [2, 3], keptKeys: ['1', '2', '3'] });
+        check(find(element, 'input.kilim-all'), false);
+        expect(detail).toEqual({ selectedKeys: [], keptKeys: ['1'] });
+    });
+
+    it('reads, shows and sorts dates given as epoch milliseconds', async () => {
+        const rows = [
+            { id: 'late', due: Date.UTC(2026, 2, 1, 12) },
+            { id: 'early', due: Date.UTC(2025, 0, 5, 12) },
+            { id: 'iso', due: '2025-06-01' }
+        ];
+        const element = mount({ columns: [{ key: 'due', label: 'Due', type: 'date' }], rows });
+        expect(findAll(element, 'tbody .kilim-text')[0].textContent).toBe('Mar 1, 2026');
+        header(element, 'due').click();
+        await Promise.resolve();
+        expect(order(element)).toEqual(['early', 'iso', 'late']);
+    });
+
+    it('does not show a very small number as zero', () => {
+        const element = mount({ columns: [{ key: 'n', label: 'N', type: 'number' }], rows: [{ id: 1, n: 0.0004 }] });
+        expect(find(element, 'tbody .kilim-text').textContent).toBe('0.0004');
+    });
+
+    it.each([
+        ['a badge', [{ key: 'status', label: 'Status', type: 'badge' }], { id: 7, status: 'Paid' }, null],
+        ['blank', [{ key: 'name', label: 'Name' }, { key: 'ref', label: 'Ref' }], { id: 7, name: '', ref: 'R-1' }, 'Open R-1']
+    ])('has a button to open a row whose first cell is %s', (kind, columns, row, name) => {
+        const element = mount({ clickable: true, columns, rows: [row] });
+        const handler = jest.fn();
+        element.addEventListener('rowclick', handler);
+        const button = find(element, 'tbody button.kilim-open');
+        expect(button.getAttribute('aria-label')).toBe(name);
+        button.click();
+        expect(handler).toHaveBeenCalledTimes(1);
+    });
+});

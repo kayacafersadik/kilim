@@ -1,2 +1,6 @@
 const { jestConfig } = require('@salesforce/sfdx-lwc-jest/config');
-module.exports = { ...jestConfig };
+module.exports = {
+    ...jestConfig,
+    // Jest cannot find a CSS-only module by itself.
+    moduleNameMapper: { '^c/kilimTokens$': '<rootDir>/ui/main/default/lwc/kilimTokens/kilimTokens.css' }
+};

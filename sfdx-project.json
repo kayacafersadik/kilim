@@ -1,1 +1,31 @@
-{ "packageDirectories": [{ "path": "shelf", "default": true }, { "path": "files" }, { "path": "player" }, { "path": "tr" }], "name": "kilim", "sourceApiVersion": "66.0" }
+{
+  "packageDirectories": [
+    {
+      "path": "shelf",
+      "default": true
+    },
+    {
+      "path": "files"
+    },
+    {
+      "path": "player"
+    },
+    {
+      "path": "tr"
+    },
+    {
+      "path": "ui"
+    },
+    {
+      "path": "flow"
+    },
+    {
+      "path": "records"
+    },
+    {
+      "path": "demo"
+    }
+  ],
+  "name": "kilim",
+  "sourceApiVersion": "66.0"
+}
