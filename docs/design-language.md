@@ -1,6 +1,6 @@
 # Kilim design language
 
-A dense skeleton with soft status: hairline borders and compact rows, with pill-shaped, lightly tinted badges. The org's theme colour carries progress and shares, and one woven edge marks the top of a record.
+A dense skeleton with soft status: hairline borders and compact rows, with pill-shaped, lightly tinted badges. The org's theme colour carries progress and shares. There is no ornament.
 
 In LWC it is the CSS-only module `kilimTokens` (`@import 'c/kilimTokens';`). Without Salesforce it is [reference/kilim.css](reference/kilim.css), shown in [reference/index.html](reference/index.html).
 

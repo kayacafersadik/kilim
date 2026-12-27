@@ -29,8 +29,7 @@ li {
     background: var(--kilim-sunk);
     color: var(--kilim-text);
     border: 0;
-    /* A stepped edge, as on a woven rug. */
-    clip-path: polygon(0 0, calc(100% - 12px) 0, calc(100% - 12px) 25%, calc(100% - 6px) 25%, calc(100% - 6px) 50%, 100% 50%, calc(100% - 6px) 50%, calc(100% - 6px) 75%, calc(100% - 12px) 75%, calc(100% - 12px) 100%, 0 100%);
+    border-radius: var(--kilim-radius);
     font: inherit;
     font-weight: 600;
     text-align: center;
@@ -42,10 +41,9 @@ button.kilim-body {
 button.kilim-body:hover {
     filter: brightness(0.95);
 }
-/* Inside the shape: an outer outline would be cut off. */
 button.kilim-body:focus-visible {
-    outline: 2px solid var(--kilim-text);
-    outline-offset: -5px;
+    outline: 2px solid var(--kilim-focus);
+    outline-offset: 2px;
 }
 .kilim-done .kilim-body {
     background: var(--kilim-tint);
@@ -57,9 +55,6 @@ button.kilim-body:focus-visible {
 .kilim-current .kilim-body {
     background: var(--kilim-accent);
     color: var(--kilim-on-accent);
-}
-.kilim-current button.kilim-body:focus-visible {
-    outline-color: var(--kilim-on-accent);
 }
 .kilim-ended {
     display: inline-flex;
