@@ -5,7 +5,9 @@ A piece ships when it is done. There are no dates.
 ## Shipped
 
 - Player and shelf for the files of a record (0.1.0).
-- Ten building parts, see [components](docs/components.md) (0.2.0, new look in 0.3.0).
+- Ten building parts (0.2.0, new look in 0.3.0).
+- A soft colour scale, three more parts (thirteen in all, see [components](docs/components.md)) and four themes (0.4.0).
+- A [site](https://kayacafersadik.github.io/kilim/) with previews of every part.
 
 ## Next
 
