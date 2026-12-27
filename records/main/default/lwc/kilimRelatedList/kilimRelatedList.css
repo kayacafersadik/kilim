@@ -7,6 +7,10 @@
     display: flex;
     flex-direction: column;
     gap: var(--kilim-space-2);
+    padding: var(--kilim-space-3);
+    background: var(--kilim-surface);
+    border: 1px solid var(--kilim-border);
+    border-radius: var(--kilim-radius-panel);
     color: var(--kilim-text);
     font-size: var(--kilim-font);
 }

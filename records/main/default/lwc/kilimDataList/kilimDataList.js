@@ -136,7 +136,9 @@ export default class KilimDataList extends LightningElement {
         if (editor === 'text' && column.multiline) {
             return { isTextArea: true, inputValue };
         }
-        return { isInput: true, inputType: editor, step: editor === 'number' ? 'any' : null, inputValue };
+        // Wide enough to read the value while editing it; the frame scrolls when the columns do not all fit.
+        const fit = editor === 'text' ? `--kilim-field: ${Math.min(Math.max(inputValue.length + 3, 8), 32)}ch;` : null;
+        return { isInput: true, inputType: editor, step: editor === 'number' ? 'any' : null, inputValue, fit };
     }
     get keyedRows() {
         return this._rows.map((row, index) => ({ row, key: this.keyOf(row, index) }));

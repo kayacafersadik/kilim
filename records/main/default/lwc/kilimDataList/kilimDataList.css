@@ -72,7 +72,7 @@ option {
 .kilim-input {
     box-sizing: border-box;
     width: 100%;
-    min-width: 6rem;
+    min-width: var(--kilim-field, 6rem);
     min-height: 1.75rem;
     padding: 0 var(--kilim-space-2);
     background: var(--kilim-surface);
@@ -80,6 +80,10 @@ option {
     border: 1px solid var(--kilim-border);
     border-radius: var(--kilim-radius);
     font: inherit;
+}
+input.kilim-input[type='date'],
+input.kilim-input[type='datetime-local'] {
+    min-width: 9rem;
 }
 textarea.kilim-input {
     padding: var(--kilim-space-1) var(--kilim-space-2);
@@ -231,6 +235,7 @@ select.kilim-input:focus-visible {
     .kilim-bar {
         display: none;
     }
+    tbody td input.kilim-input,
     tbody td .kilim-input {
         flex: 1;
         min-width: 0;

@@ -257,6 +257,13 @@ describe('c-kilim-data-list', () => {
             return { element, changes };
         }
 
+        it('makes a text field wide enough for its value, within limits', () => {
+            const long = { ...RECORD, id: 'r2', name: 'elif.yilmaz@example.com' };
+            const { element } = edit([RECORD, long, { ...RECORD, id: 'r3', name: 'x'.repeat(80) }]);
+            const widths = findAll(element, 'input[data-field="name"]').map((input) => input.getAttribute('style'));
+            expect(widths).toEqual(['--kilim-field: 8ch;', '--kilim-field: 26ch;', '--kilim-field: 32ch;']);
+        });
+
         it('shows a control for each kind of value, named after the column and row', () => {
             const { element } = edit();
             expect(EDIT.map(({ key }) => control(element, key).tagName + ':' + control(element, key).type)).toEqual([
