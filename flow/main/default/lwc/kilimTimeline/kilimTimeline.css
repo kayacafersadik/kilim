@@ -16,16 +16,37 @@ ol {
     list-style: none;
     margin: 0;
     padding: 0;
-    background: var(--kilim-surface);
-    border: 1px solid var(--kilim-border);
-    border-radius: var(--kilim-radius);
 }
 li {
-    padding: var(--kilim-space-1) var(--kilim-space-2);
+    position: relative;
+    padding: 0 0 var(--kilim-space-3) 1.75rem;
     overflow-wrap: anywhere;
 }
-li + li {
-    border-top: 1px solid var(--kilim-border);
+li::before {
+    content: '';
+    position: absolute;
+    top: 0.25rem;
+    left: 0.25rem;
+    width: 0.75rem;
+    height: 0.75rem;
+    box-sizing: border-box;
+    border: 3px solid var(--kilim-accent);
+    border-radius: 50%;
+}
+li::after {
+    content: '';
+    position: absolute;
+    top: 1.25rem;
+    bottom: 0.125rem;
+    left: calc(0.625rem - 1px);
+    width: 2px;
+    background: var(--kilim-border);
+}
+li:last-child {
+    padding-bottom: 0;
+}
+li:last-child::after {
+    display: none;
 }
 .kilim-head {
     display: flex;

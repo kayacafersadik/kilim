@@ -27,7 +27,7 @@ export default class KilimKanban extends LightningElement {
     /** { column, card } that the dragged card is over */
     over;
 
-    /** [{ id, label, cards: [{ id, title, subtitle, badgeLabel, badgeVariant }] }] */
+    /** [{ id, label, summary, cards: [{ id, title, subtitle, badgeLabel, badgeVariant }] }] */
     @api
     get columns() {
         return this.board;
@@ -45,6 +45,7 @@ export default class KilimKanban extends LightningElement {
             columnClass: String(column.id) === this.over?.column ? 'kilim-column kilim-over' : 'kilim-column',
             label: column.label,
             count: column.cards.length,
+            summary: column.summary,
             isEmpty: column.cards.length === 0,
             cards: column.cards.map((card, index) => ({
                 ...card,

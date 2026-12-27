@@ -1,6 +1,6 @@
 # Kilim design language
 
-A dense skeleton with soft status: hairline borders, a small radius and compact rows, with pill-shaped, lightly tinted badges.
+A dense skeleton with soft status: hairline borders and compact rows, with pill-shaped, lightly tinted badges. The org's theme colour carries progress and shares, and one woven edge marks the top of a record.
 
 In LWC it is the CSS-only module `kilimTokens` (`@import 'c/kilimTokens';`). Without Salesforce it is [reference/kilim.css](reference/kilim.css), shown in [reference/index.html](reference/index.html).
 
@@ -16,6 +16,9 @@ Colours come from SLDS 2 global styling hooks, so the org theme and dark themes 
 | `--kilim-text-weak` | `on-surface-1` | `#5c5c5c` |
 | `--kilim-border` | `border-1` | `#c9c9c9` |
 | `--kilim-focus` | `accent-1` | `#066afe` |
+| `--kilim-accent`, `--kilim-on-accent` | `accent-1`, `on-accent-1` | `#066afe`, `#fff` |
+| `--kilim-tint` | a 12% wash of the accent | |
+| `--kilim-sunk` | `surface-container-2` | `#f3f3f3` |
 
 Status pairs (background and text belong together):
 
@@ -32,7 +35,8 @@ Status pairs (background and text belong together):
 | Token | Value | Use |
 |---|---|---|
 | `--kilim-space-1` … `-4` | 0.25, 0.5, 0.75, 1rem | gaps and padding; nothing in between |
-| `--kilim-radius` | 0.25rem | boxes, rows, focus ring |
+| `--kilim-radius` | 0.25rem | small boxes, focus ring |
+| `--kilim-radius-panel` | 0.5rem | tiles, cards, panels |
 | `--kilim-radius-pill` | 15rem | status badges only |
 | border | 1px solid `--kilim-border` | separates; no shadows |
 
@@ -51,7 +55,7 @@ The font is inherited from the page.
 
 ## States
 
-- **Current:** the info tint, never a thick accent outline, which would look like focus.
+- **Current:** filled with the accent in a stage path, the tint in a list; never a thick accent outline, which would look like focus.
 - **Hover:** only what can be used changes, to `--kilim-surface-hover`.
 - **Focus:** a 2px `--kilim-focus` outline on `:focus-visible`. Never remove it without a replacement.
 - **Empty:** a dashed hairline box that says what is missing and, if possible, what to do.

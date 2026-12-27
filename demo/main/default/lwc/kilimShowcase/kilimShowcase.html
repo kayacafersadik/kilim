@@ -3,10 +3,10 @@
         <p class="kilim-note">Every Kilim part with made-up data. Nothing is saved; reloading the page starts again.</p>
 
         <section class="kilim-tiles">
-            <c-kilim-stat-tile label="Open deals" value={openCount} clickable onselect={clearFilters}></c-kilim-stat-tile>
-            <c-kilim-stat-tile label="Open value" value={openValue}></c-kilim-stat-tile>
-            <c-kilim-stat-tile label="High priority" value={highCount} clickable onselect={showHigh}></c-kilim-stat-tile>
-            <c-kilim-stat-tile label="Won" value={wonCount} delta={wonDelta} delta-direction={wonDirection}></c-kilim-stat-tile>
+            <c-kilim-stat-tile label="Open deals" value={openCount} segments={countByStage} note={countNote} clickable onselect={clearFilters}></c-kilim-stat-tile>
+            <c-kilim-stat-tile label="Open value" value={openValue} segments={valueByStage} note={valueNote}></c-kilim-stat-tile>
+            <c-kilim-stat-tile label="High priority" value={highCount} segments={highShare} note={highNote} clickable onselect={showHigh}></c-kilim-stat-tile>
+            <c-kilim-stat-tile label="Won" value={wonCount} note={wonNote} delta={wonDelta} delta-direction={wonDirection}></c-kilim-stat-tile>
         </section>
 
         <section class="kilim-record">
@@ -28,6 +28,8 @@
             ></c-kilim-stage-path>
         </section>
 
+        <div class="kilim-columns">
+            <div class="kilim-main">
         <section>
             <h2>List</h2>
             <c-kilim-filter-bar
@@ -61,8 +63,8 @@
             <h2>Board</h2>
             <c-kilim-kanban columns={board} onmove={handleMove}></c-kilim-kanban>
         </section>
-
-        <div class="kilim-pair">
+            </div>
+            <div class="kilim-side">
             <section>
                 <h2>Approvals</h2>
                 <c-kilim-approval-steps
@@ -76,8 +78,6 @@
                 <h2>Activity</h2>
                 <c-kilim-timeline entries={entries}></c-kilim-timeline>
             </section>
-        </div>
-
         <section>
             <h2>Badges and empty state</h2>
             <div class="kilim-badges">
@@ -95,5 +95,7 @@
                 onaction={reset}
             ></c-kilim-empty-state>
         </section>
+            </div>
+        </div>
     </div>
 </template>

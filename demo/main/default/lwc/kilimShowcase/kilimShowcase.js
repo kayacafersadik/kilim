@@ -25,7 +25,7 @@ const COLUMNS = [
     { key: 'name', label: 'Deal' },
     { key: 'stageName', label: 'Stage' },
     { key: 'priority', label: 'Priority', type: 'badge', variants: PRIORITY_VARIANTS },
-    { key: 'value', label: 'Value', type: 'number' },
+    { key: 'value', label: 'Value', type: 'number', bar: true },
     { key: 'closes', label: 'Closes', type: 'date' }
 ];
 
@@ -96,6 +96,7 @@ export default class KilimShowcase extends LightningElement {
         return STAGES.map((stage) => ({
             id: stage.value,
             label: stage.label,
+            summary: formatNumber(this.sumOf(visible.filter((deal) => deal.stage === stage.value))),
             cards: visible
                 .filter((deal) => deal.stage === stage.value)
                 .map((deal) => ({
@@ -135,11 +136,38 @@ export default class KilimShowcase extends LightningElement {
         ];
     }
 
+    get openDeals() {
+        return this.deals.filter((deal) => !deal.outcome);
+    }
     get openCount() {
-        return this.deals.filter((deal) => !deal.outcome).length;
+        return this.openDeals.length;
     }
     get openValue() {
-        return formatNumber(this.deals.reduce((sum, deal) => sum + (deal.outcome ? 0 : deal.value), 0));
+        return formatNumber(this.sumOf(this.openDeals));
+    }
+    get countByStage() {
+        return STAGES.map((stage) => ({ value: this.openDeals.filter((deal) => deal.stage === stage.value).length }));
+    }
+    get valueByStage() {
+        return STAGES.map((stage) => ({ value: this.sumOf(this.openDeals.filter((deal) => deal.stage === stage.value)) }));
+    }
+    get countNote() {
+        return `${this.countByStage[0].value} of them new`;
+    }
+    get valueNote() {
+        const values = this.valueByStage.map((part) => part.value);
+        const top = values.indexOf(Math.max(...values));
+        const total = values.reduce((sum, value) => sum + value, 0);
+        return total ? `${Math.round((values[top] / total) * 100)}% is in ${STAGES[top].label}` : 'No open value';
+    }
+    get highShare() {
+        return [
+            { value: this.highCount, tone: 'warning' },
+            { value: this.openCount - this.highCount, tone: 'muted' }
+        ];
+    }
+    get highNote() {
+        return `of ${this.openCount} open deals`;
     }
     get highCount() {
         return this.deals.filter((deal) => deal.priority === 'High' && !deal.outcome).length;
@@ -153,6 +181,9 @@ export default class KilimShowcase extends LightningElement {
     get wonDirection() {
         return this.wonCount ? 'up' : undefined;
     }
+    get wonNote() {
+        return this.wonCount ? 'Closed as won' : 'Nothing closed yet';
+    }
     get noMatch() {
         return this.visibleDeals.length === 0;
     }
@@ -162,6 +193,9 @@ export default class KilimShowcase extends LightningElement {
         return `${this.selectedKeys.filter((key) => shown.has(key)).length} selected`;
     }
 
+    sumOf(deals) {
+        return deals.reduce((sum, deal) => sum + deal.value, 0);
+    }
     stageName(value) {
         return STAGES.find((stage) => stage.value === value).label;
     }

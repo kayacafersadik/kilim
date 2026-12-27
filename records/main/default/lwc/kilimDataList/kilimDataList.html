@@ -39,6 +39,7 @@
                                 </button>
                                 <button lwc:elseif={cell.isTextButton} type="button" class="kilim-open" aria-label={cell.openName}>{cell.text}</button>
                                 <span lwc:else class="kilim-text">{cell.text}</span>
+                                <span lwc:if={cell.barStyle} class="kilim-bar" style={cell.barStyle} aria-hidden="true"></span>
                             </td>
                         </template>
                     </tr>

@@ -1,7 +1,9 @@
 <template>
     <span class={badgeClass}>
         <template lwc:if={status}>
-            <span class="kilim-mark" aria-hidden="true">{status.mark}</span>
+            <svg class="kilim-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d={status.icon}></path>
+            </svg>
             <span class="kilim-sr-only">{status.name}: </span>
         </template>
         <span class="kilim-text">{label}</span>

@@ -7,6 +7,12 @@
     --kilim-border: var(--slds-g-color-border-1, #c9c9c9);
     --kilim-focus: var(--slds-g-color-accent-1, #066afe);
     --kilim-radius: var(--slds-g-radius-border-1, 0.25rem);
+    --kilim-radius-panel: var(--slds-g-radius-border-2, 0.5rem);
+    /* The org's theme colour, and a light wash of it. */
+    --kilim-accent: var(--slds-g-color-accent-1, #066afe);
+    --kilim-on-accent: var(--slds-g-color-on-accent-1, #fff);
+    --kilim-tint: color-mix(in srgb, var(--kilim-accent) 12%, var(--kilim-surface));
+    --kilim-sunk: var(--slds-g-color-surface-container-2, #f3f3f3);
     --kilim-radius-pill: var(--slds-g-radius-border-pill, 15rem);
     --kilim-space-1: var(--slds-g-spacing-1, 0.25rem);
     --kilim-space-2: var(--slds-g-spacing-2, 0.5rem);

@@ -4,7 +4,10 @@
             <section key={column.id} class={column.columnClass} data-column={column.id} ondragover={handleDragOver} ondragleave={handleDragLeave} ondrop={handleDrop}>
                 <h3>
                     <span>{column.label}</span>
-                    <span class="kilim-count">{column.count}</span>
+                    <span class="kilim-count">
+                        <span lwc:if={column.summary} class="kilim-summary">{column.summary}</span>
+                        <span class="kilim-number">{column.count}</span>
+                    </span>
                 </h3>
                 <p lwc:if={column.isEmpty} class="kilim-none">{labels.noCards}</p>
                 <ul>

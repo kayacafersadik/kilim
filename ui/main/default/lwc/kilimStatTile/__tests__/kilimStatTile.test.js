@@ -72,4 +72,25 @@ describe('c-kilim-stat-tile', () => {
         const element = mount({ label: 'Orders', value: 12, href: 'javascript:alert(1)' });
         expect(find(element, 'a')).toBeNull();
     });
+
+    it('draws a share bar with the note, and says the note with the action', () => {
+        const element = mount({
+            label: 'High',
+            value: 2,
+            clickable: true,
+            note: 'of 5 open',
+            segments: [{ value: 2, tone: 'warning' }, { value: 3, tone: 'muted' }]
+        });
+        const parts = element.shadowRoot.querySelectorAll('.kilim-part');
+        expect([...parts].map((part) => part.style.flexGrow)).toEqual(['0.4', '0.6']);
+        expect(parts[0].classList).toContain('kilim-warning');
+        expect(find(element, '.kilim-note').textContent).toBe('of 5 open');
+        expect(find(element, 'button').getAttribute('aria-label')).toBe('High: 2, of 5 open');
+    });
+
+    it('keeps an empty bar when every part is zero', () => {
+        const element = mount({ label: 'Won', value: 0, segments: [{ value: 0 }] });
+        expect(find(element, '.kilim-bar')).not.toBeNull();
+        expect(find(element, '.kilim-part')).toBeNull();
+    });
 });

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 — unreleased
+
+- A new look for the building parts in the org theme colour: woven edge and initials on the record header, stepped stage path, connected timeline and approval steps, drawn badge icons.
+- Stat tile: `note` and `segments`. Data list: `bar` on a number column. Kanban: `summary` on a column.
+- Showcase: figures in one strip, two columns on wide screens.
+
 ## 0.2.0 — 2026-12-27
 
 - Building parts in `ui/`: badge, empty state, stat tile, design tokens and formatting helpers.

@@ -7,7 +7,7 @@
     overflow-x: auto;
     background: var(--kilim-surface);
     border: 1px solid var(--kilim-border);
-    border-radius: var(--kilim-radius);
+    border-radius: var(--kilim-radius-panel);
 }
 table {
     width: 100%;
@@ -15,7 +15,7 @@ table {
 }
 th,
 td {
-    padding: var(--kilim-space-1) var(--kilim-space-2);
+    padding: var(--kilim-space-2) var(--kilim-space-3);
     text-align: left;
     vertical-align: middle;
     overflow-wrap: break-word;
@@ -34,6 +34,17 @@ tbody tr {
 .kilim-clickable tbody tr:hover,
 tbody tr.kilim-selected {
     background: var(--kilim-surface-hover);
+}
+tbody tr.kilim-selected {
+    background: var(--kilim-tint);
+}
+.kilim-bar {
+    display: block;
+    height: 3px;
+    margin: var(--kilim-space-1) 0 0 auto;
+    border-radius: var(--kilim-radius-pill);
+    background: var(--kilim-accent);
+    opacity: 0.6;
 }
 .kilim-number {
     text-align: right;
@@ -135,6 +146,9 @@ input:focus-visible {
     }
     tbody td.kilim-pick ~ td {
         padding-left: 2.5rem;
+    }
+    .kilim-bar {
+        display: none;
     }
     .kilim-cell-label {
         display: inline;

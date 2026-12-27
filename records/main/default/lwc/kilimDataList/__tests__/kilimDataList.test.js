@@ -187,4 +187,10 @@ describe('c-kilim-data-list', () => {
         button.click();
         expect(handler).toHaveBeenCalledTimes(1);
     });
+
+    it('draws a bar against the largest number only when the column asks', () => {
+        expect(find(mount(), '.kilim-bar')).toBeNull();
+        const element = mount({ columns: [COLUMNS[0], { ...COLUMNS[1], bar: true }] });
+        expect(findAll(element, '.kilim-bar').map((bar) => bar.style.width)).toEqual(['75%', '100%']);
+    });
 });
