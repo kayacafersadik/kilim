@@ -9,17 +9,29 @@ A piece ships when it is done. There are no dates.
 - A soft colour scale, three more parts (thirteen in all, see [components](docs/components.md)) and four themes (0.4.0).
 - A [site](https://kayacafersadik.github.io/kilim/) with previews of every part.
 
-## Next
+## Next, in this order
 
-- Check the screens on narrow displays and phones, in dark mode and with a screen reader.
+1. Editable related list.
+2. Colour rules for the data list and kanban.
+3. Warning banner on a record page.
+4. File shelf: columns, sorting and filters.
+5. Timeline filters.
+6. Kanban beyond 200 records.
+
+The order follows votes on Salesforce IdeaExchange, read on 27 December 2026.
+
+## Alongside
+
+- Check the themes under SLDS 2 and dark mode, and the screens on narrow displays, phones and with a screen reader.
 - Check use by a non-administrator in the user interface.
+- Make the parts usable from App Builder.
 
 ## Later, not yet designed
 
+- Bar chart, donut chart, rank list, field selector, condition builder, theme utility classes.
 - Shelf: a graph view, and use in Experience Cloud.
 - External storage: Google Drive first, then S3-compatible storage; others on demand.
 - Access for agents.
-- More building parts, in no set order.
 
 Before starting a piece: read the current Salesforce release notes, and drop it if the platform now does the job.
 
