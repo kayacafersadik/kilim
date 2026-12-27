@@ -1,0 +1,225 @@
+import { LightningElement, api, wire } from 'lwc';
+import { refreshApex } from '@salesforce/apex';
+import { notifyRecordUpdateAvailable } from 'lightning/uiRecordApi';
+import getList from '@salesforce/apex/KilimRelatedListController.getList';
+import saveRows from '@salesforce/apex/KilimRelatedListController.saveRows';
+import labelNotSetUp from '@salesforce/label/c.Kilim_ListNotSetUp';
+import labelLoading from '@salesforce/label/c.Kilim_ListLoading';
+import labelLoadFailed from '@salesforce/label/c.Kilim_ListLoadFailed';
+import labelNoEdit from '@salesforce/label/c.Kilim_ListNoEdit';
+import labelTruncated from '@salesforce/label/c.Kilim_ListTruncated';
+import labelChanged from '@salesforce/label/c.Kilim_ListChanged';
+import labelSave from '@salesforce/label/c.Kilim_ListSave';
+import labelCancel from '@salesforce/label/c.Kilim_ListCancel';
+import labelSaving from '@salesforce/label/c.Kilim_ListSaving';
+import labelSaveFailed from '@salesforce/label/c.Kilim_ListSaveFailed';
+
+const fill = (label, value) => label.replace('{0}', () => value);
+// An empty control and a field without a value are the same thing.
+const same = (a, b) => (a ?? '') === (b ?? '');
+
+/**
+ * The child records of a record, edited in place. Changes are kept as drafts until Save; a row the platform
+ * refuses keeps its draft and shows the platform's message.
+ */
+export default class KilimRelatedList extends LightningElement {
+    labels = { notSetUp: labelNotSetUp, loading: labelLoading, save: labelSave, cancel: labelCancel, saving: labelSaving };
+
+    @api title;
+    /** API name of the child object, such as Contact */
+    @api childObject;
+    /** API name of the lookup on the child object that points to this record, such as AccountId */
+    @api relationshipField;
+    @api maxRows = 50;
+
+    _recordId;
+    _fields;
+    fieldNames = [];
+    listing;
+    loadError;
+    wiredList;
+    /** { rowId: { field: value } } */
+    drafts = {};
+    /** { rowId: message } */
+    failures = {};
+    saveError;
+    /** Set while a save runs; another record forgets it. */
+    saving;
+
+    @api
+    get recordId() {
+        return this._recordId;
+    }
+    set recordId(value) {
+        if (value === this._recordId) {
+            return;
+        }
+        // Nothing typed on one record may reach another.
+        this._recordId = value;
+        this.listing = undefined;
+        this.loadError = undefined;
+        this.saving = undefined;
+        this.discard();
+    }
+
+    /** Field API names, comma separated */
+    @api
+    get fields() {
+        return this._fields;
+    }
+    set fields(value) {
+        this._fields = value;
+        this.fieldNames = String(value || '')
+            .split(',')
+            .map((name) => name.trim())
+            .filter(Boolean);
+    }
+
+    @wire(getList, {
+        recordId: '$recordId',
+        childObject: '$childObject',
+        relationshipField: '$relationshipField',
+        fieldNames: '$fieldNames',
+        maxRows: '$maxRows'
+    })
+    wired(result) {
+        this.wiredList = result;
+        const { data, error } = result;
+        if (data) {
+            this.listing = data;
+            this.loadError = undefined;
+        } else if (error) {
+            this.listing = undefined;
+            this.loadError = error.body?.message || labelLoadFailed;
+        }
+    }
+
+    get notSetUp() {
+        return !this.childObject || !this.relationshipField;
+    }
+    get loading() {
+        return !this.listing && !this.loadError;
+    }
+    get heading() {
+        return this.title || this.listing.label;
+    }
+    get notices() {
+        const notices = [];
+        if (!this.listing.canEdit) {
+            notices.push(fill(labelNoEdit, this.listing.label));
+        }
+        if (this.listing.truncated) {
+            notices.push(fill(labelTruncated, this.listing.rows.length));
+        }
+        return notices;
+    }
+    get rows() {
+        return this.listing.rows.map((row) => ({ ...row, ...this.drafts[row.id] }));
+    }
+    get changedCount() {
+        return Object.keys(this.drafts).length;
+    }
+    get dirty() {
+        return this.changedCount > 0;
+    }
+    get changedText() {
+        return fill(labelChanged, this.changedCount);
+    }
+    get busy() {
+        return Boolean(this.saving);
+    }
+    get failedRows() {
+        const [first] = this.listing.columns;
+        return Object.entries(this.failures).map(([id, message]) => {
+            const row = this.listing.rows.find((item) => item.id === id);
+            return { id, text: `${row?.[first.key] ?? id}: ${message}` };
+        });
+    }
+    get hasProblem() {
+        return Boolean(this.saveError) || Object.keys(this.failures).length > 0;
+    }
+
+    handleCellChange(event) {
+        const { key, field, value } = event.detail;
+        const original = this.listing.rows.find((row) => row.id === key);
+        const draft = { ...this.drafts[key], [field]: value };
+        if (same(value, original[field])) {
+            delete draft[field];
+        }
+        this.setDraft(key, draft);
+        const { [key]: edited, ...failures } = this.failures;
+        this.failures = failures;
+    }
+
+    setDraft(id, draft) {
+        const drafts = { ...this.drafts, [id]: draft };
+        if (Object.keys(draft).length === 0) {
+            delete drafts[id];
+        }
+        this.drafts = drafts;
+    }
+
+    discard() {
+        this.drafts = {};
+        this.failures = {};
+        this.saveError = undefined;
+    }
+
+    async handleSave() {
+        if (this.busy || !this.dirty) {
+            return;
+        }
+        const run = {};
+        this.saving = run;
+        this.saveError = undefined;
+        const sent = this.drafts;
+        try {
+            const results = await saveRows({
+                recordId: this.recordId,
+                childObject: this.childObject,
+                relationshipField: this.relationshipField,
+                changesJson: JSON.stringify(Object.entries(sent).map(([id, values]) => ({ id, values })))
+            });
+            if (this.saving !== run) {
+                return;
+            }
+            this.failures = Object.fromEntries(results.filter((row) => !row.success).map((row) => [row.id, row.message]));
+            const saved = results.filter((row) => row.success).map((row) => row.id);
+            if (saved.length) {
+                // Read the new values before the drafts go, so the old ones never come back into view.
+                await this.reload();
+                if (this.saving !== run) {
+                    return;
+                }
+                saved.forEach((id) => this.dropSaved(id, sent[id]));
+                notifyRecordUpdateAvailable([...saved, this.recordId].map((recordId) => ({ recordId })));
+            }
+        } catch (error) {
+            if (this.saving === run) {
+                this.saveError = error.body?.message || labelSaveFailed;
+            }
+        }
+        if (this.saving === run) {
+            this.saving = undefined;
+        }
+    }
+
+    async reload() {
+        try {
+            await refreshApex(this.wiredList);
+        } catch {
+            // The save stands; the wire shows why the list could not be read.
+        }
+    }
+
+    /** Removes what was sent; a value typed while the save ran stays a draft. */
+    dropSaved(id, values) {
+        const draft = { ...this.drafts[id] };
+        Object.keys(values).forEach((field) => {
+            if (draft[field] === values[field]) {
+                delete draft[field];
+            }
+        });
+        this.setDraft(id, draft);
+    }
+}
