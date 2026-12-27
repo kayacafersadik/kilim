@@ -113,6 +113,7 @@ export default class KilimShowcase extends LightningElement {
     currentId;
     count;
     view;
+    showOverdue;
 
     connectedCallback() {
         this.reset();
@@ -128,6 +129,11 @@ export default class KilimShowcase extends LightningElement {
         this.currentId = 'd4';
         this.count = 0;
         this.view = 'all';
+        this.showOverdue = true;
+    }
+
+    dismissOverdue() {
+        this.showOverdue = false;
     }
 
     get visibleDeals() {

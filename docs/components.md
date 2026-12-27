@@ -1,12 +1,12 @@
 # Components
 
-The thirteen building parts, with an example of each. They show what you pass in and fire events; they read and write no records. Use them inside your own Lightning Web Component (they are not exposed in App Builder). The [showcase](../demo/main/default/lwc/kilimShowcase) uses all of them together.
+The fifteen building parts, with an example of each. They show what you pass in and fire events; they read and write no records. Use them inside your own Lightning Web Component (they are not exposed in App Builder). The [showcase](../demo/main/default/lwc/kilimShowcase) uses all of them together.
 
 In the examples, `handle…` is your own method and the other names in braces are your own properties.
 
 | Folder | Components |
 |---|---|
-| `ui/` | [Badge](#badge), [Stat tile](#stat-tile), [Empty state](#empty-state), [Avatar](#avatar), [Tabs](#tabs) |
+| `ui/` | [Badge](#badge), [Stat tile](#stat-tile), [Empty state](#empty-state), [Avatar](#avatar), [Tabs](#tabs), [Alert](#alert), [Skeleton](#skeleton); [layout and card classes](#layout-and-card-classes) |
 | `flow/` | [Stage path](#stage-path), [Timeline](#timeline), [Approval steps](#approval-steps), [Queue](#queue) |
 | `records/` | [Record header](#record-header), [Filter bar](#filter-bar), [Data list](#data-list), [Kanban](#kanban) |
 
@@ -67,6 +67,53 @@ handleView(event) {
     const { value } = event.detail;
 }
 ```
+
+## Alert
+
+A message inside the page, with up to two buttons.
+
+```html
+<c-kilim-alert variant="warning" title="2 invoices are overdue" text="The oldest is 18 days late." action-label="View" dismissible onaction={handleView} ondismiss={handleDismiss}></c-kilim-alert>
+```
+
+`variant`: `info` (default), `success`, `warning` or `error`. An error interrupts a screen reader; the others wait. `dismiss` does not hide the alert: remove it yourself.
+
+## Skeleton
+
+Grey bars in place of content that is still loading.
+
+```html
+<c-kilim-skeleton lwc:if={isLoading} lines="4" label="Loading deals"></c-kilim-skeleton>
+```
+
+`lines`: 1 to 12, default 3. `label` is what a screen reader says, default "Loading".
+
+## Layout and card classes
+
+Classes for your own markup, not components. Import what you use in your component's CSS:
+
+```css
+@import 'c/kilimTokens';
+@import 'c/kilimLayout';
+@import 'c/kilimCard';
+```
+
+```html
+<div class="kilim-grid">
+    <div class="kilim-card">…</div>
+    <div class="kilim-card">…</div>
+</div>
+```
+
+| Class | Does |
+|---|---|
+| `kilim-grid` | equal columns, as many as fit; set `--kilim-min` for the smallest column (default `15rem`) |
+| `kilim-split` | a wide first part and a narrow second one; the second moves below when there is no room |
+| `kilim-stack` | one under the other, evenly spaced |
+| `kilim-row` | side by side, wrapping |
+| `kilim-card` | a bordered panel on the theme's surface |
+
+For fixed column widths and margins use `lightning-layout` or the SLDS classes.
 
 ## Queue
 

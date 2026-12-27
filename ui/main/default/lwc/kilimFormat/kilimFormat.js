@@ -1,5 +1,9 @@
 import LOCALE from '@salesforce/i18n/locale';
 import TIME_ZONE from '@salesforce/i18n/timeZone';
+import labelInfo from '@salesforce/label/c.Kilim_Info';
+import labelSuccess from '@salesforce/label/c.Kilim_Success';
+import labelWarning from '@salesforce/label/c.Kilim_Warning';
+import labelError from '@salesforce/label/c.Kilim_Error';
 
 // A date without a time is a calendar day: a time zone must not move it.
 const DAY_ONLY = /^\d{4}-\d{2}-\d{2}$/;
@@ -66,4 +70,17 @@ export function initialsOf(name) {
         .slice(0, 2)
         .map((word) => Array.from(word)[0].toLocaleUpperCase())
         .join('');
+}
+
+// Each status has its own icon, so it does not depend on colour. Neutral has none.
+const STATUS = {
+    info: { icon: 'M12 3a9 9 0 1 0 .01 0zM12 11v6M12 7.5v.01', name: labelInfo },
+    success: { icon: 'M5 12l5 5 9-10', name: labelSuccess },
+    warning: { icon: 'M12 4l9 16H3zM12 10v4M12 17v.01', name: labelWarning },
+    error: { icon: 'M6 6l12 12M18 6L6 18', name: labelError }
+};
+
+/** The icon path and spoken name of a status variant; undefined for anything else. */
+export function statusOf(variant) {
+    return STATUS[variant];
 }

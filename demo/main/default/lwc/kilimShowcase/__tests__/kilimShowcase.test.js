@@ -13,7 +13,9 @@ const PARTS = [
     'badge',
     'empty-state',
     'tabs',
-    'queue'
+    'queue',
+    'alert',
+    'skeleton'
 ];
 
 function mount() {
@@ -196,5 +198,15 @@ describe('c-kilim-showcase', () => {
         await Promise.resolve();
         expect(page.classList).toContain('kilim-theme-night');
         expect(page.classList).not.toContain('kilim-theme-soft');
+    });
+
+    it('hides a dismissed message until the demo is reset', async () => {
+        const element = mount();
+        fire(element.shadowRoot.querySelector('c-kilim-alert[data-overdue]'), 'dismiss');
+        await Promise.resolve();
+        expect(element.shadowRoot.querySelector('c-kilim-alert[data-overdue]')).toBeNull();
+        fire(element.shadowRoot.querySelector('c-kilim-empty-state.kilim-reset'), 'action');
+        await Promise.resolve();
+        expect(element.shadowRoot.querySelector('c-kilim-alert[data-overdue]')).not.toBeNull();
     });
 });
