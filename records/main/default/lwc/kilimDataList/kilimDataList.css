@@ -1,0 +1,127 @@
+@import 'c/kilimTokens';
+
+:host {
+    display: block;
+}
+.frame {
+    overflow-x: auto;
+    background: var(--kilim-surface);
+    border: 1px solid var(--kilim-border);
+    border-radius: var(--kilim-radius);
+}
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+th,
+td {
+    padding: var(--kilim-space-1) var(--kilim-space-2);
+    text-align: left;
+    vertical-align: middle;
+    overflow-wrap: break-word;
+}
+th {
+    color: var(--kilim-text-weak);
+    font-size: var(--kilim-font-small);
+    font-weight: 600;
+}
+tbody tr {
+    border-top: 1px solid var(--kilim-border);
+}
+.clickable tbody tr {
+    cursor: pointer;
+}
+.clickable tbody tr:hover,
+tbody tr.selected {
+    background: var(--kilim-surface-hover);
+}
+.number {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+.pick {
+    width: 1.5rem;
+}
+.hit {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.5rem;
+    min-height: 1.5rem;
+}
+button {
+    min-height: 1.5rem;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    border-radius: var(--kilim-radius);
+    font: inherit;
+    text-align: inherit;
+    cursor: pointer;
+}
+.sort {
+    color: inherit;
+    font-weight: inherit;
+}
+.sort:hover {
+    color: var(--kilim-text);
+}
+.mark {
+    display: inline-block;
+    width: 1em;
+}
+.open {
+    color: var(--kilim-focus);
+}
+button:focus-visible,
+input:focus-visible {
+    outline: 2px solid var(--kilim-focus);
+    outline-offset: 1px;
+}
+.cell-label {
+    display: none;
+}
+
+/* Narrow: the headers become a row of sort buttons and each record a block of named values. */
+@media (max-width: 30rem) {
+    table,
+    thead,
+    tbody {
+        display: block;
+    }
+    thead tr {
+        display: flex;
+        flex-wrap: wrap;
+        column-gap: var(--kilim-space-3);
+    }
+    th,
+    td {
+        display: block;
+    }
+    tbody tr {
+        position: relative;
+        display: block;
+        padding: var(--kilim-space-1) 0;
+    }
+    tbody td {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--kilim-space-3);
+        min-width: 0;
+        text-align: right;
+        overflow-wrap: anywhere;
+    }
+    tbody td.pick {
+        width: auto;
+        justify-content: flex-start;
+    }
+    .cell-label {
+        display: inline;
+        flex: none;
+        max-width: 40%;
+        color: var(--kilim-text-weak);
+        font-size: var(--kilim-font-small);
+        text-align: left;
+    }
+}

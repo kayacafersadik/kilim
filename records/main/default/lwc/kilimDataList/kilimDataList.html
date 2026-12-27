@@ -1,0 +1,46 @@
+<template>
+    <c-kilim-empty-state lwc:if={isEmpty} title={emptyTitle} text={emptyText}></c-kilim-empty-state>
+    <div lwc:else class="frame">
+        <!-- The roles keep it a table for screen readers when the narrow layout changes its display. -->
+        <table role="table" aria-label={label} class={tableClass}>
+            <thead role="rowgroup">
+                <tr role="row">
+                    <th lwc:if={selectable} role="columnheader" class="pick">
+                        <label class="hit">
+                            <input type="checkbox" class="all" checked={allSelected} onchange={handleSelectAll} />
+                            <span class="kilim-sr-only">{labels.selectAll}</span>
+                        </label>
+                    </th>
+                    <template for:each={headers} for:item="header">
+                        <th key={header.key} role="columnheader" aria-sort={header.ariaSort} class={header.headerClass}>
+                            <button type="button" class="sort" data-key={header.key} onclick={handleSort}>
+                                <span>{header.label}</span>
+                                <span class="mark" aria-hidden="true">{header.mark}</span>
+                            </button>
+                        </th>
+                    </template>
+                </tr>
+            </thead>
+            <tbody role="rowgroup">
+                <template for:each={viewRows} for:item="row">
+                    <tr key={row.key} role="row" class={row.rowClass} data-key={row.key} onclick={handleRowClick}>
+                        <td lwc:if={selectable} role="cell" class="pick" onclick={stop}>
+                            <label class="hit">
+                                <input type="checkbox" data-key={row.key} checked={row.selected} onchange={handleSelect} />
+                                <span class="kilim-sr-only">{row.selectName}</span>
+                            </label>
+                        </td>
+                        <template for:each={row.cells} for:item="cell">
+                            <td key={cell.key} role="cell" class={cell.cellClass}>
+                                <span class="cell-label" aria-hidden="true">{cell.label}</span>
+                                <c-kilim-badge lwc:if={cell.isBadge} label={cell.text} variant={cell.variant}></c-kilim-badge>
+                                <button lwc:elseif={cell.isButton} type="button" class="open">{cell.text}</button>
+                                <span lwc:else class="text">{cell.text}</span>
+                            </td>
+                        </template>
+                    </tr>
+                </template>
+            </tbody>
+        </table>
+    </div>
+</template>

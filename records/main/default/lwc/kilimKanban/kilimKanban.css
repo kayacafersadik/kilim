@@ -1,0 +1,98 @@
+@import 'c/kilimTokens';
+
+:host {
+    display: block;
+    position: relative;
+}
+.board {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+    gap: var(--kilim-space-2);
+}
+.column {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: var(--kilim-space-2);
+    border: 1px solid var(--kilim-border);
+    border-radius: var(--kilim-radius);
+}
+h3 {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--kilim-space-2);
+    margin: 0 0 var(--kilim-space-2);
+    font-size: var(--kilim-font);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+.count {
+    color: var(--kilim-text-weak);
+    font-variant-numeric: tabular-nums;
+}
+ul {
+    /* The rest of the column is also a drop target. */
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--kilim-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--kilim-space-1);
+    padding: var(--kilim-space-2);
+    background: var(--kilim-surface);
+    border: 1px solid var(--kilim-border);
+    border-radius: var(--kilim-radius);
+    cursor: grab;
+    overflow-wrap: anywhere;
+}
+.card:hover {
+    background: var(--kilim-surface-hover);
+}
+.title {
+    font-weight: 600;
+}
+.subtitle,
+.none {
+    color: var(--kilim-text-weak);
+    font-size: var(--kilim-font-small);
+}
+.none {
+    margin: 0 0 var(--kilim-space-2);
+    padding: var(--kilim-space-2);
+    border: 1px dashed var(--kilim-border);
+    border-radius: var(--kilim-radius);
+    text-align: center;
+}
+.moves {
+    display: flex;
+    gap: var(--kilim-space-1);
+    align-self: flex-end;
+}
+button {
+    min-width: 1.5rem;
+    min-height: 1.5rem;
+    padding: 0;
+    background: var(--kilim-surface);
+    color: var(--kilim-text);
+    border: 1px solid var(--kilim-border);
+    border-radius: var(--kilim-radius);
+    font: inherit;
+    cursor: pointer;
+}
+button[aria-disabled='true'] {
+    border-style: dashed;
+    color: var(--kilim-text-weak);
+    opacity: 0.5;
+    cursor: default;
+}
+button:focus-visible {
+    outline: 2px solid var(--kilim-focus);
+    outline-offset: 1px;
+}

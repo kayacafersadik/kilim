@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kilim reference: records</title>
+    <link rel="stylesheet" href="kilim.css">
+    <style>
+        main { max-width: 56rem; }
+        [hidden] { display: none !important; }
+        button, input, select { font: inherit; }
+        input:focus-visible, select:focus-visible { outline: 2px solid var(--kilim-focus); outline-offset: 1px; }
+        .box { background: var(--kilim-surface); border: 1px solid var(--kilim-border); border-radius: var(--kilim-radius); }
+        .weak { color: var(--kilim-text-weak); font-size: var(--kilim-font-small); }
+        .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: var(--kilim-space-2); }
+        .btn { min-height: 1.5rem; padding: var(--kilim-space-1) var(--kilim-space-3); background: var(--kilim-surface); color: var(--kilim-focus); border: 1px solid var(--kilim-border); border-radius: var(--kilim-radius); cursor: pointer; }
+        .btn:hover { background: var(--kilim-surface-hover); }
+
+        .header { padding: var(--kilim-space-3); }
+        .header .top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--kilim-space-2); }
+        .header h3 { margin: 0; font-size: var(--kilim-font-title); }
+        .header p { margin: 0; }
+        dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: var(--kilim-space-2) var(--kilim-space-4); margin: var(--kilim-space-3) 0 0; padding-top: var(--kilim-space-2); border-top: 1px solid var(--kilim-border); }
+        dd { margin: 0; }
+
+        .filters label { display: flex; flex: 1 1 9rem; flex-direction: column; min-width: 0; }
+        .filters input, .filters select { box-sizing: border-box; width: 100%; height: 2rem; padding: 0 var(--kilim-space-2); background: var(--kilim-surface); color: var(--kilim-text); border: 1px solid var(--kilim-border); border-radius: var(--kilim-radius); }
+        .chips { margin-top: var(--kilim-space-2); }
+        .chip { min-height: 1.5rem; padding: 0 var(--kilim-space-2); background: var(--kilim-surface); color: var(--kilim-text); border: 1px solid var(--kilim-border); border-radius: var(--kilim-radius); cursor: pointer; }
+
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: var(--kilim-space-1) var(--kilim-space-2); text-align: left; }
+        th { color: var(--kilim-text-weak); font-size: var(--kilim-font-small); }
+        th button { min-height: 1.5rem; padding: 0; background: none; border: 0; color: inherit; font-weight: 600; cursor: pointer; }
+        tbody tr { border-top: 1px solid var(--kilim-border); }
+        .number { text-align: right; font-variant-numeric: tabular-nums; }
+        .cell-label { display: none; }
+        @media (max-width: 30rem) {
+            table, thead, tbody, th, td, tbody tr { display: block; }
+            thead tr { display: flex; flex-wrap: wrap; column-gap: var(--kilim-space-3); }
+            tbody tr { padding: var(--kilim-space-1) 0; }
+            tbody td { display: flex; justify-content: space-between; gap: var(--kilim-space-3); text-align: right; }
+            .cell-label { display: inline; flex: none; max-width: 40%; color: var(--kilim-text-weak); font-size: var(--kilim-font-small); }
+        }
+
+        .board { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); gap: var(--kilim-space-2); }
+        .column { min-width: 0; padding: var(--kilim-space-2); border: 1px solid var(--kilim-border); border-radius: var(--kilim-radius); }
+        .column h3 { display: flex; justify-content: space-between; margin: 0 0 var(--kilim-space-2); font-size: var(--kilim-font); }
+        .column ul { display: flex; flex-direction: column; gap: var(--kilim-space-2); min-height: 2rem; margin: 0; padding: 0; list-style: none; }
+        .column ul:not(:has(li))::after { content: "No cards"; padding: var(--kilim-space-2); border: 1px dashed var(--kilim-border); border-radius: var(--kilim-radius); color: var(--kilim-text-weak); font-size: var(--kilim-font-small); text-align: center; }
+        .card { display: flex; flex-direction: column; align-items: flex-start; gap: var(--kilim-space-1); padding: var(--kilim-space-2); }
+        .card .moves { align-self: flex-end; display: flex; gap: var(--kilim-space-1); }
+        .moves button { min-width: 1.5rem; min-height: 1.5rem; padding: 0; background: var(--kilim-surface); color: var(--kilim-text); border: 1px solid var(--kilim-border); border-radius: var(--kilim-radius); cursor: pointer; }
+        .moves button[aria-disabled="true"] { border-style: dashed; opacity: 0.5; cursor: default; }
+    </style>
+</head>
+<body>
+<main>
+    <h1>Kilim reference: records</h1>
+    <p>Plain HTML and CSS with a little script, so the parts can be tried. All data is made up. <a href="index.html">Basic parts</a></p>
+
+    <h2>Record header</h2>
+    <div class="box header">
+        <div class="top">
+            <div>
+                <div class="wrap">
+                    <h3>Example Trading</h3>
+                    <span class="kilim-badge success"><span aria-hidden="true">✓</span><span class="kilim-sr-only">Success: </span>Active</span>
+                </div>
+                <p class="weak">Customer since 2024</p>
+            </div>
+            <div class="wrap" role="group" aria-label="Actions">
+                <button class="btn" type="button" data-action="Edit">Edit</button>
+                <button class="btn" type="button" data-action="New invoice">New invoice</button>
+            </div>
+        </div>
+        <dl>
+            <div><dt class="weak">Owner</dt><dd>Sample User</dd></div>
+            <div><dt class="weak">City</dt><dd>Exampleville</dd></div>
+            <div><dt class="weak">Open invoices</dt><dd>0</dd></div>
+            <div><dt class="weak">Website</dt><dd>—</dd></div>
+        </dl>
+    </div>
+    <p class="weak" id="action-note" role="status"></p>
+
+    <h2>Filter bar and data list</h2>
+    <div class="wrap filters" role="group" aria-label="Filters">
+        <label><span class="weak">Search</span><input type="search" id="search"></label>
+        <label><span class="weak">Status</span><select id="status"><option value="">All</option><option>Paid</option><option>Due soon</option><option>Overdue</option></select></label>
+    </div>
+    <div class="wrap chips" id="chips" hidden>
+        <button class="chip" type="button" id="chip"></button>
+        <button class="btn" type="button" id="clear">Clear all</button>
+    </div>
+    <div class="box" style="margin-top: var(--kilim-space-2)">
+        <table role="table" aria-label="Invoices">
+            <thead role="rowgroup">
+                <tr role="row">
+                    <th role="columnheader" aria-sort="none"><button type="button">Invoice</button></th>
+                    <th role="columnheader" aria-sort="none"><button type="button">Account</button></th>
+                    <th role="columnheader" aria-sort="none" class="number"><button type="button">Amount</button></th>
+                    <th role="columnheader" aria-sort="none"><button type="button">Status</button></th>
+                </tr>
+            </thead>
+            <tbody role="rowgroup" id="rows"></tbody>
+        </table>
+    </div>
+    <div class="kilim-empty" id="none" hidden><h3>No records</h3><p>Change the search or the filter.</p></div>
+
+    <h2>Kanban</h2>
+    <div class="board" id="board" role="group" aria-label="Board">
+        <section class="column"><h3><span>New</span><span class="weak"></span></h3><ul>
+            <li class="box card" draggable="true"><strong>Website renewal</strong><span class="weak">Example Trading</span></li>
+            <li class="box card" draggable="true"><strong>Second warehouse</strong><span class="weak">Demo Logistics</span><span class="kilim-badge warning"><span aria-hidden="true">!</span><span class="kilim-sr-only">Warning: </span>Due soon</span></li>
+        </ul></section>
+        <section class="column"><h3><span>In progress</span><span class="weak"></span></h3><ul>
+            <li class="box card" draggable="true"><strong>Menu redesign</strong><span class="weak">Sample Foods</span></li>
+        </ul></section>
+        <section class="column"><h3><span>Done</span><span class="weak"></span></h3><ul></ul></section>
+    </div>
+    <p class="kilim-sr-only" id="announce" role="status"></p>
+</main>
+<script>
+    const byId = (id) => document.getElementById(id);
+    const all = (selector, root = document) => [...root.querySelectorAll(selector)];
+
+    all('[data-action]').forEach((button) => button.addEventListener('click', () => {
+        byId('action-note').textContent = `Action: ${button.dataset.action}`;
+    }));
+
+    // Data list and filters
+    const data = [
+        ['INV-1001', 'Example Trading', 1200, 'Paid'],
+        ['INV-1002', 'Sample Foods', 480, 'Due soon'],
+        ['INV-1003', 'Demo Logistics', 9750, 'Overdue']
+    ];
+    const tones = { Paid: ['success', '✓', 'Success'], 'Due soon': ['warning', '!', 'Warning'], Overdue: ['error', '✕', 'Error'] };
+    let sort = { column: -1, sign: 1 };
+    function draw() {
+        const text = byId('search').value.toLowerCase();
+        const status = byId('status').value;
+        const rows = data.filter((row) => row.join(' ').toLowerCase().includes(text) && (!status || row[3] === status));
+        if (sort.column >= 0) {
+            rows.sort((a, b) => sort.sign * String(a[sort.column]).localeCompare(String(b[sort.column]), 'en', { numeric: true }));
+        }
+        byId('rows').innerHTML = rows.map(([id, account, amount, state]) => `<tr role="row">
+            <td role="cell"><span class="cell-label" aria-hidden="true">Invoice</span><span>${id}</span></td>
+            <td role="cell"><span class="cell-label" aria-hidden="true">Account</span><span>${account}</span></td>
+            <td role="cell" class="number"><span class="cell-label" aria-hidden="true">Amount</span><span>${amount.toLocaleString('en')}</span></td>
+            <td role="cell"><span class="cell-label" aria-hidden="true">Status</span><span class="kilim-badge ${tones[state][0]}"><span aria-hidden="true">${tones[state][1]}</span><span class="kilim-sr-only">${tones[state][2]}: </span>${state}</span></td>
+        </tr>`).join('');
+        byId('none').hidden = rows.length > 0;
+        byId('chips').hidden = !text && !status;
+        byId('chip').hidden = !status;
+        byId('chip').textContent = `Status: ${status} ✕`;
+        byId('chip').setAttribute('aria-label', `Remove filter Status: ${status}`);
+    }
+    byId('search').addEventListener('input', draw);
+    byId('status').addEventListener('change', draw);
+    byId('chip').addEventListener('click', () => { byId('status').value = ''; byId('search').focus(); draw(); });
+    byId('clear').addEventListener('click', () => { byId('status').value = ''; byId('search').value = ''; byId('search').focus(); draw(); });
+    all('thead button').forEach((button, column) => button.addEventListener('click', () => {
+        sort = { column, sign: sort.column === column ? -sort.sign : 1 };
+        all('thead th').forEach((th, index) => th.setAttribute('aria-sort', index !== column ? 'none' : sort.sign > 0 ? 'ascending' : 'descending'));
+        draw();
+    }));
+    draw();
+
+    // Kanban
+    const columns = all('.column');
+    const lists = columns.map((column) => column.querySelector('ul'));
+    const moves = [['←', -1, 0], ['↑', 0, -1], ['↓', 0, 1], ['→', 1, 0]];
+    const title = (card) => card.querySelector('strong').textContent;
+    function target(card, dx, dy) {
+        const from = lists.indexOf(card.parentNode);
+        const index = [...card.parentNode.children].indexOf(card);
+        const list = lists[from + dx];
+        const to = index + dy;
+        const fits = list && to >= 0 && (dx !== 0 || to < list.children.length);
+        return fits ? { list, to } : null;
+    }
+    function refresh() {
+        columns.forEach((column, i) => { column.querySelector('h3 .weak').textContent = lists[i].children.length; });
+        all('.card').forEach((card) => all('.moves button', card).forEach((button, i) => {
+            const [, dx, dy] = moves[i];
+            const column = dx && columns[lists.indexOf(card.parentNode) + dx];
+            const off = !target(card, dx, dy);
+            const name = dx ? `Move ${title(card)} to ${column?.querySelector('h3 span').textContent}` : `Move ${title(card)} ${dy < 0 ? 'up' : 'down'}`;
+            button.setAttribute('aria-disabled', off);
+            button.setAttribute('aria-label', off ? `${title(card)} was not moved.` : name);
+        }));
+    }
+    function place(card, list, to) {
+        card.remove();
+        list.insertBefore(card, list.children[to] || null);
+        refresh();
+        byId('announce').textContent = `Moved ${title(card)} to ${list.parentNode.querySelector('h3 span').textContent}, position ${[...list.children].indexOf(card) + 1} of ${list.children.length}.`;
+    }
+    let dragged = null;
+    all('.card').forEach((card) => {
+        const bar = document.createElement('span');
+        bar.className = 'moves';
+        moves.forEach(([mark, dx, dy]) => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.textContent = mark;
+            button.addEventListener('click', () => {
+                const next = target(card, dx, dy);
+                if (next) {
+                    place(card, next.list, next.to);
+                    button.focus();
+                }
+            });
+            bar.append(button);
+        });
+        card.append(bar);
+        card.addEventListener('dragstart', (event) => { dragged = card; event.dataTransfer.setData('text/plain', title(card)); });
+        card.addEventListener('dragend', () => { dragged = null; });
+    });
+    columns.forEach((column, i) => {
+        column.addEventListener('dragover', (event) => { if (dragged) event.preventDefault(); });
+        column.addEventListener('drop', (event) => {
+            if (!dragged) return;
+            event.preventDefault();
+            const over = event.target.closest('.card');
+            if (over !== dragged) {
+                place(dragged, lists[i], over ? [...lists[i].children].indexOf(over) : lists[i].children.length);
+            }
+        });
+    });
+    refresh();
+</script>
+</body>
+</html>
