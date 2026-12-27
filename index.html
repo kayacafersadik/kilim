@@ -315,13 +315,19 @@ figure img { width: 100%; border: 1px solid #e3e7ee; border-radius: 10px; }
 .code { position: relative; margin: 10px 0 18px; }
 pre { margin: 0; background: #1b2230; color: #eef1f8; border-radius: 10px; padding: 16px 84px 16px 16px; overflow-x: auto; font-size: 13px; }
 .copy { position: absolute; top: 10px; right: 10px; font: inherit; font-size: 12px; cursor: pointer; border: 1px solid #4a5570; background: #2a3348; color: #fff; border-radius: 6px; padding: 4px 10px; }
+.road { display: grid; gap: 18px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.road section { border: 1px solid #e3e7ee; border-radius: 10px; padding: 0 18px 8px; }
+.road h3 { margin: 16px 0 8px; }
+.road ul { margin: 0; padding-left: 18px; }
+.road li { margin-bottom: 6px; }
+.road + p { margin-top: 16px; }
 footer { margin-top: 72px; padding: 24px 0 40px; border-top: 1px solid #e3e7ee; color: #4b5468; }
-@media (max-width: 820px) { .demo > *, .demo .wide { grid-column: 1 / -1; } .shots { grid-template-columns: 1fr; } }
+@media (max-width: 820px) { .demo > *, .demo .wide { grid-column: 1 / -1; } .shots, .road { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
 <div class="wrap">
-<nav aria-label="Main"><strong>Kilim</strong><a href="#themes">Themes</a><a href="#parts">Parts</a><a href="#files">Files</a><a href="#install">Install</a><a href="https://github.com/kayacafersadik/kilim">GitHub</a></nav>
+<nav aria-label="Main"><strong>Kilim</strong><a href="#themes">Themes</a><a href="#parts">Parts</a><a href="#files">Files</a><a href="#install">Install</a><a href="#roadmap">Roadmap</a><a href="https://github.com/kayacafersadik/kilim">GitHub</a></nav>
 <header>
 <h1>Record screens in Salesforce, one part at a time</h1>
 <p class="lede">Kilim is a small, open-source set of Lightning Web Components: parts for building your own record screens, and a player and folders for a record’s files. A kilim is a woven rug: separate threads, one piece.</p>
@@ -369,6 +375,15 @@ footer { margin-top: 72px; padding: 24px 0 40px; border-top: 1px solid #e3e7ee; 
 <li>Not tried yet: phones and narrow screens, dark mode, a screen reader, and a non-administrator in the user interface.</li>
 <li>English, with optional Turkish translations.</li>
 </ul>
+
+<h2 id="roadmap">Roadmap</h2>
+<p class="sub">A piece ships when it is done. There are no dates.</p>
+<div class="road">
+<section><h3>Shipped</h3><ul><li>Player and shelf for a record’s files</li><li>Thirteen building parts</li><li>A soft colour scale and four themes</li></ul></section>
+<section><h3>Next</h3><ul><li>Check the screens on narrow displays and phones, in dark mode and with a screen reader</li><li>Check use by a non-administrator in the user interface</li></ul></section>
+<section><h3>Later, not yet designed</h3><ul><li>Shelf: a graph view, and use in Experience Cloud</li><li>External storage: Google Drive first, then S3-compatible storage</li><li>Access for agents</li><li>More building parts</li></ul></section>
+</div>
+<p class="sub">Contributions are not open yet.</p>
 </main>
 <footer>Kilim 0.4.0. MIT license. Not affiliated with Salesforce. <a href="https://github.com/kayacafersadik/kilim/blob/main/CHANGELOG.md">Changes</a></footer>
 </div>
