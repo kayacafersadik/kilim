@@ -20,3 +20,5 @@ Deleting a folder moves its files and subfolders up one level. The shelf never d
 Two record page properties: `theme` is `light` (default) or `dark`, and `accentColor` is a hex value such as `#b04a33` or `#0a7`. Text and line colours are derived so that text stays readable; an empty or invalid value uses the default. The shelf does not follow the org theme.
 
 Images, PDFs and office documents show Salesforce's own preview. Text, audio, video and other files show a placeholder with the extension, and so does any preview that fails to load.
+
+Setting it up, for people and agents: [the shelf recipe](shelf-recipe.md).
