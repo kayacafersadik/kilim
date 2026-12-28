@@ -117,6 +117,23 @@ describe('c-kilim-shelf', () => {
         expect(element.shadowRoot.querySelector('c-kilim-player')).not.toBeNull();
     });
 
+    it('shows the extension large for a file that has no preview, but not over sound', async () => {
+        const element = mount();
+        const data = shelf();
+        data.files = [
+            { documentId: 'D3', versionId: 'V3', title: 'Note', extension: 'txt', size: 1, owner: 'Ada' },
+            { documentId: 'D4', versionId: 'V4', title: 'Call', extension: 'm4a', size: 1, owner: 'Ada' }
+        ];
+        getShelf.emit(data);
+        await flush();
+        const badge = () => element.shadowRoot.querySelector('.kilim-detail .kilim-placeholder');
+        expect(badge().textContent).toBe('TXT');
+
+        all(element, 'button.kilim-title')[1].click();
+        await flush();
+        expect(badge()).toBeNull();
+    });
+
     it('moves and downloads the selected file from its panel', async () => {
         const element = mount();
         getShelf.emit(shelf());

@@ -18,6 +18,7 @@ describe('shelf agent recipe', () => {
     it('names a permission set and source folders that exist', () => {
         expect(fs.existsSync(path.join(root, 'shelf/main/default/permissionsets/Kilim_Shelf.permissionset-meta.xml'))).toBe(true);
         expect(recipe()).toContain('--name Kilim_Shelf');
+        expect(recipe()).toContain('--on-behalf-of');
         const folders = [...recipe().matchAll(/--source-dir (\w+)/g)].map((match) => match[1]);
         expect(folders).toEqual(expect.arrayContaining(['files', 'player', 'shelf', 'tr']));
         folders.forEach((folder) => expect(fs.existsSync(path.join(root, folder))).toBe(true));

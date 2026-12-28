@@ -251,6 +251,14 @@ export default class KilimShelf extends NavigationMixin(LightningElement) {
         }
         return this.preview(file);
     }
+    // A document with nothing to show large says what it is, like its tile does.
+    get largeExtension() {
+        const file = this.selected;
+        if (!file || this.largePreview || ['image', 'video', 'audio'].includes(kindOf(file.extension))) {
+            return '';
+        }
+        return (file.extension || '?').toUpperCase();
+    }
     get showMove() {
         return this.canEdit && this.hasChecked;
     }

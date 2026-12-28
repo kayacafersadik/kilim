@@ -40,7 +40,7 @@ For an agent or an admin adding the file shelf to a record page. Data and access
    sf project deploy start --source-dir tr --target-org <alias>
    ```
 
-2. Give users access: `sf org assign permset --name Kilim_Shelf --target-org <alias>`
+2. Give each user access (without `--on-behalf-of`, only the CLI user gets it): `sf org assign permset --name Kilim_Shelf --on-behalf-of <username> --target-org <alias>`
 3. In App Builder, drag **Kilim Shelf** onto a wide region of the record page, save and activate. Ask the person before activating: it changes the page for its users.
 
 ## Check
