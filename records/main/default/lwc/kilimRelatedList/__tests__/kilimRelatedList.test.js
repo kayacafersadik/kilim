@@ -546,4 +546,19 @@ describe('c-kilim-related-list', () => {
             expect(picker(element)).toBeNull();
         });
     });
+
+    describe('colour rules', () => {
+        const tonesOf = (element) => Object.fromEntries(table(element).columns.map((column) => [column.key, column.tones]));
+
+        it('gives each column the tones of its rules', async () => {
+            const element = await loaded(listing(), { colourRules: 'lastname: Ada=green; Email: x=nope; Missing: a=teal' });
+            expect(tonesOf(element)).toEqual({ LastName: { Ada: 'green' }, Email: undefined });
+        });
+
+        it('shows the list when the rules cannot be read', async () => {
+            const element = await loaded(listing(), { colourRules: '{"LastName": "green"}' });
+            expect(table(element).rows).toHaveLength(2);
+            expect(tonesOf(element)).toEqual({ LastName: undefined, Email: undefined });
+        });
+    });
 });

@@ -1,5 +1,6 @@
 import { LightningElement, api, wire } from 'lwc';
 import { refreshApex } from '@salesforce/apex';
+import { parseColourRules } from './colourRules';
 import { getRecord, notifyRecordUpdateAvailable } from 'lightning/uiRecordApi';
 import getList from '@salesforce/apex/KilimRelatedListController.getList';
 import saveRows from '@salesforce/apex/KilimRelatedListController.saveRows';
@@ -55,6 +56,8 @@ export default class KilimRelatedList extends LightningElement {
     @api allowDelete = false;
     /** Offers to add rows, to a user who may. */
     @api allowAdd = false;
+    /** "Field: value=tone, value=tone; Field2: ..." fills the cells that hold a value with a Kilim tone. */
+    @api colourRules;
 
     _recordId;
     _fields;
@@ -140,7 +143,8 @@ export default class KilimRelatedList extends LightningElement {
     }
 
     get columns() {
-        return this.listing.columns.map(searched);
+        const rules = parseColourRules(this.colourRules, this.listing.columns.map((column) => column.key));
+        return this.listing.columns.map((column) => (rules[column.key] ? { ...searched(column), tones: rules[column.key] } : searched(column)));
     }
     get matchingInfo() {
         return { primaryField: { fieldPath: this.picking.column.targetNameField } };

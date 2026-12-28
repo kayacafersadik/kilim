@@ -64,6 +64,18 @@ select.kilim-status:focus-visible {
     outline: 2px solid var(--kilim-on-tone);
     outline-offset: -4px;
 }
+/* A cell whose value has a tone; what stands in it takes the tone's ink. */
+td.kilim-toned {
+    background: var(--kilim-tone);
+    color: var(--kilim-on-tone);
+    font-weight: 600;
+}
+.kilim-toned .kilim-cell,
+.kilim-toned .kilim-cell-label,
+.kilim-toned .kilim-was,
+.kilim-toned .kilim-open {
+    color: inherit;
+}
 /* The open list keeps the page's colours. */
 option {
     background: var(--kilim-surface);

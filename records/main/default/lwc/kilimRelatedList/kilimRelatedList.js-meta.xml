@@ -16,6 +16,7 @@
             <property name="maxRows" type="Integer" label="Rows" default="50" min="1" max="200" description="The newest records, at most 200." />
             <property name="allowDelete" type="Boolean" label="Allow delete" default="false" description="Rows can be marked for deletion; Save deletes them into the Recycle Bin." />
             <property name="allowAdd" type="Boolean" label="Allow add" default="false" description="Rows can be added; Save creates them under this record." />
+            <property name="colourRules" type="String" label="Colour rules" description="Such as StageName: Closed Won=green, Closed Lost=madder; IsActive__c: false=stone. Tones: indigo, teal, plum, walnut, green, madder, saffron, stone." />
         </targetConfig>
     </targetConfigs>
 </LightningComponentBundle>

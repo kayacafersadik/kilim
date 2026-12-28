@@ -57,6 +57,8 @@ function format(value, type) {
  * columns marked "createable", and asks for its "extra" columns in a line under it; they fire "cellchange" too.
  * With editMode "click" a cell shows its value as a button that opens the control; Enter, Escape or leaving the
  * control closes it. Checkboxes and the cells of an "added" row are always open.
+ * A column with "tones" { value: tone } fills the cells that hold one of those values, editable or not.
+ *
  * A column with "picker" has no control of its own: its editable cell is a button that fires "celledit" { key, field,
  * row }, and the owner edits the value elsewhere. focusCell(key, field) gives the focus back to it.
  *
@@ -70,7 +72,7 @@ export default class KilimDataList extends LightningElement {
 
     /**
      * [{ key, label, type: text|number|date|datetime|checkbox|picklist|badge, variants: { value: badgeVariant }, bar, fill,
-     * options: [{ label, value }], summary, editable, multiline }]; "bar" draws a number against the largest one,
+     * options: [{ label, value }], summary, editable, multiline, picker, tones: { value: tone } }]; "bar" draws a number against the largest one,
      * "summary" adds a footer: the sum of numbers, or the share of each badge value; "multiline" edits text in a text area
      */
     @api columns = [];
@@ -303,6 +305,7 @@ export default class KilimDataList extends LightningElement {
                     const control = this.controlOf({ ...column, editable }, value, isButton);
                     const hasWas = !deleted && Boolean(mark.was) && Object.hasOwn(mark.was, column.key);
                     const wasText = hasWas ? this.textOf(column, mark.was[column.key]) || '—' : undefined;
+                    const tone = !isBlank(value) && column.tones && Object.hasOwn(column.tones, value) && column.tones[value];
                     let hasControl = Boolean(control.isInput || control.isTextArea || control.isCheckbox || control.isSelect);
                     const closed =
                         this.editMode === 'click' && hasControl && !added && !control.isCheckbox &&
@@ -341,7 +344,11 @@ export default class KilimDataList extends LightningElement {
                         isTextButton: isButton && !isBadge,
                         variant: column.variants?.[row[column.key]],
                         barStyle: hasControl ? null : barOf(column, row[column.key]),
-                        cellClass: [column.type === 'number' ? 'kilim-number' : isFill ? 'kilim-fill' : '', hasWas && 'kilim-dirty']
+                        cellClass: [
+                            column.type === 'number' ? 'kilim-number' : isFill ? 'kilim-fill' : '',
+                            hasWas && 'kilim-dirty',
+                            tone && `kilim-toned kilim-tone-${toneOf(tone)}`
+                        ]
                             .filter(Boolean)
                             .join(' ')
                     };

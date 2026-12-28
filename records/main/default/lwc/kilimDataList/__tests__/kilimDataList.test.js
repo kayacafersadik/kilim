@@ -569,4 +569,36 @@ describe('c-kilim-data-list', () => {
             expect(element.shadowRoot.activeElement).toBe(cellOf(element, 1).querySelector('button.kilim-cell'));
         });
     });
+
+    describe('toned cells', () => {
+        const columns = [
+            { key: 'name', label: 'Name', tones: { Ada: 'plum' } },
+            { key: 'status', label: 'Status', editable: true, tones: { Paid: 'green', '0': 'stone' } },
+            { key: 'done', label: 'Done', type: 'checkbox', tones: { false: 'madder' } }
+        ];
+        const rows = [
+            { id: 1, name: 'Ada', status: 'Paid', done: false },
+            { id: 2, name: 'Bora', status: 0, done: true },
+            { id: 3, name: 'constructor', status: null }
+        ];
+        const tonesOf = (element, key) =>
+            [...find(element, `tbody tr[data-key="${key}"]`).querySelectorAll('td[role="cell"]')].map(
+                (cell) => [...cell.classList].find((name) => name.startsWith('kilim-tone-'))?.slice('kilim-tone-'.length) || ''
+            );
+
+        it('fills the cells whose value has a tone, editable or not', () => {
+            const element = mount({ columns, rows });
+            expect(tonesOf(element, 1)).toEqual(['plum', 'green', 'madder']);
+            expect(tonesOf(element, 2)).toEqual(['', 'stone', '']);
+            expect(tonesOf(element, 3)).toEqual(['', '', '']);
+            expect(findAll(element, 'td.kilim-toned')).toHaveLength(4);
+        });
+
+        it('follows a new value', async () => {
+            const element = mount({ columns, rows });
+            element.rows = [{ ...rows[0], status: 'Open' }];
+            await Promise.resolve();
+            expect(tonesOf(element, 1)).toEqual(['plum', '', 'madder']);
+        });
+    });
 });
