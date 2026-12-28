@@ -23,6 +23,12 @@ describe('shelf agent recipe', () => {
         folders.forEach((folder) => expect(fs.existsSync(path.join(root, folder))).toBe(true));
     });
 
+    it('installs everything the Turkish labels refer to before deploying them', () => {
+        const deployed = [...recipe().matchAll(/--source-dir (\w+)/g)].map((match) => match[1]);
+        expect(deployed.slice(0, deployed.indexOf('tr'))).toEqual(expect.arrayContaining(['files', 'player', 'shelf', 'ui', 'flow', 'records']));
+        expect(recipe()).toContain('Translation Workbench');
+    });
+
     it('is linked from the shelf documentation', () => {
         expect(read('docs/shelf.md')).toContain('(shelf-recipe.md)');
     });

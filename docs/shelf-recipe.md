@@ -27,10 +27,16 @@ For an agent or an admin adding the file shelf to a record page. Data and access
 
 ## Set up
 
-1. Deploy. `tr` adds the Turkish labels and can be left out.
+1. Deploy.
 
    ```
    sf project deploy start --source-dir files --source-dir player --source-dir shelf --target-org <alias>
+   ```
+
+   Turkish labels are optional and cover the whole library. Enable Translation Workbench and Turkish first, install the other pieces, then deploy `tr`:
+
+   ```
+   sf project deploy start --source-dir ui --source-dir flow --source-dir records --target-org <alias>
    sf project deploy start --source-dir tr --target-org <alias>
    ```
 
