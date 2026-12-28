@@ -522,6 +522,21 @@ describe('c-kilim-related-list', () => {
             expect(JSON.parse(saveRows.mock.calls[0][0].changesJson)).toEqual([{ key: 'new-1', values: { CaseId: '500B' } }]);
         });
 
+        it('closes the search on Save and on Cancel', async () => {
+            saveRows.mockResolvedValue([{ id: 'c1', success: true }]);
+            const element = await loaded(withLookup());
+            await search(element);
+            await choose(element, null);
+            button(element, 'c.Kilim_ListCancel').click();
+            await flush();
+            expect(picker(element)).toBeNull();
+
+            await search(element);
+            await choose(element, null);
+            await save(element);
+            expect(picker(element)).toBeNull();
+        });
+
         it('closes the search when another record is opened', async () => {
             const element = await loaded(withLookup());
             await search(element);

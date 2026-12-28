@@ -348,6 +348,8 @@ export default class KilimRelatedList extends LightningElement {
     }
 
     discard() {
+        this.picking = undefined;
+        this.pendingId = undefined;
         this.drafts = {};
         this.deletions = {};
         this.added = [];
@@ -361,6 +363,8 @@ export default class KilimRelatedList extends LightningElement {
         if (this.busy || !this.dirty) {
             return;
         }
+        this.picking = undefined;
+        this.pendingId = undefined;
         const run = {};
         this.saving = run;
         this.saveError = undefined;
