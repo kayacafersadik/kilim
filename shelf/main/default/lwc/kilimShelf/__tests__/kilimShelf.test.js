@@ -46,6 +46,10 @@ function mount() {
     return element;
 }
 const all = (element, selector) => [...element.shadowRoot.querySelectorAll(selector)];
+const openDetails = async (element) => {
+    element.shadowRoot.querySelector('button.kilim-edit').click();
+    await flush();
+};
 const titles = (element) => all(element, 'button.kilim-title .kilim-name').map((n) => n.textContent);
 // Selects render their options from data, and jsdom needs the value set before the change event.
 function type(element, selector, value) {
@@ -58,6 +62,7 @@ describe('c-kilim-shelf', () => {
     afterEach(() => {
         jest.useRealTimers();
         document.body.innerHTML = '';
+        window.localStorage.clear();
         jest.clearAllMocks();
     });
 
@@ -138,6 +143,7 @@ describe('c-kilim-shelf', () => {
         const element = mount();
         getShelf.emit(shelf());
         await flush();
+        await openDetails(element);
         expect(element.shadowRoot.querySelector('a.kilim-download').getAttribute('href')).toBe(
             '/sfc/servlet.shepherd/document/download/D1'
         );
@@ -279,6 +285,7 @@ describe('c-kilim-shelf', () => {
         const element = mount();
         getShelf.emit(shelf());
         await flush();
+        await openDetails(element);
         const tags = () => element.shadowRoot.querySelector('input[data-field="tags"]');
         tags().value = 'typed';
         tags().dispatchEvent(new CustomEvent('input'));
@@ -339,5 +346,162 @@ describe('c-kilim-shelf', () => {
         await fail(element);
         await wait(60000);
         expect(placeholder(element)).toBe('PDF');
+    });
+
+    const scroller = (element) => element.shadowRoot.querySelector('.kilim-scroll');
+    const shelfStyle = (element) => element.shadowRoot.querySelector('.kilim-shelf').getAttribute('style');
+
+    it.each([
+        [undefined, 480],
+        ['short', 360],
+        ['standard', 480],
+        ['tall', 640],
+        ['constructor', 480]
+    ])('gives the file area the height chosen with size %s', async (size, height) => {
+        const element = mount();
+        element.size = size;
+        getShelf.emit(shelf());
+        await flush();
+        expect(shelfStyle(element)).toContain(`--ks-height:${height}px;`);
+        expect(scroller(element).querySelector('ul.kilim-grid')).not.toBeNull();
+    });
+
+    it('keeps the move and detail fields behind Edit details', async () => {
+        const element = mount();
+        getShelf.emit(shelf());
+        await flush();
+        const toggle = element.shadowRoot.querySelector('button.kilim-edit');
+        expect(toggle.getAttribute('aria-expanded')).toBe('false');
+        expect(element.shadowRoot.querySelector('input[data-field="tags"]')).toBeNull();
+        await openDetails(element);
+        expect(toggle.getAttribute('aria-expanded')).toBe('true');
+        // The preview makes room, so the opened fields are in sight.
+        expect(element.shadowRoot.querySelector('.kilim-detail').className).toContain('kilim-editing');
+        type(element, 'select.kilim-move-one', 'f1');
+        await openDetails(element);
+        await openDetails(element);
+        expect(element.shadowRoot.querySelector('button[data-action="move-one"]').disabled).toBe(true);
+
+        element.recordId = '001000000000002';
+        getShelf.emit(shelf());
+        await flush();
+        expect(element.shadowRoot.querySelector('input[data-field="tags"]')).toBeNull();
+    });
+
+    it('has one tab stop in the grid and moves through it with the arrow keys', async () => {
+        const element = mount();
+        const data = shelf();
+        data.files = [1, 2, 3, 4, 5].map((n) => ({ documentId: `D${n}`, versionId: `V${n}`, title: `File ${n}`, extension: 'png', size: 1 }));
+        getShelf.emit(data);
+        await flush();
+        const tiles = () => all(element, 'button.kilim-title');
+        const stops = () => tiles().map((tile) => tile.tabIndex);
+        expect(stops()).toEqual([0, -1, -1, -1, -1]);
+        expect(all(element, 'input.kilim-check').map((box) => box.tabIndex)).toEqual([0, -1, -1, -1, -1]);
+
+        // Two tiles to a row.
+        tiles().forEach((tile, i) => Object.defineProperty(tile.closest('li'), 'offsetTop', { configurable: true, value: Math.floor(i / 2) * 100 }));
+        const press = async (key) => {
+            const from = tiles().find((tile) => tile.tabIndex === 0);
+            const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+            from.dispatchEvent(event);
+            await flush();
+            return event;
+        };
+        const current = () => element.shadowRoot.activeElement?.dataset.id;
+
+        expect((await press('ArrowRight')).defaultPrevented).toBe(true);
+        expect(current()).toBe('D2');
+        expect(stops()).toEqual([-1, 0, -1, -1, -1]);
+        await press('ArrowDown');
+        expect(current()).toBe('D4');
+        await press('ArrowDown');
+        expect(current()).toBe('D5');
+        await press('Home');
+        expect(current()).toBe('D1');
+        await press('ArrowUp');
+        expect(current()).toBe('D1');
+        await press('End');
+        expect(current()).toBe('D5');
+        expect(element.shadowRoot.querySelector('.kilim-detail h3').textContent).toBe('File 5');
+        expect((await press('a')).defaultPrevented).toBe(false);
+    });
+
+    describe('resizing the preview', () => {
+        const grip = (element) => element.shadowRoot.querySelector('button.kilim-grip');
+        const press = async (element, key) => {
+            const event = new KeyboardEvent('keydown', { key, cancelable: true });
+            grip(element).dispatchEvent(event);
+            await flush();
+            return event;
+        };
+        const pointer = (element, type, clientX, clientY) => grip(element).dispatchEvent(new MouseEvent(type, { clientX, clientY, button: 0 }));
+        const loaded = async () => {
+            const element = mount();
+            getShelf.emit(shelf());
+            await flush();
+            return element;
+        };
+
+        it('widens and heightens with the arrow keys, and the file area follows', async () => {
+            const element = await loaded();
+            expect(shelfStyle(element)).not.toContain('--ks-view');
+            expect((await press(element, 'ArrowRight')).defaultPrevented).toBe(true);
+            expect(shelfStyle(element)).toContain('--ks-view-w:504px;');
+            await press(element, 'ArrowDown');
+            expect(shelfStyle(element)).toContain('--ks-view-h:312px;');
+            expect(shelfStyle(element)).toContain('--ks-height:504px;');
+            expect(element.shadowRoot.querySelector('.kilim-main').className).toContain('kilim-sized');
+        });
+
+        it('follows the pointer while it is held, and stays inside its limits', async () => {
+            const element = await loaded();
+            pointer(element, 'pointerdown', 100, 100);
+            pointer(element, 'pointermove', 150, 140);
+            pointer(element, 'pointerup', 150, 140);
+            pointer(element, 'pointermove', 400, 400);
+            await flush();
+            expect(shelfStyle(element)).toContain('--ks-view-w:530px;--ks-view-h:328px;');
+            pointer(element, 'pointerdown', 0, 0);
+            pointer(element, 'pointermove', -2000, -2000);
+            pointer(element, 'pointerup', -2000, -2000);
+            await flush();
+            expect(shelfStyle(element)).toContain('--ks-view-w:240px;--ks-view-h:96px;');
+        });
+
+        it('remembers the size in this browser until it is reset', async () => {
+            await press(await loaded(), 'ArrowRight');
+            document.body.innerHTML = '';
+            const again = await loaded();
+            expect(shelfStyle(again)).toContain('--ks-view-w:504px;');
+            await press(again, 'Home');
+            expect(shelfStyle(again)).not.toContain('--ks-view');
+            document.body.innerHTML = '';
+            expect(shelfStyle(await loaded())).not.toContain('--ks-view');
+        });
+
+        it('resets on a double click and ignores stored nonsense', async () => {
+            window.localStorage.setItem('kilim-shelf-preview', '{"width":"wide","height":-5}');
+            const element = await loaded();
+            expect(shelfStyle(element)).not.toContain('--ks-view');
+            await press(element, 'ArrowDown');
+            grip(element).dispatchEvent(new MouseEvent('dblclick'));
+            await flush();
+            expect(shelfStyle(element)).not.toContain('--ks-view');
+        });
+
+        it('works when the browser refuses storage', async () => {
+            const read = jest.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+                throw new Error('denied');
+            });
+            const write = jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+                throw new Error('denied');
+            });
+            const element = await loaded();
+            await press(element, 'ArrowRight');
+            expect(shelfStyle(element)).toContain('--ks-view-w:504px;');
+            read.mockRestore();
+            write.mockRestore();
+        });
     });
 });

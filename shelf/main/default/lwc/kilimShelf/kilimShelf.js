@@ -9,8 +9,9 @@ import renameFolder from '@salesforce/apex/KilimShelfController.renameFolder';
 import deleteFolder from '@salesforce/apex/KilimShelfController.deleteFolder';
 import moveFiles from '@salesforce/apex/KilimShelfController.moveFiles';
 import setDetails from '@salesforce/apex/KilimShelfController.setDetails';
-import { KIND_OPTIONS, folderTree, format, formatSize, kindOf, splitTags, visibleFiles } from 'c/kilimFiles';
+import { KIND_OPTIONS, areaHeight, folderTree, format, formatSize, kindOf, splitTags, visibleFiles } from 'c/kilimFiles';
 import { lookStyle, previewUrl } from './shelfLook';
+import { clampSize, loadSize, saveSize } from './previewSize';
 import labelFiles from '@salesforce/label/c.Kilim_Files';
 import labelLoadingFiles from '@salesforce/label/c.Kilim_LoadingFiles';
 import labelSaving from '@salesforce/label/c.Kilim_Saving';
@@ -45,10 +46,17 @@ import labelFileCount from '@salesforce/label/c.Kilim_FileCount';
 import labelOneFile from '@salesforce/label/c.Kilim_ShelfOneFile';
 import labelMove from '@salesforce/label/c.Kilim_ShelfMove';
 import labelOpenPreview from '@salesforce/label/c.Kilim_OpenPreview';
+import labelEditDetails from '@salesforce/label/c.Kilim_ShelfEditDetails';
+import labelResize from '@salesforce/label/c.Kilim_ShelfResize';
 
 const ROOT = '';
 // A rendition is made after the upload; these are the waits before asking for it again.
 const RETRY_DELAYS = [2000, 4000, 8000];
+// One arrow key press on the resize grip, in pixels.
+const STEP = 24;
+// What the detail column holds besides the preview: title, facts and buttons, and the fields when open.
+const UNDER_PREVIEW = 192;
+const UNDER_PREVIEW_EDITING = 304;
 // Kilim dyes, one per top-level folder, repeating.
 const DYES = ['#3c6390', '#1d7a6c', '#8b5283', '#b06a2c', '#b98a1b'];
 
@@ -56,6 +64,8 @@ export default class KilimShelf extends NavigationMixin(LightningElement) {
     /** Record page properties: 'light' (default) or 'dark', and a hex colour. */
     @api theme;
     @api accentColor;
+    /** How high the file area is: 'short', 'standard' (default) or 'tall'. */
+    @api size;
 
     _recordId;
     // Versions whose rendition did not load: drawn placeholders instead.
@@ -76,6 +86,11 @@ export default class KilimShelf extends NavigationMixin(LightningElement) {
     checked = new Set();
     folderName = '';
     busy = false;
+    // Move, category and tags are shown only when asked for.
+    editing = false;
+    // Set once the user drags or keys the grip.
+    viewSize = loadSize();
+    drag;
     // A chosen folder waits for the Move button.
     target;
     targetOne;
@@ -101,7 +116,9 @@ export default class KilimShelf extends NavigationMixin(LightningElement) {
         download: labelDownload,
         moveTo: labelMoveTo,
         openPreview: labelOpenPreview,
-        move: labelMove
+        move: labelMove,
+        editDetails: labelEditDetails,
+        resize: labelResize
     };
 
     @api
@@ -125,6 +142,7 @@ export default class KilimShelf extends NavigationMixin(LightningElement) {
         this.forgetPreviews();
         this.target = undefined;
         this.targetOne = undefined;
+        this.editing = false;
     }
 
     disconnectedCallback() {
@@ -169,14 +187,30 @@ export default class KilimShelf extends NavigationMixin(LightningElement) {
         return this.shelf?.canEdit === true;
     }
     get lookStyle() {
-        return lookStyle(this.theme, this.accentColor);
+        let height = areaHeight(this.size);
+        let view = '';
+        if (this.viewSize) {
+            height = Math.max(height, this.viewSize.height + (this.showEdit ? UNDER_PREVIEW_EDITING : UNDER_PREVIEW));
+            view = `--ks-view-w:${this.viewSize.width}px;--ks-view-h:${this.viewSize.height}px;`;
+        }
+        return `${lookStyle(this.theme, this.accentColor)}${view}--ks-height:${height}px;`;
     }
     get countLabel() {
         const { length } = this.shelf.files;
         return length === 1 ? labelOneFile : format(labelFileCount, length);
     }
     get mainClass() {
-        return this.selected ? 'kilim-main kilim-with-detail' : 'kilim-main';
+        const sized = this.viewSize ? ' kilim-sized' : '';
+        return this.selected ? `kilim-main kilim-with-detail${sized}` : 'kilim-main';
+    }
+    get showEdit() {
+        return this.canEdit && this.editing;
+    }
+    get detailClass() {
+        return this.showEdit ? 'kilim-detail kilim-editing' : 'kilim-detail';
+    }
+    get editExpanded() {
+        return this.editing ? 'true' : 'false';
     }
     get moveDisabled() {
         return this.busy || this.target === undefined;
@@ -223,6 +257,8 @@ export default class KilimShelf extends NavigationMixin(LightningElement) {
             checked: this.checked.has(file.documentId),
             selectLabel: format(labelSelectFile, file.title),
             current: file.documentId === this.selectedId ? 'true' : 'false',
+            // One tab stop for the whole grid; the arrow keys move inside it.
+            tabIndex: file.documentId === this.selectedId ? 0 : -1,
             css: file.documentId === this.selectedId ? 'kilim-tile kilim-selected' : 'kilim-tile'
         }));
     }
@@ -304,6 +340,82 @@ export default class KilimShelf extends NavigationMixin(LightningElement) {
     }
     handleSelect(event) {
         this.select(event.currentTarget.dataset.id);
+    }
+    // Where a drag or a key press starts from: the size on screen, or a usual one before layout.
+    currentSize() {
+        if (this.viewSize) {
+            return this.viewSize;
+        }
+        const width = this.template.querySelector('.kilim-detail')?.getBoundingClientRect().width;
+        const height = this.template.querySelector('.kilim-view')?.getBoundingClientRect().height;
+        return { width: width || 480, height: height || 288 };
+    }
+    resizeTo(width, height) {
+        const main = this.template.querySelector('.kilim-main')?.clientWidth;
+        // The files keep room beside the preview.
+        this.viewSize = clampSize({ width, height }, main ? main - 272 : undefined);
+    }
+    resetSize() {
+        this.viewSize = undefined;
+        saveSize();
+    }
+    handleGripDown(event) {
+        if (event.button) {
+            return;
+        }
+        event.preventDefault();
+        event.target.setPointerCapture?.(event.pointerId);
+        this.drag = { x: event.clientX, y: event.clientY, ...this.currentSize() };
+    }
+    handleGripMove(event) {
+        if (this.drag) {
+            const { x, y, width, height } = this.drag;
+            this.resizeTo(width + event.clientX - x, height + event.clientY - y);
+        }
+    }
+    handleGripUp() {
+        if (this.drag) {
+            this.drag = undefined;
+            saveSize(this.viewSize);
+        }
+    }
+    handleGripKey(event) {
+        const change = { ArrowLeft: [-STEP, 0], ArrowRight: [STEP, 0], ArrowUp: [0, -STEP], ArrowDown: [0, STEP] }[event.key];
+        if (event.key === 'Home') {
+            event.preventDefault();
+            this.resetSize();
+        } else if (change) {
+            event.preventDefault();
+            const { width, height } = this.currentSize();
+            this.resizeTo(width + change[0], height + change[1]);
+            saveSize(this.viewSize);
+        }
+    }
+    handleEditToggle() {
+        this.editing = !this.editing;
+        // A folder chosen before is not shown again, so it is not kept.
+        this.targetOne = undefined;
+    }
+    handleGridKey(event) {
+        const tile = event.currentTarget.closest('li');
+        const tiles = [...tile.parentElement.children];
+        const from = tiles.indexOf(tile);
+        const perRow = tiles.filter((other) => other.offsetTop === tiles[0].offsetTop).length;
+        const to = {
+            ArrowLeft: from - 1,
+            ArrowRight: from + 1,
+            ArrowUp: from - perRow < 0 ? from : from - perRow,
+            ArrowDown: Math.min(from + perRow, tiles.length - 1),
+            Home: 0,
+            End: tiles.length - 1
+        }[event.key];
+        if (to === undefined) {
+            return;
+        }
+        event.preventDefault();
+        const next = tiles[Math.max(0, Math.min(to, tiles.length - 1))].querySelector('button.kilim-title');
+        this.select(next.dataset.id);
+        next.focus();
     }
     handlePreviewError(event) {
         const { version } = event.target.dataset;

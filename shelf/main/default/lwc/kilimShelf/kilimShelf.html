@@ -53,17 +53,20 @@
 
             <div class={mainClass}>
                 <template lwc:if={selected}>
-                    <section class="kilim-detail" aria-label={label.selectedFile}>
-                        <template lwc:if={largePreview}>
-                            <img class="kilim-large" src={largePreview} alt={selected.title} data-version={selected.versionId} onerror={handlePreviewError} />
-                            <button type="button" class="kilim-button" onclick={handleOpenPreview}>{label.openPreview}</button>
-                        </template>
-                        <template lwc:else>
-                            <template lwc:if={largeExtension}>
-                                <span class="kilim-placeholder kilim-large-placeholder">{largeExtension}</span>
+                    <section class={detailClass} aria-label={label.selectedFile}>
+                        <div class="kilim-view">
+                            <template lwc:if={largePreview}>
+                                <img class="kilim-large" src={largePreview} alt={selected.title} data-version={selected.versionId} onerror={handlePreviewError} />
+                                <button type="button" class="kilim-button" onclick={handleOpenPreview}>{label.openPreview}</button>
                             </template>
-                            <c-kilim-player file={selected}></c-kilim-player>
-                        </template>
+                            <template lwc:else>
+                                <template lwc:if={largeExtension}>
+                                    <span class="kilim-placeholder kilim-large-placeholder">{largeExtension}</span>
+                                </template>
+                                <c-kilim-player file={selected}></c-kilim-player>
+                            </template>
+                            <button type="button" class="kilim-grip" aria-label={label.resize} title={label.resize} onpointerdown={handleGripDown} onpointermove={handleGripMove} onpointerup={handleGripUp} onpointercancel={handleGripUp} onkeydown={handleGripKey} ondblclick={resetSize}></button>
+                        </div>
                         <h3>{selected.title}</h3>
                         <p class="kilim-meta">{details.meta}</p>
                         <p class="kilim-tags">
@@ -77,6 +80,11 @@
                         <div class="kilim-tools">
                             <a class="kilim-button kilim-primary kilim-download" href={details.download}>{label.download}</a>
                             <template lwc:if={canEdit}>
+                                <button type="button" class="kilim-button kilim-edit" aria-expanded={editExpanded} onclick={handleEditToggle}>{label.editDetails}</button>
+                            </template>
+                        </div>
+                        <template lwc:if={showEdit}>
+                            <div class="kilim-tools">
                                 <select class="kilim-control kilim-move-one" aria-label={label.moveTo} data-target="targetOne" onchange={handleTarget}>
                                     <option value="choose" selected>{label.moveTo}</option>
                                     <template for:each={moveOptions} for:item="option">
@@ -84,9 +92,7 @@
                                     </template>
                                 </select>
                                 <button type="button" class="kilim-button" data-action="move-one" disabled={moveOneDisabled} onclick={handleMoveOne}>{label.move}</button>
-                            </template>
-                        </div>
-                        <template lwc:if={canEdit}>
+                            </div>
                             <div class="kilim-tools">
                                 <input class="kilim-control" aria-label={label.category} placeholder={label.category} data-field="category" value={category} maxlength="80" oninput={handleDraft} />
                                 <input class="kilim-control" aria-label={label.tags} placeholder={label.tags} data-field="tags" value={tags} maxlength="255" oninput={handleDraft} />
@@ -109,13 +115,14 @@
                             <button type="button" class="kilim-button" data-action="move" disabled={moveDisabled} onclick={handleMove}>{label.move}</button>
                         </div>
                     </template>
+                    <div class="kilim-scroll">
                     <ul class="kilim-grid">
                         <template for:each={files} for:item="file">
                             <li key={file.documentId} class={file.css} draggable="true" data-id={file.documentId} ondragstart={handleDragStart} ondragend={handleDragEnd}>
                                 <template lwc:if={canEdit}>
-                                    <input type="checkbox" class="kilim-check" aria-label={file.selectLabel} data-id={file.documentId} checked={file.checked} onchange={handleCheck} />
+                                    <input type="checkbox" class="kilim-check" tabindex={file.tabIndex} aria-label={file.selectLabel} data-id={file.documentId} checked={file.checked} onchange={handleCheck} />
                                 </template>
-                                <button type="button" class="kilim-title" data-id={file.documentId} aria-current={file.current} onclick={handleSelect}>
+                                <button type="button" class="kilim-title" data-id={file.documentId} aria-current={file.current} tabindex={file.tabIndex} onclick={handleSelect} onkeydown={handleGridKey}>
                                     <span class="kilim-thumb">
                                         <template lwc:if={file.preview}>
                                             <img src={file.preview} alt="" loading="lazy" draggable="false" data-version={file.versionId} onerror={handlePreviewError} />
@@ -130,6 +137,7 @@
                             </li>
                         </template>
                     </ul>
+                    </div>
                     <template lwc:if={shelf.truncated}>
                         <p class="kilim-empty" role="status">{label.shelfTruncated}</p>
                     </template>

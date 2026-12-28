@@ -239,11 +239,25 @@
         <value>{0} files</value>
     </labels>
     <labels>
+        <fullName>Kilim_ShelfEditDetails</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ShelfEditDetails</shortDescription>
+        <value>Edit details</value>
+    </labels>
+    <labels>
         <fullName>Kilim_ShelfMove</fullName>
         <language>en_US</language>
         <protected>false</protected>
         <shortDescription>Kilim ShelfMove</shortDescription>
         <value>Move</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ShelfResize</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ShelfResize</shortDescription>
+        <value>Resize preview: drag or use the arrow keys; double-click or Home resets</value>
     </labels>
     <labels>
         <fullName>Kilim_ShelfOneFile</fullName>

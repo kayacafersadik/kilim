@@ -1,7 +1,7 @@
 import { LightningElement, api, wire } from 'lwc';
 import { refreshApex } from '@salesforce/apex';
 import getFiles from '@salesforce/apex/KilimPlayerController.getFiles';
-import { formatSize } from 'c/kilimFiles';
+import { areaHeight, formatSize } from 'c/kilimFiles';
 import labelPlayer from '@salesforce/label/c.Kilim_Player';
 import labelRefresh from '@salesforce/label/c.Kilim_Refresh';
 import labelLoadingFiles from '@salesforce/label/c.Kilim_LoadingFiles';
@@ -11,6 +11,8 @@ import labelLoadFailed from '@salesforce/label/c.Kilim_LoadFailed';
 
 /** Lists the files of a record and plays the chosen one. */
 export default class KilimRecordPlayer extends LightningElement {
+    /** How high the file list is at most: 'short', 'standard' (default) or 'tall'. */
+    @api size;
     _recordId;
     playlist;
     errorMessage;
@@ -47,6 +49,9 @@ export default class KilimRecordPlayer extends LightningElement {
 
     get loading() {
         return !this.playlist && !this.errorMessage;
+    }
+    get listStyle() {
+        return `--kilim-files-height:${areaHeight(this.size)}px`;
     }
     get files() {
         return this.playlist.files.map((file) => ({

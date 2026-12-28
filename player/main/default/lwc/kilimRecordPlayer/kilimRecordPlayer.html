@@ -13,6 +13,7 @@
                     <h3>{selected.title}</h3>
                     <c-kilim-player file={selected}></c-kilim-player>
                 </template>
+                <div class="kilim-scroll" style={listStyle}>
                 <ul class="kilim-files">
                     <template for:each={files} for:item="file">
                         <li key={file.documentId} class={file.css}>
@@ -22,6 +23,7 @@
                         </li>
                     </template>
                 </ul>
+                </div>
                 <template lwc:if={isEmpty}>
                     <p class="kilim-note">{label.noFilesYet}</p>
                 </template>
