@@ -222,6 +222,10 @@ tbody tr.kilim-extra > td {
 .kilim-cell:hover {
     border-color: var(--kilim-border);
 }
+tbody tr.kilim-added .kilim-cell,
+.kilim-search {
+    border-color: var(--kilim-border);
+}
 .kilim-dirty .kilim-cell {
     background: var(--kilim-saffron-soft);
     color: var(--kilim-saffron-ink);

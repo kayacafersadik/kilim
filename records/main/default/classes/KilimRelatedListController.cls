@@ -42,6 +42,9 @@ public with sharing class KilimRelatedListController {
         @AuraEnabled public Boolean multiline = false;
         @AuraEnabled public Boolean createable = false;
         @AuraEnabled public Boolean required = false;
+        /** For a lookup that can be searched: the object it points to and the field that names its records. */
+        @AuraEnabled public String target;
+        @AuraEnabled public String targetNameField;
         @AuraEnabled public List<Option> options;
     }
 
@@ -123,6 +126,9 @@ public with sharing class KilimRelatedListController {
             Map<String, Object> row = new Map<String, Object>{ 'id' => record.Id };
             for (Schema.DescribeFieldResult field : shown) {
                 row.put(field.getName(), valueIn(record, field, nameFields));
+                if (field.getType() == Schema.DisplayType.REFERENCE) {
+                    row.put(field.getName() + '__id', record.get(field.getName()));
+                }
             }
             listing.rows.add(row);
         }
@@ -193,7 +199,7 @@ public with sharing class KilimRelatedListController {
                 continue;
             }
             try {
-                updates.add(filled(child.getSObjectType().newSObject(id), change.values, child, fields, false));
+                updates.add(filled(child.getSObjectType().newSObject(id), change.values, child, fields, lookup, false));
                 updated.add(result);
             } catch (BadValueException e) {
                 result.message = e.getMessage();
@@ -287,8 +293,17 @@ public with sharing class KilimRelatedListController {
     }
 
     private static Boolean hasEditor(Schema.DescribeFieldResult field) {
+        if (field.getType() == Schema.DisplayType.REFERENCE) {
+            return canSearch(field);
+        }
         // A plain input would show a rich text field's markup, and a dependent picklist needs its controlling value.
         return EDITABLE.contains(field.getType()) && !field.isDependentPicklist() && !field.isHtmlFormatted();
+    }
+
+    /** A record search needs one object to search and a name to show; record types are not searched. */
+    private static Boolean canSearch(Schema.DescribeFieldResult field) {
+        List<Schema.SObjectType> targets = field.getReferenceTo();
+        return targets.size() == 1 && targets[0].getDescribe().getName() != 'RecordType' && relatedNameField(field) != null;
     }
 
     /** Whether a new record cannot be saved without a value the user gives. */
@@ -326,9 +341,13 @@ public with sharing class KilimRelatedListController {
         column.key = field.getName();
         column.label = field.getLabel();
         column.type = typeOf(field.getType());
-        column.editable = canEdit && field.isUpdateable() && hasEditor(field);
+        column.editable = canEdit && field.isUpdateable() && hasEditor(field) && field.getName() != lookup;
         column.createable = field.isCreateable() && hasEditor(field) && field.getName() != lookup;
         column.required = isRequired(field, lookup);
+        if (field.getType() == Schema.DisplayType.REFERENCE && canSearch(field)) {
+            column.target = field.getReferenceTo()[0].getDescribe().getName();
+            column.targetNameField = relatedNameField(field);
+        }
         column.multiline = field.getType() == Schema.DisplayType.TEXTAREA;
         if (field.getType() == Schema.DisplayType.PICKLIST) {
             column.options = new List<Option>();
@@ -360,6 +379,9 @@ public with sharing class KilimRelatedListController {
             }
             when PICKLIST {
                 return 'picklist';
+            }
+            when REFERENCE {
+                return 'reference';
             }
             when else {
                 return 'text';
@@ -463,21 +485,14 @@ public with sharing class KilimRelatedListController {
         Map<String, Object> values, Schema.DescribeSObjectResult child, Map<String, Schema.SObjectField> fields,
         String lookup, Id recordId
     ) {
-        for (String name : values.keySet()) {
-            if (name.equalsIgnoreCase(lookup)) {
-                throw new BadValueException(String.format(
-                    Label.Kilim_ListFieldNotEditable, new List<String>{ fields.get(lookup).getDescribe().getLabel() }
-                ));
-            }
-        }
-        SObject record = filled(child.getSObjectType().newSObject(), values, child, fields, true);
+        SObject record = filled(child.getSObjectType().newSObject(), values, child, fields, lookup, true);
         record.put(lookup, recordId);
         return record;
     }
 
     private static SObject filled(
         SObject record, Map<String, Object> values, Schema.DescribeSObjectResult child,
-        Map<String, Schema.SObjectField> fields, Boolean creating
+        Map<String, Schema.SObjectField> fields, String lookup, Boolean creating
     ) {
         for (String name : values.keySet()) {
             Schema.SObjectField found = fields.get(name);
@@ -485,7 +500,8 @@ public with sharing class KilimRelatedListController {
                 throw new BadValueException(String.format(Label.Kilim_ListNoField, new List<String>{ child.getName(), name }));
             }
             Schema.DescribeFieldResult field = found.getDescribe();
-            if (!(creating ? field.isCreateable() : field.isUpdateable()) || !hasEditor(field)) {
+            // The lookup to the record is not the caller's to give: it decides which list the row is in.
+            if (field.getName() == lookup || !(creating ? field.isCreateable() : field.isUpdateable()) || !hasEditor(field)) {
                 throw new BadValueException(String.format(Label.Kilim_ListFieldNotEditable, new List<String>{ field.getLabel() }));
             }
             record.put(field.getName(), convert(values.get(name), field));
@@ -506,6 +522,17 @@ public with sharing class KilimRelatedListController {
         }
         if (text == '') {
             return null;
+        }
+        if (field.getType() == Schema.DisplayType.REFERENCE) {
+            try {
+                Id id = Id.valueOf(text);
+                if (id.getSobjectType() == field.getReferenceTo()[0]) {
+                    return id;
+                }
+            } catch (StringException e) {
+                throw bad;
+            }
+            throw bad;
         }
         try {
             if (field.getType() == Schema.DisplayType.DATE) {

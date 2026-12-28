@@ -30,7 +30,7 @@
             </div>
             <div class="kilim-body">
                 <c-kilim-data-list
-                    columns={listing.columns}
+                    columns={columns}
                     rows={rows}
                     key-field="id"
                     label={heading}
@@ -38,8 +38,23 @@
                     edit-mode="click"
                     oncellchange={handleCellChange}
                     onrowaction={handleRowAction}
+                    oncelledit={handleCellEdit}
                 ></c-kilim-data-list>
                 <lightning-spinner lwc:if={busy} alternative-text={labels.saving} size="small"></lightning-spinner>
+            </div>
+            <div lwc:if={picking} class="kilim-panel">
+                <lightning-record-picker
+                    key={picking.key}
+                    label={picking.title}
+                    object-api-name={picking.column.target}
+                    display-info={displayInfo}
+                    matching-info={matchingInfo}
+                    value={picking.value}
+                    onchange={handlePick}
+                    onerror={handlePickError}
+                ></lightning-record-picker>
+                <lightning-button label={labels.close} onclick={closePicker}></lightning-button>
+                <p lwc:if={pickError} class="kilim-problem" role="alert">{pickError}</p>
             </div>
             <p lwc:if={saveError} class="kilim-problem" role="alert">{saveError}</p>
         </template>

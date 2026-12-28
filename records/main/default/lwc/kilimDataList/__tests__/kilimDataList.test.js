@@ -521,4 +521,52 @@ describe('c-kilim-data-list', () => {
             expect(cellsOf(element, '1')[1].classList).toContain('kilim-dirty');
         });
     });
+
+    describe('searched cells', () => {
+        const columns = [
+            { key: 'name', label: 'Name' },
+            { key: 'boss', label: 'Boss', type: 'reference', picker: true, editable: true, createable: true }
+        ];
+        const rows = [
+            { id: 1, name: 'Ada', boss: 'Bora' },
+            { id: 2, name: 'Cem', boss: null }
+        ];
+        const cellOf = (element, key) => find(element, `tbody tr[data-key="${key}"]`).querySelectorAll('td')[1];
+
+        it('asks its owner to edit instead of showing a control', () => {
+            const element = mount({ columns, rows, editMode: 'click' });
+            const asked = [];
+            element.addEventListener('celledit', (event) => asked.push(event.detail));
+            const button = cellOf(element, 1).querySelector('button.kilim-cell');
+            expect(button.textContent).toBe('Bora');
+            expect(button.getAttribute('aria-label')).toBe('Edit Boss, Ada: Bora');
+            expect(cellOf(element, 2).querySelector('button.kilim-cell').textContent).toBe('—');
+            button.click();
+            expect(asked).toEqual([{ key: 1, field: 'boss', row: rows[0] }]);
+            expect(cellOf(element, 1).querySelector('input')).toBeNull();
+        });
+
+        it('works on a new row and under it, and not on a deleted one', () => {
+            const element = mount({
+                columns,
+                rows,
+                marks: {
+                    1: { state: 'deleted' },
+                    2: { state: 'added', extra: [{ key: 'case', label: 'Case', type: 'reference', picker: true, createable: true }] }
+                }
+            });
+            expect(cellOf(element, 1).querySelector('button')).toBeNull();
+            expect(cellOf(element, 2).querySelector('button.kilim-cell')).not.toBeNull();
+            const asked = [];
+            element.addEventListener('celledit', (event) => asked.push(event.detail.field));
+            find(element, 'tr.kilim-extra button.kilim-cell').click();
+            expect(asked).toEqual(['case']);
+        });
+
+        it('gives the focus back to a cell when its owner asks', () => {
+            const element = mount({ columns, rows });
+            element.focusCell(1, 'boss');
+            expect(element.shadowRoot.activeElement).toBe(cellOf(element, 1).querySelector('button.kilim-cell'));
+        });
+    });
 });

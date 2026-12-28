@@ -3,7 +3,7 @@ import KilimRelatedList from 'c/kilimRelatedList';
 import getList from '@salesforce/apex/KilimRelatedListController.getList';
 import saveRows from '@salesforce/apex/KilimRelatedListController.saveRows';
 import { refreshApex } from '@salesforce/apex';
-import { notifyRecordUpdateAvailable } from 'lightning/uiRecordApi';
+import { getRecord, notifyRecordUpdateAvailable } from 'lightning/uiRecordApi';
 
 jest.mock(
     '@salesforce/apex/KilimRelatedListController.getList',
@@ -15,8 +15,16 @@ jest.mock(
 );
 jest.mock('@salesforce/apex/KilimRelatedListController.saveRows', () => ({ default: jest.fn() }), { virtual: true });
 jest.mock('@salesforce/apex', () => ({ refreshApex: jest.fn(() => Promise.resolve()) }), { virtual: true });
-jest.mock('lightning/uiRecordApi', () => ({ notifyRecordUpdateAvailable: jest.fn(() => Promise.resolve()) }), { virtual: true });
+jest.mock(
+    'lightning/uiRecordApi',
+    () => {
+        const { createTestWireAdapter } = require('@salesforce/sfdx-lwc-jest');
+        return { getRecord: createTestWireAdapter(jest.fn()), notifyRecordUpdateAvailable: jest.fn(() => Promise.resolve()) };
+    },
+    { virtual: true }
+);
 jest.mock('@salesforce/label/c.Kilim_ListAddBlocked', () => ({ default: 'Blocked by {0}' }), { virtual: true });
+jest.mock('@salesforce/label/c.Kilim_ListPickFor', () => ({ default: '{0} for {1}' }), { virtual: true });
 jest.mock('@salesforce/label/c.Kilim_ListNoEdit', () => ({ default: 'You cannot edit {0}.' }), { virtual: true });
 jest.mock('@salesforce/label/c.Kilim_ListTruncated', () => ({ default: 'Only {0}.' }), { virtual: true });
 
@@ -431,6 +439,96 @@ describe('c-kilim-related-list', () => {
         it('is left out of a list that can only be read', async () => {
             const element = await loaded(listing({ canEdit: false }));
             expect(find(element, '.kilim-trail')).toBeNull();
+        });
+    });
+
+    describe('lookups', () => {
+        const lookup = { key: 'CaseId', label: 'Case', type: 'reference', editable: true, createable: true, target: 'Case', targetNameField: 'CaseNumber' };
+        const withLookup = () =>
+            listing({
+                canCreate: true,
+                columns: [...listing().columns, lookup],
+                rows: [{ id: 'c1', LastName: 'Ada', CaseId: '0001', CaseId__id: '500A' }]
+            });
+        const picker = (element) => find(element, 'lightning-record-picker');
+        async function search(element, key = 'c1') {
+            const row = table(element).rows.find((item) => item.id === key);
+            table(element).dispatchEvent(new CustomEvent('celledit', { detail: { key, field: 'CaseId', row } }));
+            await flush();
+        }
+        async function choose(element, recordId, name) {
+            picker(element).dispatchEvent(new CustomEvent('change', { detail: { recordId } }));
+            await flush();
+            if (recordId) {
+                getRecord.emit({ data: { id: recordId, fields: { CaseNumber: { value: name } } } });
+                await flush();
+            }
+        }
+
+        it('opens a record search under the table', async () => {
+            const element = await loaded(withLookup());
+            expect(table(element).columns[2].picker).toBe(true);
+            expect(picker(element)).toBeNull();
+            await search(element);
+            expect(picker(element).objectApiName).toBe('Case');
+            expect(picker(element).value).toBe('500A');
+            expect(picker(element).displayInfo).toEqual({ primaryField: 'CaseNumber' });
+            expect(picker(element).matchingInfo).toEqual({ primaryField: { fieldPath: 'CaseNumber' } });
+            expect(picker(element).label).toBe('Case for Ada');
+            button(element, 'c.Kilim_ListClose').click();
+            await flush();
+            expect(picker(element)).toBeNull();
+        });
+
+        it('keeps the chosen record as a change shown by name, and sends its id', async () => {
+            saveRows.mockResolvedValue([{ id: 'c1', success: true }]);
+            const element = await loaded(withLookup());
+            await search(element);
+            await choose(element, '500B', '0002');
+
+            expect(picker(element)).toBeNull();
+            expect(valueOf(element, 'c1', 'CaseId')).toBe('0002');
+            expect(table(element).marks.c1.was).toEqual({ CaseId: '0001' });
+            await save(element);
+            expect(JSON.parse(saveRows.mock.calls[0][0].changesJson)).toEqual([{ id: 'c1', values: { CaseId: '500B' } }]);
+            expect(button(element, 'c.Kilim_ListSave')).toBeUndefined();
+        });
+
+        it('drops the change when the saved record is chosen again or the cell is restored', async () => {
+            const element = await loaded(withLookup());
+            await search(element);
+            await choose(element, '500B', '0002');
+            await search(element);
+            await choose(element, '500A', '0001');
+            expect(button(element, 'c.Kilim_ListSave')).toBeUndefined();
+
+            await search(element);
+            await choose(element, null);
+            expect(valueOf(element, 'c1', 'CaseId')).toBeNull();
+            table(element).dispatchEvent(new CustomEvent('rowaction', { detail: { key: 'c1', name: 'revert', field: 'CaseId' } }));
+            await flush();
+            expect(table(element).rows[0]).toEqual(withLookup().rows[0]);
+        });
+
+        it('fills a lookup of a new row', async () => {
+            saveRows.mockResolvedValue([{ key: 'new-1', id: 'c9', success: true }]);
+            const element = await loaded(withLookup(), { allowAdd: true });
+            button(element, 'c.Kilim_ListAdd').click();
+            await flush();
+            await search(element, 'new-1');
+            await choose(element, '500B', '0002');
+            expect(valueOf(element, 'new-1', 'CaseId')).toBe('0002');
+            await save(element);
+            expect(JSON.parse(saveRows.mock.calls[0][0].changesJson)).toEqual([{ key: 'new-1', values: { CaseId: '500B' } }]);
+        });
+
+        it('closes the search when another record is opened', async () => {
+            const element = await loaded(withLookup());
+            await search(element);
+            element.recordId = '001000000000002';
+            getList.emit(withLookup());
+            await flush();
+            expect(picker(element)).toBeNull();
         });
     });
 });

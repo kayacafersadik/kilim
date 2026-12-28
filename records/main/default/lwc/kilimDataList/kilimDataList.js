@@ -57,6 +57,8 @@ function format(value, type) {
  * columns marked "createable", and asks for its "extra" columns in a line under it; they fire "cellchange" too.
  * With editMode "click" a cell shows its value as a button that opens the control; Enter, Escape or leaving the
  * control closes it. Checkboxes and the cells of an "added" row are always open.
+ * A column with "picker" has no control of its own: its editable cell is a button that fires "celledit" { key, field,
+ * row }, and the owner edits the value elsewhere. focusCell(key, field) gives the focus back to it.
  *
  * A row is identified by its keyField, else its Id, else its position.
  * Selecting one row or all rows changes only the rows in "rows". A selection of a row that is not there
@@ -127,6 +129,9 @@ export default class KilimDataList extends LightningElement {
     controlOf(column, value, isButton) {
         if (isButton || column.type === 'badge') {
             return {};
+        }
+        if (column.picker) {
+            return column.editable ? { isSearch: true } : {};
         }
         if (!column.editable) {
             // A read-only checkbox still looks like one.
@@ -271,7 +276,9 @@ export default class KilimDataList extends LightningElement {
                     key: column.key,
                     label: column.label,
                     required: column.required ? 'true' : null,
-                    pickName: `${column.label}, ${name}`
+                    pickName: `${column.label}, ${name}`,
+                    searchText: control.isSearch ? this.textOf(column, row[column.key]) || '—' : undefined,
+                    searchName: control.isSearch ? this.editName(column, name, this.textOf(column, row[column.key])) : null
                 };
             });
             return {
@@ -307,11 +314,11 @@ export default class KilimDataList extends LightningElement {
                     }
                     return {
                         ...control,
-                        isPlain: !hasControl && !closed && !isBadge && !isButton,
+                        isPlain: !hasControl && !closed && !control.isSearch && !isBadge && !isButton,
+                        searchText: control.isSearch ? text || '—' : undefined,
+                        searchName: control.isSearch ? this.editName(column, name, text) : null,
                         closedText: closed ? text || '—' : undefined,
-                        editName: closed
-                            ? labelEditCell.replace('{0}', () => `${column.label}, ${name}`).replace('{1}', () => text || '—')
-                            : null,
+                        editName: closed ? this.editName(column, name, text) : null,
                         key: column.key,
                         label: column.label,
                         text: isButton && text === '' ? '—' : text,
@@ -407,6 +414,24 @@ export default class KilimDataList extends LightningElement {
     columnOf(rowKey, field) {
         const extra = this.marks?.[rowKey]?.extra || [];
         return [...this.columns, ...extra].find((candidate) => String(candidate.key) === field);
+    }
+
+    editName(column, rowName, text) {
+        return labelEditCell.replace('{0}', () => `${column.label}, ${rowName}`).replace('{1}', () => text || '—');
+    }
+
+    @api
+    focusCell(key, field) {
+        [...this.template.querySelectorAll('button.kilim-cell')]
+            .find((node) => node.dataset.key === String(key) && node.dataset.field === field)
+            ?.focus();
+    }
+
+    handleSearch(event) {
+        event.stopPropagation();
+        const { key, field } = event.currentTarget.dataset;
+        const item = this.keyedRows.find((keyed) => String(keyed.key) === key);
+        this.dispatchEvent(new CustomEvent('celledit', { detail: { key: item.key, field, row: { ...item.row } } }));
     }
 
     handleOpen(event) {

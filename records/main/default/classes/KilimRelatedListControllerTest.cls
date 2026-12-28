@@ -479,12 +479,14 @@ private class KilimRelatedListControllerTest {
 
     @IsTest
     static void blocksAddingWhenARequiredFieldCannotBeEdited() {
-        Id deal = [SELECT Id FROM Opportunity].Id;
+        insert new ContentVersion(Title = 'Note', PathOnClient = 'note.txt', VersionData = Blob.valueOf('note'));
+        Id document = [SELECT ContentDocumentId FROM ContentVersion WHERE Title = 'Note'].ContentDocumentId;
+        // LinkedEntityId is required and points to many objects, so there is no search to offer for it.
         KilimRelatedListController.Listing listing = KilimRelatedListController.getList(
-            deal, 'OpportunityContactRole', 'OpportunityId', new List<String>{ 'Role' }, 10
+            document, 'ContentDocumentLink', 'ContentDocumentId', new List<String>{ 'ShareType' }, 10
         );
         Assert.isFalse(listing.canCreate);
-        Assert.areEqual(Schema.OpportunityContactRole.ContactId.getDescribe().getLabel(), listing.addBlockedBy);
+        Assert.areEqual(Schema.ContentDocumentLink.LinkedEntityId.getDescribe().getLabel(), listing.addBlockedBy);
     }
 
     @IsTest
@@ -524,5 +526,50 @@ private class KilimRelatedListControllerTest {
                 Assert.isTrue(e.getMessage().contains('could not be read'), e.getMessage());
             }
         }
+    }
+
+    @IsTest
+    static void offersASearchForALookupToOneObject() {
+        Id ada = contactNamed('Ada').Id;
+        Id bora = contactNamed('Bora').Id;
+        update new Contact(Id = ada, ReportsToId = bora);
+
+        KilimRelatedListController.Listing listing = contacts(new List<String>{ 'LastName', 'ReportsToId', 'AccountId' }, 10);
+        KilimRelatedListController.Column reportsTo = columnsOf(listing).get('ReportsToId');
+        Assert.areEqual('reference', reportsTo.type);
+        Assert.isTrue(reportsTo.editable);
+        Assert.areEqual('Contact', reportsTo.target);
+        Assert.areEqual('Name', reportsTo.targetNameField);
+        Assert.areEqual('Bora', rowNamed(listing, 'Ada').get('ReportsToId'), 'shown by name');
+        Assert.areEqual(bora, rowNamed(listing, 'Ada').get('ReportsToId__id'));
+        Assert.isFalse(columnsOf(listing).get('AccountId').editable, 'the lookup to the record');
+
+        insert new Case(AccountId = accountId());
+        listing = KilimRelatedListController.getList(accountId(), 'Case', 'AccountId', new List<String>{ 'OwnerId' }, 10);
+        Assert.isFalse(columnsOf(listing).get('OwnerId').editable, 'points to several objects');
+        Assert.isNull(columnsOf(listing).get('OwnerId').target);
+    }
+
+    @IsTest
+    static void savesALookupAndRefusesAnotherObjectOrTheListsOwnLookup() {
+        Id ada = contactNamed('Ada').Id;
+        Id bora = contactNamed('Bora').Id;
+        Id other = [SELECT Id FROM Account WHERE Name = 'Other Account'].Id;
+
+        KilimRelatedListController.Result result = save(new List<Map<String, Object>>{
+            change(ada, new Map<String, Object>{ 'ReportsToId' => bora })
+        })[0];
+        Assert.isTrue(result.success, '' + result.message);
+        Assert.areEqual(bora, [SELECT ReportsToId FROM Contact WHERE Id = :ada].ReportsToId);
+
+        for (Map<String, Object> values : new List<Map<String, Object>>{
+            new Map<String, Object>{ 'ReportsToId' => other },
+            new Map<String, Object>{ 'ReportsToId' => 'Bora' },
+            new Map<String, Object>{ 'accountid' => other }
+        }) {
+            result = save(new List<Map<String, Object>>{ change(ada, values) })[0];
+            Assert.isFalse(result.success, JSON.serialize(values));
+        }
+        Assert.areEqual(accountId(), contactNamed('Ada').AccountId, 'still a child');
     }
 }

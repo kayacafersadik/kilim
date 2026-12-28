@@ -118,6 +118,15 @@
                                     data-field={cell.key}
                                     onclick={handleOpen}
                                 >{cell.closedText}</button>
+                                <button
+                                    lwc:elseif={cell.isSearch}
+                                    type="button"
+                                    class="kilim-cell"
+                                    aria-label={cell.searchName}
+                                    data-key={row.key}
+                                    data-field={cell.key}
+                                    onclick={handleSearch}
+                                >{cell.searchText}</button>
                                 <c-kilim-badge lwc:elseif={cell.isBadge} label={cell.text} variant={cell.variant}></c-kilim-badge>
                                 <button lwc:elseif={cell.isBadgeButton} type="button" class="kilim-open">
                                     <c-kilim-badge label={cell.text} variant={cell.variant}></c-kilim-badge>
@@ -196,6 +205,15 @@
                                                 <option key={option.value} value={option.value} selected={option.selected}>{option.label}</option>
                                             </template>
                                         </select>
+                                        <button
+                                            lwc:elseif={cell.isSearch}
+                                            type="button"
+                                            class="kilim-cell kilim-search"
+                                            aria-label={cell.searchName}
+                                            data-key={row.key}
+                                            data-field={cell.key}
+                                            onclick={handleSearch}
+                                        >{cell.searchText}</button>
                                     </label>
                                 </template>
                             </div>
