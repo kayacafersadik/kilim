@@ -42,6 +42,8 @@ import labelDeleteFolderBody from '@salesforce/label/c.Kilim_DeleteFolderBody';
 import labelDownload from '@salesforce/label/c.Kilim_Download';
 import labelMoveTo from '@salesforce/label/c.Kilim_ShelfMoveTo';
 import labelFileCount from '@salesforce/label/c.Kilim_FileCount';
+import labelOneFile from '@salesforce/label/c.Kilim_ShelfOneFile';
+import labelMove from '@salesforce/label/c.Kilim_ShelfMove';
 import labelOpenPreview from '@salesforce/label/c.Kilim_OpenPreview';
 
 const ROOT = '';
@@ -68,6 +70,9 @@ export default class KilimShelf extends NavigationMixin(LightningElement) {
     checked = new Set();
     folderName = '';
     busy = false;
+    // A chosen folder waits for the Move button.
+    target;
+    targetOne;
 
     label = {
         files: labelFiles,
@@ -89,7 +94,8 @@ export default class KilimShelf extends NavigationMixin(LightningElement) {
         uploadFiles: labelUploadFiles,
         download: labelDownload,
         moveTo: labelMoveTo,
-        openPreview: labelOpenPreview
+        openPreview: labelOpenPreview,
+        move: labelMove
     };
 
     @api
@@ -111,6 +117,8 @@ export default class KilimShelf extends NavigationMixin(LightningElement) {
         this.category = '';
         this.tags = '';
         this.failed = new Set();
+        this.target = undefined;
+        this.targetOne = undefined;
     }
 
     @wire(getShelf, { recordId: '$recordId' })
@@ -140,7 +148,17 @@ export default class KilimShelf extends NavigationMixin(LightningElement) {
         return lookStyle(this.theme, this.accentColor);
     }
     get countLabel() {
-        return format(labelFileCount, this.shelf.files.length);
+        const { length } = this.shelf.files;
+        return length === 1 ? labelOneFile : format(labelFileCount, length);
+    }
+    get mainClass() {
+        return this.selected ? 'kilim-main kilim-with-detail' : 'kilim-main';
+    }
+    get moveDisabled() {
+        return this.busy || this.target === undefined;
+    }
+    get moveOneDisabled() {
+        return this.busy || this.targetOne === undefined;
     }
     get kindOptions() {
         return KIND_OPTIONS.map((option) => ({ ...option, selected: option.value === this.kind }));
@@ -232,6 +250,7 @@ export default class KilimShelf extends NavigationMixin(LightningElement) {
     }
     select(documentId) {
         this.selectedId = documentId;
+        this.targetOne = undefined;
         this.category = this.selected?.category || '';
         this.tags = this.selected?.tags || '';
     }
@@ -298,20 +317,25 @@ export default class KilimShelf extends NavigationMixin(LightningElement) {
             this.dragged = undefined;
         }
     }
-    handleMove(event) {
-        this.moveFrom(event, [...this.checked]);
-    }
-    handleMoveOne(event) {
-        this.moveFrom(event, [this.selectedId]);
-    }
-    moveFrom(event, documentIds) {
+    // A closed select fires change on every arrow key in some browsers, so choosing does not move.
+    handleTarget(event) {
         const { value } = event.target;
-        // Cleared so that the same folder can be chosen again after a failure.
-        event.target.value = 'choose';
-        this.move(documentIds, value || null);
+        this[event.target.dataset.target] = value === 'choose' ? undefined : value;
+    }
+    handleMove() {
+        const folderId = this.target || null;
+        this.target = undefined;
+        return this.move([...this.checked], folderId);
+    }
+    handleMoveOne() {
+        const folderId = this.targetOne || null;
+        this.targetOne = undefined;
+        const select = this.template.querySelector('select.kilim-move-one');
+        select.value = 'choose';
+        return this.move([this.selectedId], folderId);
     }
     move(documentIds, folderId) {
-        return this.save(async () => {
+        return this.run(async () => {
             await moveFiles({ recordId: this.recordId, documentIds, folderId });
             this.checked = new Set();
         });
@@ -321,13 +345,13 @@ export default class KilimShelf extends NavigationMixin(LightningElement) {
         this.folderName = event.target.value;
     }
     handleCreate() {
-        return this.save(async () => {
+        return this.run(async () => {
             await createFolder({ recordId: this.recordId, name: this.folderName, parentId: this.folderId });
             this.folderName = '';
         });
     }
     handleRename() {
-        return this.save(async () => {
+        return this.run(async () => {
             await renameFolder({ recordId: this.recordId, folderId: this.folderId, name: this.folderName });
             this.folderName = '';
         });
@@ -339,11 +363,11 @@ export default class KilimShelf extends NavigationMixin(LightningElement) {
             theme: 'warning'
         });
         if (confirmed) {
-            await this.save(() => deleteFolder({ recordId: this.recordId, folderId: this.folderId }));
+            await this.run(() => deleteFolder({ recordId: this.recordId, folderId: this.folderId }));
         }
     }
     handleDetails() {
-        return this.save(() =>
+        return this.run(() =>
             setDetails({
                 recordId: this.recordId,
                 documentId: this.selectedId,
@@ -364,6 +388,10 @@ export default class KilimShelf extends NavigationMixin(LightningElement) {
         });
     }
 
+    // The user's own actions wait for each other; an upload that just finished is always filed.
+    run(action) {
+        return this.busy ? undefined : this.save(action);
+    }
     async save(action) {
         this.busy = true;
         try {

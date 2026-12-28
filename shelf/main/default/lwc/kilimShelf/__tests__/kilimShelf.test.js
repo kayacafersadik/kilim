@@ -125,6 +125,10 @@ describe('c-kilim-shelf', () => {
         );
         type(element, 'select.kilim-move-one', 'f1');
         await flush();
+        // Arrow keys fire change on a closed select: choosing alone must not move.
+        expect(moveFiles).not.toHaveBeenCalled();
+        element.shadowRoot.querySelector('button[data-action="move-one"]').click();
+        await flush();
         expect(moveFiles).toHaveBeenCalledWith({
             recordId: '001000000000001',
             documentIds: ['D1'],
@@ -163,6 +167,9 @@ describe('c-kilim-shelf', () => {
 
         type(element, 'select.kilim-move', 'f1');
         await flush();
+        expect(moveFiles).not.toHaveBeenCalled();
+        element.shadowRoot.querySelector('button[data-action="move"]').click();
+        await flush();
 
         expect(moveFiles).toHaveBeenCalledWith({
             recordId: '001000000000001',
@@ -184,6 +191,37 @@ describe('c-kilim-shelf', () => {
             documentIds: ['D1'],
             folderId: 'f1'
         });
+    });
+
+    it('does not repeat an action while the first is still saving', async () => {
+        let done;
+        createFolder.mockReturnValue(new Promise((resolve) => (done = resolve)));
+        const element = mount();
+        getShelf.emit(shelf());
+        await flush();
+        const create = element.shadowRoot.querySelector('button[data-action="create"]');
+        create.click();
+        create.click();
+        await flush();
+        expect(createFolder).toHaveBeenCalledTimes(1);
+        expect(create.disabled).toBe(true);
+        done();
+        await flush();
+    });
+
+    it('words one file as one, and uses one column when nothing is selected', async () => {
+        const element = mount();
+        const data = shelf();
+        data.files = data.files.slice(0, 1);
+        getShelf.emit(data);
+        await flush();
+        const root = () => element.shadowRoot;
+        expect(root().querySelector('.kilim-total').textContent).toBe('c.Kilim_ShelfOneFile');
+        expect(root().querySelector('.kilim-main').classList).toContain('kilim-with-detail');
+
+        type(element, 'input[type="search"]', 'nothing like this');
+        await flush();
+        expect(root().querySelector('.kilim-main').classList).not.toContain('kilim-with-detail');
     });
 
     it('shows a toast when saving fails', async () => {

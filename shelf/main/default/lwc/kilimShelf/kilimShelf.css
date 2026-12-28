@@ -172,6 +172,14 @@ ul {
     padding: 4px;
     cursor: pointer;
 }
+/* The tile is paint-contained, so its focus ring is drawn inside. */
+.kilim-title:focus-visible {
+    outline-offset: -4px;
+}
+.kilim-button:disabled {
+    opacity: 0.55;
+    cursor: default;
+}
 .kilim-selected .kilim-title {
     border-color: var(--ks-accent-ink);
     background: var(--ks-accent-soft);
@@ -221,7 +229,12 @@ ul {
     text-align: center;
 }
 .kilim-saving {
+    position: absolute;
+    top: 4px;
+    right: 16px;
+    padding: 0;
     color: var(--ks-weak);
+    font-size: 0.8rem;
 }
 .kilim-error {
     color: var(--ks-accent-ink);
@@ -229,7 +242,7 @@ ul {
 }
 /* Wide regions: the large preview beside the grid. Measured on the component, not the screen. */
 @container (min-width: 44rem) {
-    .kilim-main {
+    .kilim-main.kilim-with-detail {
         grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
     }
 }

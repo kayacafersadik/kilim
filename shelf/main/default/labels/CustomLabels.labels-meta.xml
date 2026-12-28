@@ -238,4 +238,18 @@
         <shortDescription>Kilim FileCount</shortDescription>
         <value>{0} files</value>
     </labels>
+    <labels>
+        <fullName>Kilim_ShelfMove</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ShelfMove</shortDescription>
+        <value>Move</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ShelfOneFile</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ShelfOneFile</shortDescription>
+        <value>1 file</value>
+    </labels>
 </CustomLabels>

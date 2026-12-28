@@ -456,4 +456,12 @@
         <label>{0} dosya</label>
         <name>Kilim_FileCount</name>
     </customLabels>
+    <customLabels>
+        <label>Taşı</label>
+        <name>Kilim_ShelfMove</name>
+    </customLabels>
+    <customLabels>
+        <label>1 dosya</label>
+        <name>Kilim_ShelfOneFile</name>
+    </customLabels>
 </Translations>

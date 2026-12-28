@@ -43,15 +43,15 @@
             <template lwc:if={canEdit}>
                 <div class="kilim-tools">
                     <input class="kilim-control" aria-label={label.folderName} placeholder={label.folderName} value={folderName} maxlength="80" oninput={handleFolderName} />
-                    <button type="button" class="kilim-button" data-action="create" onclick={handleCreate}>{label.newFolder}</button>
+                    <button type="button" class="kilim-button" data-action="create" disabled={busy} onclick={handleCreate}>{label.newFolder}</button>
                     <template lwc:if={inFolder}>
-                        <button type="button" class="kilim-button" onclick={handleRename}>{label.rename}</button>
-                        <button type="button" class="kilim-button kilim-danger" onclick={handleDeleteFolder}>{label.deleteFolder}</button>
+                        <button type="button" class="kilim-button" disabled={busy} onclick={handleRename}>{label.rename}</button>
+                        <button type="button" class="kilim-button kilim-danger" disabled={busy} onclick={handleDeleteFolder}>{label.deleteFolder}</button>
                     </template>
                 </div>
             </template>
 
-            <div class="kilim-main">
+            <div class={mainClass}>
                 <template lwc:if={selected}>
                     <section class="kilim-detail" aria-label={label.selectedFile}>
                         <template lwc:if={largePreview}>
@@ -74,19 +74,20 @@
                         <div class="kilim-tools">
                             <a class="kilim-button kilim-primary kilim-download" href={details.download}>{label.download}</a>
                             <template lwc:if={canEdit}>
-                                <select class="kilim-control kilim-move-one" aria-label={label.moveTo} onchange={handleMoveOne}>
+                                <select class="kilim-control kilim-move-one" aria-label={label.moveTo} data-target="targetOne" onchange={handleTarget}>
                                     <option value="choose" selected>{label.moveTo}</option>
                                     <template for:each={moveOptions} for:item="option">
                                         <option key={option.value} value={option.value}>{option.label}</option>
                                     </template>
                                 </select>
+                                <button type="button" class="kilim-button" data-action="move-one" disabled={moveOneDisabled} onclick={handleMoveOne}>{label.move}</button>
                             </template>
                         </div>
                         <template lwc:if={canEdit}>
                             <div class="kilim-tools">
                                 <input class="kilim-control" aria-label={label.category} placeholder={label.category} data-field="category" value={category} maxlength="80" oninput={handleDraft} />
                                 <input class="kilim-control" aria-label={label.tags} placeholder={label.tags} data-field="tags" value={tags} maxlength="255" oninput={handleDraft} />
-                                <button type="button" class="kilim-button" data-action="details" onclick={handleDetails}>{label.saveDetails}</button>
+                                <button type="button" class="kilim-button" data-action="details" disabled={busy} onclick={handleDetails}>{label.saveDetails}</button>
                             </div>
                         </template>
                     </section>
@@ -94,15 +95,16 @@
 
                 <div class="kilim-list">
                     <template lwc:if={showMove}>
-                        <label class="kilim-tools">
+                        <div class="kilim-tools">
                             <span>{checkedLabel}</span>
-                            <select class="kilim-control kilim-move" onchange={handleMove}>
+                            <select class="kilim-control kilim-move" data-target="target" aria-label={checkedLabel} onchange={handleTarget}>
                                 <option value="choose" selected>{label.moveTo}</option>
                                 <template for:each={moveOptions} for:item="option">
                                     <option key={option.value} value={option.value}>{option.label}</option>
                                 </template>
                             </select>
-                        </label>
+                            <button type="button" class="kilim-button" data-action="move" disabled={moveDisabled} onclick={handleMove}>{label.move}</button>
+                        </div>
                     </template>
                     <ul class="kilim-grid">
                         <template for:each={files} for:item="file">
