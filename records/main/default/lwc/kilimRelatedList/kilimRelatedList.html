@@ -16,18 +16,13 @@
                     rows={rows}
                     key-field="id"
                     label={heading}
+                    marks={marks}
                     oncellchange={handleCellChange}
+                    onrowaction={handleRowAction}
                 ></c-kilim-data-list>
                 <lightning-spinner lwc:if={busy} alternative-text={labels.saving} size="small"></lightning-spinner>
             </div>
-            <div lwc:if={hasProblem} class="kilim-problem" role="alert">
-                <p lwc:if={saveError}>{saveError}</p>
-                <ul>
-                    <template for:each={failedRows} for:item="row">
-                        <li key={row.id}>{row.text}</li>
-                    </template>
-                </ul>
-            </div>
+            <p lwc:if={saveError} class="kilim-problem" role="alert">{saveError}</p>
             <div lwc:if={dirty} class="kilim-savebar">
                 <span role="status">{changedText}</span>
                 <lightning-button label={labels.cancel} disabled={busy} onclick={discard}></lightning-button>

@@ -19,6 +19,9 @@
                             </button>
                         </th>
                     </template>
+                    <th lwc:if={hasActions} role="columnheader" class="kilim-actions">
+                        <span class="kilim-sr-only">{labels.rowActions}</span>
+                    </th>
                 </tr>
             </thead>
             <tbody role="rowgroup">
@@ -102,8 +105,35 @@
                                 <button lwc:elseif={cell.isTextButton} type="button" class="kilim-open" aria-label={cell.openName}>{cell.text}</button>
                                 <span lwc:else class="kilim-text">{cell.text}</span>
                                 <span lwc:if={cell.barStyle} class="kilim-bar" style={cell.barStyle} aria-hidden="true"></span>
+                                <button
+                                    lwc:if={cell.hasWas}
+                                    type="button"
+                                    class="kilim-was"
+                                    aria-label={cell.wasName}
+                                    title={cell.wasName}
+                                    data-key={row.key}
+                                    data-field={cell.key}
+                                    data-name="revert"
+                                    onclick={handleAction}
+                                ><s>{cell.wasText}</s></button>
                             </td>
                         </template>
+                        <td lwc:if={hasActions} role="cell" class="kilim-actions" onclick={stop}>
+                            <template for:each={row.actions} for:item="action">
+                                <button
+                                    key={action.name}
+                                    type="button"
+                                    class="kilim-action"
+                                    aria-label={action.pickName}
+                                    data-key={row.key}
+                                    data-name={action.name}
+                                    onclick={handleAction}
+                                >{action.label}</button>
+                            </template>
+                        </td>
+                    </tr>
+                    <tr lwc:if={row.message} key={row.messageKey} role="row" class="kilim-message">
+                        <td role="cell" colspan={columnCount}><span role="alert">{row.message}</span></td>
                     </tr>
                 </template>
             </tbody>

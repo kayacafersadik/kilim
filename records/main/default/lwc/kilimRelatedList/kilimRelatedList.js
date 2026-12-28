@@ -13,6 +13,8 @@ import labelSave from '@salesforce/label/c.Kilim_ListSave';
 import labelCancel from '@salesforce/label/c.Kilim_ListCancel';
 import labelSaving from '@salesforce/label/c.Kilim_ListSaving';
 import labelSaveFailed from '@salesforce/label/c.Kilim_ListSaveFailed';
+import labelDelete from '@salesforce/label/c.Kilim_ListDelete';
+import labelUndo from '@salesforce/label/c.Kilim_ListUndo';
 
 const fill = (label, value) => label.replace('{0}', () => value);
 const without = (object, key) => Object.fromEntries(Object.entries(object).filter(([name]) => name !== key));
@@ -32,6 +34,8 @@ export default class KilimRelatedList extends LightningElement {
     /** API name of the lookup on the child object that points to this record, such as AccountId */
     @api relationshipField;
     @api maxRows = 50;
+    /** Offers to delete rows, to a user who may. */
+    @api allowDelete = false;
 
     _recordId;
     _fields;
@@ -41,6 +45,8 @@ export default class KilimRelatedList extends LightningElement {
     wiredList;
     /** { rowId: { field: value } } */
     drafts = {};
+    /** { rowId: true }: rows to delete on Save */
+    deletions = {};
     /** { rowId: message } */
     failures = {};
     saveError;
@@ -118,7 +124,7 @@ export default class KilimRelatedList extends LightningElement {
         return this.listing.rows.map((row) => ({ ...row, ...this.drafts[row.id] }));
     }
     get changedCount() {
-        return Object.keys(this.drafts).length;
+        return new Set([...Object.keys(this.drafts), ...Object.keys(this.deletions)]).size;
     }
     get dirty() {
         return this.changedCount > 0;
@@ -129,15 +135,44 @@ export default class KilimRelatedList extends LightningElement {
     get busy() {
         return Boolean(this.saving);
     }
-    get failedRows() {
-        const [first] = this.listing.columns;
-        return Object.entries(this.failures).map(([id, message]) => {
-            const row = this.listing.rows.find((item) => item.id === id);
-            return { id, text: `${row?.[first.key] ?? id}: ${message}` };
-        });
+    get marks() {
+        const offersDelete = this.allowDelete && this.listing.canDelete;
+        return Object.fromEntries(
+            this.listing.rows.map((row) => {
+                const mark = { message: this.failures[row.id] };
+                const draft = this.drafts[row.id];
+                if (this.deletions[row.id]) {
+                    mark.state = 'deleted';
+                } else if (draft) {
+                    mark.state = 'changed';
+                    mark.was = Object.fromEntries(Object.keys(draft).map((field) => [field, row[field]]));
+                }
+                if (mark.state) {
+                    mark.actions = [{ name: 'undo', label: labelUndo }];
+                } else if (offersDelete) {
+                    mark.actions = [{ name: 'delete', label: labelDelete }];
+                }
+                return [row.id, Object.fromEntries(Object.entries(mark).filter(([, value]) => value !== undefined))];
+            })
+        );
     }
-    get hasProblem() {
-        return Boolean(this.saveError) || Object.keys(this.failures).length > 0;
+
+    handleRowAction(event) {
+        const { key, name, field } = event.detail;
+        if (this.busy) {
+            return;
+        }
+        if (name === 'delete') {
+            this.deletions = { ...this.deletions, [key]: true };
+        } else if (name === 'undo') {
+            this.deletions = without(this.deletions, key);
+            this.drafts = without(this.drafts, key);
+        } else if (name === 'revert') {
+            const draft = { ...this.drafts[key] };
+            delete draft[field];
+            this.setDraft(key, draft);
+        }
+        this.failures = without(this.failures, key);
     }
 
     handleCellChange(event) {
@@ -161,6 +196,7 @@ export default class KilimRelatedList extends LightningElement {
 
     discard() {
         this.drafts = {};
+        this.deletions = {};
         this.failures = {};
         this.saveError = undefined;
     }
@@ -173,12 +209,19 @@ export default class KilimRelatedList extends LightningElement {
         this.saving = run;
         this.saveError = undefined;
         const sent = this.drafts;
+        const removals = this.deletions;
+        const changes = [
+            ...Object.entries(sent)
+                .filter(([id]) => !removals[id])
+                .map(([id, values]) => ({ id, values })),
+            ...Object.keys(removals).map((id) => ({ id, delete: true }))
+        ];
         try {
             const results = await saveRows({
                 recordId: this.recordId,
                 childObject: this.childObject,
                 relationshipField: this.relationshipField,
-                changesJson: JSON.stringify(Object.entries(sent).map(([id, values]) => ({ id, values })))
+                changesJson: JSON.stringify(changes)
             });
             if (this.saving !== run) {
                 return;
@@ -191,8 +234,17 @@ export default class KilimRelatedList extends LightningElement {
                 if (this.saving !== run) {
                     return;
                 }
-                saved.forEach((id) => this.dropSaved(id, sent[id]));
-                notifyRecordUpdateAvailable([...saved, this.recordId].map((recordId) => ({ recordId })));
+                saved.forEach((id) => {
+                    if (removals[id]) {
+                        this.deletions = without(this.deletions, id);
+                        this.drafts = without(this.drafts, id);
+                    } else {
+                        this.dropSaved(id, sent[id]);
+                    }
+                });
+                // A deleted record must not be read again.
+                const changed = saved.filter((id) => !removals[id]);
+                notifyRecordUpdateAvailable([...changed, this.recordId].map((recordId) => ({ recordId })));
             }
         } catch (error) {
             if (this.saving === run) {

@@ -6,6 +6,8 @@ import labelNoRecords from '@salesforce/label/c.Kilim_NoRecords';
 import labelSelectAll from '@salesforce/label/c.Kilim_SelectAll';
 import labelSelectRow from '@salesforce/label/c.Kilim_SelectRow';
 import labelOpenRow from '@salesforce/label/c.Kilim_OpenRow';
+import labelUndoCell from '@salesforce/label/c.Kilim_UndoCell';
+import labelRowActions from '@salesforce/label/c.Kilim_RowActions';
 
 const isBlank = (value) => value === undefined || value === null || value === '';
 
@@ -48,13 +50,17 @@ function format(value, type) {
  * gives null. In a clickable list the first cell stays the button that opens the row.
  * Fires "rowclick" { key, row } when "clickable", and "selectionchange" { selectedKeys, keptKeys } when "selectable".
  *
+ * "marks" shows what is not saved yet. A cell with a saved value in "was" shows it as a button that fires
+ * "rowaction" { key, name: 'revert', field }; a "deleted" row is struck and has no controls; "actions" are buttons
+ * at the end of the row that fire "rowaction" { key, name }.
+ *
  * A row is identified by its keyField, else its Id, else its position.
  * Selecting one row or all rows changes only the rows in "rows". A selection of a row that is not there
  * (filtered out) is kept but not counted: "selectedKeys" lists what is shown, "keptKeys" everything.
  * A caller that passes "selected-keys" back must pass "keptKeys", or the hidden ones are forgotten.
  */
 export default class KilimDataList extends LightningElement {
-    labels = { selectAll: labelSelectAll };
+    labels = { selectAll: labelSelectAll, rowActions: labelRowActions };
 
     /**
      * [{ key, label, type: text|number|date|datetime|checkbox|picklist|badge, variants: { value: badgeVariant }, bar, fill,
@@ -72,6 +78,8 @@ export default class KilimDataList extends LightningElement {
     @api emptyText;
     /** A tone name; draws a stripe down the left side. */
     @api tone;
+    /** { [rowKey]: { state: 'changed'|'deleted', was: { field: value }, message, actions: [{ name, label }] } } */
+    @api marks = {};
 
     _rows = [];
     _selected = [];
@@ -186,6 +194,9 @@ export default class KilimDataList extends LightningElement {
             return cell;
         });
     }
+    get hasActions() {
+        return Object.values(this.marks || {}).some((mark) => mark.actions?.length);
+    }
     get tableClass() {
         return this.clickable ? 'kilim-clickable' : '';
     }
@@ -235,11 +246,16 @@ export default class KilimDataList extends LightningElement {
             const texts = columns.map((column) => this.textOf(column, row[column.key]));
             // A blank first cell names the row by the first cell that says something.
             const name = texts.find((text) => text !== '') || key;
+            const mark = this.marks?.[key] || {};
+            const deleted = mark.state === 'deleted';
             return {
                 key,
                 selected,
                 selectName: labelSelectRow.replace('{0}', () => name),
-                rowClass: selected ? 'kilim-selected' : '',
+                rowClass: [selected && 'kilim-selected', mark.state && `kilim-${mark.state}`].filter(Boolean).join(' '),
+                actions: (mark.actions || []).map((action) => ({ ...action, pickName: `${action.label}, ${name}` })),
+                message: mark.message,
+                messageKey: `${key}-message`,
                 cells: columns.map((column, index) => {
                     const text = texts[index];
                     const isBadge = column.type === 'badge' && text !== '';
@@ -247,7 +263,10 @@ export default class KilimDataList extends LightningElement {
                     const isButton = this.clickable && index === 0;
                     const isFill = isBadge && !isButton && Boolean(column.fill);
                     const value = row[column.key];
-                    const control = this.controlOf(column, value, isButton);
+                    // A row marked for deletion is only read.
+                    const control = this.controlOf(deleted ? { ...column, editable: false } : column, value, isButton);
+                    const hasWas = !deleted && Boolean(mark.was) && Object.hasOwn(mark.was, column.key);
+                    const wasText = hasWas ? this.textOf(column, mark.was[column.key]) || '—' : undefined;
                     const hasControl = Boolean(control.isInput || control.isTextArea || control.isCheckbox || control.isSelect);
                     return {
                         ...control,
@@ -258,8 +277,13 @@ export default class KilimDataList extends LightningElement {
                         openName: isButton && text === '' ? labelOpenRow.replace('{0}', () => name) : null,
                         isButton,
                         isBadge: isBadge && !isButton && !isFill,
-                        isFill: isFill && !column.options,
-                        isPicker: isFill && Boolean(column.options),
+                        isFill: isFill && (deleted || !column.options),
+                        isPicker: !deleted && isFill && Boolean(column.options),
+                        hasWas,
+                        wasText,
+                        wasName: hasWas
+                            ? labelUndoCell.replace('{0}', () => `${column.label}, ${name}`).replace('{1}', () => wasText)
+                            : null,
                         value,
                         fillClass: `kilim-status kilim-tone-${toneOf(column.variants?.[value])}`,
                         options: control.options || (column.options || []).map((option) => ({ ...option, selected: String(option.value) === String(value) })),
@@ -351,8 +375,19 @@ export default class KilimDataList extends LightningElement {
         }
     }
 
+    get columnCount() {
+        return (this.columns || []).length + (this.selectable ? 1 : 0) + (this.hasActions ? 1 : 0);
+    }
+    handleAction(event) {
+        event.stopPropagation();
+        const { key, name, field } = event.currentTarget.dataset;
+        const item = this.keyedRows.find((keyed) => String(keyed.key) === key);
+        const detail = field ? { key: item.key, name, field } : { key: item.key, name };
+        this.dispatchEvent(new CustomEvent('rowaction', { detail }));
+    }
+
     stopOnPicker(event) {
-        if (event.currentTarget.querySelector('select, input, textarea')) {
+        if (event.currentTarget.querySelector('select, input, textarea, button.kilim-was')) {
             event.stopPropagation();
         }
     }

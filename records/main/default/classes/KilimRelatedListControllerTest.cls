@@ -346,4 +346,107 @@ private class KilimRelatedListControllerTest {
             assertListFails('not an object', 'Opportunity', 'AccountId', new List<String>{ 'Name' });
         }
     }
+
+    private static Map<String, Object> removal(Id id) {
+        return new Map<String, Object>{ 'id' => id, 'delete' => true };
+    }
+
+    @IsTest
+    static void deletesAChildIntoTheRecycleBin() {
+        Id ada = contactNamed('Ada').Id;
+        Assert.isTrue(contacts(CONTACT_FIELDS, 10).canDelete, 'admin');
+
+        List<KilimRelatedListController.Result> results = save(new List<Map<String, Object>>{
+            removal(ada), change(contactNamed('Bora').Id, new Map<String, Object>{ 'FirstName' => 'Changed' })
+        });
+
+        Assert.isTrue(results[0].success, '' + results[0].message);
+        Assert.areEqual(ada, results[0].id, 'results keep the order of the request');
+        Assert.isTrue(results[1].success, '' + results[1].message);
+        Assert.isTrue([SELECT IsDeleted FROM Contact WHERE Id = :ada ALL ROWS].IsDeleted, 'in the Recycle Bin');
+        Assert.areEqual('Changed', contactNamed('Bora').FirstName);
+    }
+
+    @IsTest
+    static void doesNotDeleteARowThatIsNotAChild() {
+        Id elsewhere = contactNamed('Elsewhere').Id;
+        Id ada = contactNamed('Ada').Id;
+
+        List<KilimRelatedListController.Result> results = save(new List<Map<String, Object>>{
+            removal(elsewhere), removal(accountId()), removal(ada)
+        });
+
+        Assert.isFalse(results[0].success);
+        Assert.isTrue(results[0].message.contains('not in this list'), results[0].message);
+        Assert.isFalse(results[1].success);
+        Assert.isTrue(results[2].success, 'the others are still deleted');
+        Assert.areEqual(1, [SELECT COUNT() FROM Contact WHERE Id = :elsewhere], 'untouched');
+        Assert.areEqual(2, [SELECT COUNT() FROM Account], 'untouched');
+    }
+
+    @IsTest
+    static void keepsGoingWhenTheOrgRefusesADelete() {
+        Account parent = [SELECT Id FROM Account WHERE Name = 'Other Account'];
+        Contact kept = contactNamed('Elsewhere');
+        insert new Case(AccountId = parent.Id, ContactId = kept.Id);
+        Contact free = new Contact(LastName = 'Free', AccountId = parent.Id);
+        insert free;
+
+        List<KilimRelatedListController.Result> results = KilimRelatedListController.saveRows(
+            parent.Id, 'Contact', 'AccountId',
+            JSON.serialize(new List<Object>{ removal(kept.Id), removal(free.Id) })
+        );
+
+        Assert.isFalse(results[0].success, 'a contact with a case cannot be deleted');
+        Assert.isTrue(String.isNotBlank(results[0].message));
+        Assert.isTrue(results[1].success, '' + results[1].message);
+    }
+
+    @IsTest
+    static void refusesADeleteWithoutThePermission() {
+        Id recordId = accountId();
+        Id contactId = contactNamed('Ada').Id;
+        User editor = new User(
+            ProfileId = [SELECT Id FROM Profile WHERE Name = 'Minimum Access - Salesforce'].Id,
+            LastName = 'Editor',
+            Alias = 'editor',
+            Email = 'editor@example.com',
+            Username = 'editor.' + System.currentTimeMillis() + '@kilim.example.com',
+            TimeZoneSidKey = 'Europe/Istanbul',
+            LocaleSidKey = 'en_US',
+            LanguageLocaleKey = 'en_US',
+            EmailEncodingKey = 'UTF-8'
+        );
+        System.runAs(new User(Id = UserInfo.getUserId())) {
+            insert editor;
+            PermissionSet edit = new PermissionSet(Name = 'Kilim_Test_Edit', Label = 'Kilim test edit');
+            insert edit;
+            insert new List<ObjectPermissions>{
+                new ObjectPermissions(
+                    ParentId = edit.Id, SobjectType = 'Account', PermissionsRead = true,
+                    PermissionsViewAllRecords = true
+                ),
+                new ObjectPermissions(
+                    ParentId = edit.Id, SobjectType = 'Contact', PermissionsRead = true, PermissionsEdit = true,
+                    PermissionsViewAllRecords = true
+                )
+            };
+            insert new FieldPermissions(
+                ParentId = edit.Id, SobjectType = 'Contact', Field = 'Contact.AccountId', PermissionsRead = true
+            );
+            insert new PermissionSetAssignment(AssigneeId = editor.Id, PermissionSetId = edit.Id);
+        }
+
+        System.runAs(editor) {
+            Assert.isFalse(KilimRelatedListController.getList(
+                recordId, 'Contact', 'AccountId', new List<String>{ 'LastName' }, 10
+            ).canDelete);
+            KilimRelatedListController.Result result = KilimRelatedListController.saveRows(
+                recordId, 'Contact', 'AccountId', JSON.serialize(new List<Object>{ removal(contactId) })
+            )[0];
+            Assert.isFalse(result.success);
+            Assert.isTrue(result.message.contains('cannot delete'), result.message);
+        }
+        Assert.areEqual(1, [SELECT COUNT() FROM Contact WHERE Id = :contactId], 'still there');
+    }
 }

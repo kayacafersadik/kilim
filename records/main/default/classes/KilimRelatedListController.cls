@@ -26,6 +26,7 @@ public with sharing class KilimRelatedListController {
         @AuraEnabled public List<Map<String, Object>> rows = new List<Map<String, Object>>();
         @AuraEnabled public Boolean truncated = false;
         @AuraEnabled public Boolean canEdit = false;
+        @AuraEnabled public Boolean canDelete = false;
     }
 
     public class Column {
@@ -54,6 +55,7 @@ public with sharing class KilimRelatedListController {
     private class Change {
         String id;
         Map<String, Object> values;
+        Boolean remove = false;
     }
 
     /**
@@ -73,6 +75,7 @@ public with sharing class KilimRelatedListController {
         Listing listing = new Listing();
         listing.label = child.getLabelPlural();
         listing.canEdit = child.isUpdateable();
+        listing.canDelete = child.isDeletable();
 
         List<Schema.DescribeFieldResult> shown = fieldsToShow(child, fields, fieldNames);
         Set<String> selected = new Set<String>{ 'Id' };
@@ -112,12 +115,14 @@ public with sharing class KilimRelatedListController {
     }
 
     /**
-     * Saves changed values of children of the record. A row that fails does not stop the others.
+     * Saves changed values of children of the record and deletes the ones marked for it, into the Recycle Bin.
+     * A row that fails does not stop the others.
      *
      * @param recordId parent record
      * @param childObject API name of the child object
      * @param relationshipField lookup on the child object that points to the parent
-     * @param changesJson [{"id": "...", "values": {"FieldName": value}}], at most 200 rows
+     * @param changesJson at most 200 rows, each {"id": "...", "values": {"FieldName": value}} or
+     *        {"id": "...", "delete": true}
      * @return one result for each row, in the same order
      */
     @AuraEnabled
@@ -125,16 +130,19 @@ public with sharing class KilimRelatedListController {
         Schema.DescribeSObjectResult child = objectNamed(childObject);
         Map<String, Schema.SObjectField> fields = child.fields.getMap();
         String lookup = lookupTo(recordId, child, fields, relationshipField);
-        if (!child.isUpdateable()) {
-            throw error(String.format(Label.Kilim_ListNoEdit, new List<String>{ child.getLabelPlural() }));
-        }
-
         List<Change> changes = read(changesJson);
+        for (Change change : changes) {
+            if (!change.remove && !child.isUpdateable()) {
+                throw error(String.format(Label.Kilim_ListNoEdit, new List<String>{ child.getLabelPlural() }));
+            }
+        }
         Set<Id> children = childrenAmong(changes, child, lookup, recordId);
 
         List<Result> results = new List<Result>();
-        List<SObject> records = new List<SObject>();
-        List<Result> pending = new List<Result>();
+        List<SObject> updates = new List<SObject>();
+        List<Result> updated = new List<Result>();
+        List<Id> deletes = new List<Id>();
+        List<Result> deleted = new List<Result>();
         for (Change change : changes) {
             Result result = new Result();
             result.id = change.id;
@@ -144,26 +152,44 @@ public with sharing class KilimRelatedListController {
                 result.message = Label.Kilim_ListNotChild;
                 continue;
             }
+            if (change.remove) {
+                if (child.isDeletable()) {
+                    deletes.add(id);
+                    deleted.add(result);
+                } else {
+                    result.message = String.format(Label.Kilim_ListNoDelete, new List<String>{ child.getLabelPlural() });
+                }
+                continue;
+            }
             try {
-                records.add(recordOf(id, change.values, child, fields));
-                pending.add(result);
+                updates.add(recordOf(id, change.values, child, fields));
+                updated.add(result);
             } catch (BadValueException e) {
                 result.message = e.getMessage();
             }
         }
 
-        List<Database.SaveResult> saves = Database.update(records, false, AccessLevel.USER_MODE);
+        List<Database.DeleteResult> removals = Database.delete(deletes, false, AccessLevel.USER_MODE);
+        for (Integer i = 0; i < removals.size(); i++) {
+            report(deleted[i], removals[i].isSuccess(), removals[i].getErrors());
+        }
+        List<Database.SaveResult> saves = Database.update(updates, false, AccessLevel.USER_MODE);
         for (Integer i = 0; i < saves.size(); i++) {
-            pending[i].success = saves[i].isSuccess();
-            if (!saves[i].isSuccess()) {
-                List<String> messages = new List<String>();
-                for (Database.Error problem : saves[i].getErrors()) {
-                    messages.add(problem.getMessage());
-                }
-                pending[i].message = String.join(messages, '; ');
-            }
+            report(updated[i], saves[i].isSuccess(), saves[i].getErrors());
         }
         return results;
+    }
+
+    private static void report(Result result, Boolean success, List<Database.Error> problems) {
+        result.success = success;
+        if (success) {
+            return;
+        }
+        List<String> messages = new List<String>();
+        for (Database.Error problem : problems) {
+            messages.add(problem.getMessage());
+        }
+        result.message = String.join(messages, '; ');
     }
 
     private static Schema.DescribeSObjectResult objectNamed(String name) {
@@ -314,7 +340,8 @@ public with sharing class KilimRelatedListController {
                 Change change = new Change();
                 change.id = (String) entry.get('id');
                 change.values = (Map<String, Object>) entry.get('values');
-                if (change.values != null && ids.add(change.id)) {
+                change.remove = entry.get('delete') == true;
+                if ((change.remove || change.values != null) && ids.add(change.id)) {
                     changes.add(change);
                 } else {
                     changes = null;

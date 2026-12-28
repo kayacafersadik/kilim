@@ -266,4 +266,39 @@
         <shortDescription>Kilim ListSaveFailed</shortDescription>
         <value>The changes could not be saved.</value>
     </labels>
+    <labels>
+        <fullName>Kilim_ListNoDelete</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ListNoDelete</shortDescription>
+        <value>You cannot delete {0}.</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ListDelete</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ListDelete</shortDescription>
+        <value>Delete</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ListUndo</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ListUndo</shortDescription>
+        <value>Undo</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_UndoCell</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim UndoCell</shortDescription>
+        <value>Undo {0}, was {1}</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_RowActions</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim RowActions</shortDescription>
+        <value>Row actions</value>
+    </labels>
 </CustomLabels>

@@ -156,7 +156,7 @@ describe('c-kilim-related-list', () => {
         expect(button(element, 'c.Kilim_ListSave')).toBeUndefined();
     });
 
-    it('keeps the draft of a failed row and shows the message with its name', async () => {
+    it('keeps the draft of a failed row and puts the message on the row', async () => {
         saveRows.mockResolvedValue([
             { id: 'c1', success: true },
             { id: 'c2', success: false, message: 'Email: invalid email address' }
@@ -166,14 +166,14 @@ describe('c-kilim-related-list', () => {
         await edit(element, 'c2', 'Email', 'nope');
         await save(element);
 
-        expect(findAll(element, '[role="alert"] li').map((item) => item.textContent)).toEqual(['Bora: Email: invalid email address']);
+        expect(table(element).marks.c2.message).toBe('Email: invalid email address');
         expect(valueOf(element, 'c2', 'Email')).toBe('nope');
         expect(text(element)).toContain('Changed rows: 1');
         expect(refreshApex).toHaveBeenCalledTimes(1);
 
         // Editing the row again takes its message away.
         await edit(element, 'c2', 'Email', 'bora@example.com');
-        expect(findAll(element, '[role="alert"] li')).toHaveLength(0);
+        expect(table(element).marks.c2.message).toBeUndefined();
     });
 
     it('does not read again when nothing was saved, and keeps drafts when the call fails', async () => {
@@ -223,5 +223,88 @@ describe('c-kilim-related-list', () => {
         expect(valueOf(element, 'c1', 'LastName')).toBe('Ada');
         expect(findAll(element, '[role="alert"]')).toHaveLength(0);
         expect(button(element, 'c.Kilim_ListSave')).toBeUndefined();
+    });
+
+    describe('deleting', () => {
+        const deletable = () => listing({ canDelete: true });
+        async function act(element, key, name, field) {
+            table(element).dispatchEvent(new CustomEvent('rowaction', { detail: { key, name, field } }));
+            await flush();
+        }
+        const marks = (element) => table(element).marks;
+
+        it('offers delete only when the page turns it on and the user may', async () => {
+            const off = await loaded(deletable());
+            expect(marks(off).c1?.actions).toBeUndefined();
+            document.body.innerHTML = '';
+            const denied = await loaded(listing({ canDelete: false }), { allowDelete: true });
+            expect(marks(denied).c1?.actions).toBeUndefined();
+            document.body.innerHTML = '';
+            const on = await loaded(deletable(), { allowDelete: true });
+            expect(marks(on).c1.actions).toEqual([{ name: 'delete', label: 'c.Kilim_ListDelete' }]);
+        });
+
+        it('marks a row, keeps the record, and undo restores only that row', async () => {
+            const element = await loaded(deletable(), { allowDelete: true });
+            await act(element, 'c1', 'delete');
+            await act(element, 'c2', 'delete');
+            expect(marks(element).c1.state).toBe('deleted');
+            expect(marks(element).c1.actions).toEqual([{ name: 'undo', label: 'c.Kilim_ListUndo' }]);
+            expect(table(element).rows).toHaveLength(2);
+            expect(text(element)).toContain('Changed rows: 2');
+            expect(saveRows).not.toHaveBeenCalled();
+
+            await act(element, 'c1', 'undo');
+            expect(marks(element).c1.state).toBeUndefined();
+            expect(marks(element).c2.state).toBe('deleted');
+        });
+
+        it('shows the old value of a changed cell and restores one cell or the row', async () => {
+            const element = await loaded();
+            await edit(element, 'c1', 'LastName', 'Lovelace');
+            await edit(element, 'c1', 'Email', 'l@example.com');
+            expect(marks(element).c1).toEqual({
+                state: 'changed',
+                was: { LastName: 'Ada', Email: 'ada@example.com' },
+                actions: [{ name: 'undo', label: 'c.Kilim_ListUndo' }]
+            });
+            await act(element, 'c1', 'revert', 'Email');
+            expect(valueOf(element, 'c1', 'Email')).toBe('ada@example.com');
+            expect(valueOf(element, 'c1', 'LastName')).toBe('Lovelace');
+            await act(element, 'c1', 'undo');
+            expect(valueOf(element, 'c1', 'LastName')).toBe('Ada');
+            expect(button(element, 'c.Kilim_ListSave')).toBeUndefined();
+        });
+
+        it('sends a marked row as a delete, without its edits, and keeps the mark of a refused one', async () => {
+            saveRows.mockResolvedValue([
+                { id: 'c1', success: true },
+                { id: 'c2', success: false, message: 'Has a case.' }
+            ]);
+            const element = await loaded(deletable(), { allowDelete: true });
+            await edit(element, 'c1', 'LastName', 'Lovelace');
+            await act(element, 'c1', 'delete');
+            await act(element, 'c2', 'delete');
+            await save(element);
+
+            expect(JSON.parse(saveRows.mock.calls[0][0].changesJson)).toEqual([
+                { id: 'c1', delete: true },
+                { id: 'c2', delete: true }
+            ]);
+            expect(marks(element).c1.state).toBeUndefined();
+            expect(marks(element).c2.state).toBe('deleted');
+            expect(marks(element).c2.message).toBe('Has a case.');
+            expect(notifyRecordUpdateAvailable).toHaveBeenCalledWith([{ recordId: '001000000000001' }]);
+        });
+
+        it('drops the marks on another record', async () => {
+            const element = await loaded(deletable(), { allowDelete: true });
+            await act(element, 'c1', 'delete');
+            element.recordId = '001000000000002';
+            getList.emit(deletable());
+            await flush();
+            expect(marks(element).c1.state).toBeUndefined();
+            expect(button(element, 'c.Kilim_ListSave')).toBeUndefined();
+        });
     });
 });

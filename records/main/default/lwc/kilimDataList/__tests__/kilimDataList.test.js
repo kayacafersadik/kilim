@@ -3,6 +3,8 @@ import KilimDataList from 'c/kilimDataList';
 
 jest.mock('@salesforce/label/c.Kilim_OpenRow', () => ({ default: 'Open {0}' }), { virtual: true });
 jest.mock('@salesforce/label/c.Kilim_SelectRow', () => ({ default: 'Select {0}' }), { virtual: true });
+jest.mock('@salesforce/label/c.Kilim_UndoCell', () => ({ default: 'Undo {0}, was {1}' }), { virtual: true });
+jest.mock('@salesforce/label/c.Kilim_RowActions', () => ({ default: 'Row actions' }), { virtual: true });
 
 const COLUMNS = [
     { key: 'name', label: 'Name' },
@@ -347,6 +349,73 @@ describe('c-kilim-data-list', () => {
             expect(texts[0]).toBe('Alpha');
             expect(texts[1]).toContain('Mar 1, 2026');
             expect(texts[1]).toMatch(/\d:30/);
+        });
+    });
+
+    describe('marks', () => {
+        const editable = [
+            { key: 'name', label: 'Name', editable: true },
+            { key: 'amount', label: 'Amount', type: 'number', editable: true }
+        ];
+        const rowAt = (element, key) => find(element, `tbody tr[data-key="${key}"]`);
+        const listen = (element) => {
+            const events = [];
+            element.addEventListener('rowaction', (event) => events.push(event.detail));
+            return events;
+        };
+
+        it('adds nothing to the table without marks', () => {
+            const element = mount({ columns: editable });
+            expect(findAll(element, 'thead th')).toHaveLength(2);
+            expect(findAll(element, 'tbody tr')).toHaveLength(3);
+            expect(find(element, '.kilim-was')).toBeNull();
+        });
+
+        it('shows the saved value of a changed cell and asks to restore that cell', () => {
+            const element = mount({
+                columns: editable,
+                marks: { 1: { state: 'changed', was: { amount: 750 } } }
+            });
+            const events = listen(element);
+            expect(rowAt(element, '1').classList).toContain('kilim-changed');
+            const was = rowAt(element, '1').querySelectorAll('.kilim-was');
+            expect(was).toHaveLength(1);
+            expect(was[0].querySelector('s').textContent).toBe('750');
+            expect(was[0].getAttribute('aria-label')).toBe('Undo Amount, INV-10, was 750');
+            was[0].click();
+            expect(events).toEqual([{ key: 1, name: 'revert', field: 'amount' }]);
+        });
+
+        it('strikes a deleted row and takes its controls away', () => {
+            const element = mount({ columns: editable, marks: { 2: { state: 'deleted' } } });
+            expect(rowAt(element, '2').classList).toContain('kilim-deleted');
+            expect(rowAt(element, '2').querySelectorAll('input, select, textarea')).toHaveLength(0);
+            expect(rowAt(element, '1').querySelectorAll('input')).toHaveLength(2);
+        });
+
+        it('offers the row actions and the row message', () => {
+            const element = mount({
+                columns: editable,
+                marks: {
+                    1: { actions: [{ name: 'delete', label: 'Delete' }] },
+                    2: { state: 'deleted', message: 'Has a case.', actions: [{ name: 'undo', label: 'Undo' }] }
+                }
+            });
+            const events = listen(element);
+            expect(findAll(element, 'thead th')).toHaveLength(3);
+            expect(findAll(element, 'thead th')[2].textContent).toBe('Row actions');
+            const button = rowAt(element, '1').querySelector('button.kilim-action');
+            expect(button.textContent).toBe('Delete');
+            expect(button.getAttribute('aria-label')).toBe('Delete, INV-10');
+            button.click();
+            rowAt(element, '2').querySelector('button.kilim-action').click();
+            expect(events).toEqual([
+                { key: 1, name: 'delete' },
+                { key: 2, name: 'undo' }
+            ]);
+            const message = find(element, 'tr.kilim-message td');
+            expect(message.textContent).toBe('Has a case.');
+            expect(message.getAttribute('colspan')).toBe('3');
         });
     });
 });

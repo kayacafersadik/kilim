@@ -176,6 +176,39 @@ select.kilim-input:focus-visible {
     display: none;
 }
 
+/* What is not saved yet: a stripe at the start of the row, the saved value struck below the new one. */
+tbody tr.kilim-changed > td:first-child {
+    box-shadow: inset 4px 0 var(--kilim-saffron-strong);
+}
+tbody tr.kilim-deleted > td:first-child {
+    box-shadow: inset 4px 0 var(--kilim-madder-strong);
+}
+tbody tr.kilim-deleted {
+    background: var(--kilim-madder-soft);
+    color: var(--kilim-madder-ink);
+}
+tbody tr.kilim-deleted .kilim-text,
+tbody tr.kilim-deleted .kilim-status {
+    text-decoration: line-through;
+}
+.kilim-was {
+    display: block;
+    color: var(--kilim-text-weak);
+    font-size: var(--kilim-font-small);
+}
+.kilim-actions {
+    text-align: right;
+    white-space: nowrap;
+}
+.kilim-action {
+    padding: 0 var(--kilim-space-2);
+    color: var(--kilim-focus);
+}
+tr.kilim-message td {
+    color: var(--kilim-madder-ink);
+    background: var(--kilim-madder-soft);
+}
+
 /* Narrow: the headers become a row of sort buttons and each record a block of named values. */
 @media (max-width: 40rem) {
     table,
