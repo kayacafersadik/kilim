@@ -3,6 +3,9 @@ import KilimDataList from 'c/kilimDataList';
 
 jest.mock('@salesforce/label/c.Kilim_OpenRow', () => ({ default: 'Open {0}' }), { virtual: true });
 jest.mock('@salesforce/label/c.Kilim_SelectRow', () => ({ default: 'Select {0}' }), { virtual: true });
+jest.mock('@salesforce/label/c.Kilim_EditCell', () => ({ default: 'Edit {0}: {1}' }), { virtual: true });
+jest.mock('@salesforce/label/c.Kilim_UndoCell', () => ({ default: 'Undo {0}, was {1}' }), { virtual: true });
+jest.mock('@salesforce/label/c.Kilim_RowActions', () => ({ default: 'Row actions' }), { virtual: true });
 
 const COLUMNS = [
     { key: 'name', label: 'Name' },
@@ -24,7 +27,7 @@ function mount(props) {
 }
 const find = (element, selector) => element.shadowRoot.querySelector(selector);
 const findAll = (element, selector) => [...element.shadowRoot.querySelectorAll(selector)];
-const order = (element) => findAll(element, 'tbody tr').map((row) => row.dataset.key);
+const order = (element) => findAll(element, 'tbody tr[data-key]').map((row) => row.dataset.key);
 const header = (element, key) => find(element, `button.kilim-sort[data-key="${key}"]`);
 const check = (box, checked) => {
     box.checked = checked;
@@ -347,6 +350,316 @@ describe('c-kilim-data-list', () => {
             expect(texts[0]).toBe('Alpha');
             expect(texts[1]).toContain('Mar 1, 2026');
             expect(texts[1]).toMatch(/\d:30/);
+        });
+    });
+
+    describe('marks', () => {
+        const editable = [
+            { key: 'name', label: 'Name', editable: true },
+            { key: 'amount', label: 'Amount', type: 'number', editable: true }
+        ];
+        const rowAt = (element, key) => find(element, `tbody tr[data-key="${key}"]`);
+        const listen = (element) => {
+            const events = [];
+            element.addEventListener('rowaction', (event) => events.push(event.detail));
+            return events;
+        };
+
+        it('adds nothing to the table without marks', () => {
+            const element = mount({ columns: editable });
+            expect(findAll(element, 'thead th')).toHaveLength(2);
+            expect(findAll(element, 'tbody tr')).toHaveLength(3);
+            expect(find(element, '.kilim-was')).toBeNull();
+        });
+
+        it('shows the saved value of a changed cell and asks to restore that cell', () => {
+            const element = mount({
+                columns: editable,
+                marks: { 1: { state: 'changed', was: { amount: 750 } } }
+            });
+            const events = listen(element);
+            expect(rowAt(element, '1').classList).toContain('kilim-changed');
+            const was = rowAt(element, '1').querySelectorAll('.kilim-was');
+            expect(was).toHaveLength(1);
+            expect(was[0].querySelector('s').textContent).toBe('750');
+            expect(was[0].getAttribute('aria-label')).toBe('Undo Amount, INV-10, was 750');
+            was[0].click();
+            expect(events).toEqual([{ key: 1, name: 'revert', field: 'amount' }]);
+        });
+
+        it('strikes a deleted row and takes its controls away', () => {
+            const element = mount({ columns: editable, marks: { 2: { state: 'deleted' } } });
+            expect(rowAt(element, '2').classList).toContain('kilim-deleted');
+            expect(rowAt(element, '2').querySelectorAll('input, select, textarea')).toHaveLength(0);
+            expect(rowAt(element, '1').querySelectorAll('input')).toHaveLength(2);
+        });
+
+        it('offers the row actions and the row message', () => {
+            const element = mount({
+                columns: editable,
+                marks: {
+                    1: { actions: [{ name: 'delete', label: 'Delete' }] },
+                    2: { state: 'deleted', message: 'Has a case.', actions: [{ name: 'undo', label: 'Undo' }] }
+                }
+            });
+            const events = listen(element);
+            expect(findAll(element, 'thead th')).toHaveLength(3);
+            expect(findAll(element, 'thead th')[2].textContent).toBe('Row actions');
+            const button = rowAt(element, '1').querySelector('button.kilim-action');
+            expect(button.textContent).toBe('Delete');
+            expect(button.getAttribute('aria-label')).toBe('Delete, INV-10');
+            button.click();
+            rowAt(element, '2').querySelector('button.kilim-action').click();
+            expect(events).toEqual([
+                { key: 1, name: 'delete' },
+                { key: 2, name: 'undo' }
+            ]);
+            const message = find(element, 'tr.kilim-message td');
+            expect(message.textContent).toBe('Has a case.');
+            expect(message.getAttribute('colspan')).toBe('3');
+        });
+
+        const added = {
+            columns: [
+                { key: 'name', label: 'Name', createable: true, required: true },
+                { key: 'amount', label: 'Amount', type: 'number', editable: true, createable: false }
+            ],
+            rows: [{ id: 'new-1' }, ...ROWS],
+            marks: {
+                'new-1': {
+                    state: 'added',
+                    extra: [
+                        { key: 'stage', label: 'Stage', type: 'picklist', createable: true, required: true,
+                          options: [{ label: 'Open', value: 'open' }] }
+                    ]
+                }
+            }
+        };
+
+        it('gives a new row controls for what can be set on create, and keeps it on top', async () => {
+            const element = mount(added);
+            const row = rowAt(element, 'new-1');
+            expect(row.classList).toContain('kilim-added');
+            const inputs = row.querySelectorAll('input');
+            expect(inputs).toHaveLength(1);
+            expect(inputs[0].getAttribute('aria-required')).toBe('true');
+            find(element, 'button.kilim-sort[data-key="name"]').click();
+            await Promise.resolve();
+            expect(order(element)[0]).toBe('new-1');
+        });
+
+        it('asks for the extra fields under the row and reports them like a cell', () => {
+            const element = mount(added);
+            const changes = [];
+            element.addEventListener('cellchange', (event) => changes.push(event.detail));
+            const extra = find(element, 'tr.kilim-extra');
+            expect(extra.querySelector('label span').textContent).toBe('Stage');
+            const select = extra.querySelector('select');
+            expect(select.getAttribute('aria-required')).toBe('true');
+            select.value = 'open';
+            select.dispatchEvent(new CustomEvent('change'));
+            expect(changes).toEqual([{ key: 'new-1', field: 'stage', value: 'open', row: { id: 'new-1' } }]);
+        });
+    });
+
+    describe('click to edit', () => {
+        const columns = [
+            { key: 'name', label: 'Name', editable: true },
+            { key: 'amount', label: 'Amount', type: 'number', editable: true },
+            { key: 'done', label: 'Done', type: 'checkbox', editable: true }
+        ];
+        const cellsOf = (element, key) => find(element, `tbody tr[data-key="${key}"]`).querySelectorAll('td');
+        const press = (node, key) => node.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+        async function open(element) {
+            const button = cellsOf(element, '1')[1].querySelector('button.kilim-cell');
+            button.click();
+            await Promise.resolve();
+            return cellsOf(element, '1')[1].querySelector('input');
+        }
+
+        it('shows the value as a button and opens its control focused', async () => {
+            const element = mount({ columns, editMode: 'click' });
+            const cell = cellsOf(element, '1')[1];
+            expect(cell.querySelector('input')).toBeNull();
+            expect(cell.querySelector('button.kilim-cell').textContent).toBe('900');
+            expect(cell.querySelector('button.kilim-cell').getAttribute('aria-label')).toBe('Edit Amount, INV-10: 900');
+            expect(cellsOf(element, '3')[1].querySelector('button.kilim-cell').textContent).toBe('—');
+            expect(cellsOf(element, '1')[2].querySelector('input[type="checkbox"]')).not.toBeNull();
+
+            const input = await open(element);
+            expect(input.value).toBe('900');
+            expect(element.shadowRoot.activeElement).toBe(input);
+        });
+
+        it.each(['Enter', 'Escape'])('closes on %s and puts the focus back on the cell', async (key) => {
+            const element = mount({ columns, editMode: 'click' });
+            const changes = [];
+            element.addEventListener('cellchange', (event) => changes.push(event.detail.value));
+            const input = await open(element);
+            if (key === 'Enter') {
+                input.value = '950';
+                input.dispatchEvent(new CustomEvent('change'));
+            }
+            press(input, key);
+            await Promise.resolve();
+            const button = cellsOf(element, '1')[1].querySelector('button.kilim-cell');
+            expect(element.shadowRoot.activeElement).toBe(button);
+            expect(changes).toEqual(key === 'Enter' ? [950] : []);
+        });
+
+        it('closes when the focus leaves, and keeps new rows open', async () => {
+            const element = mount({ columns, editMode: 'click', marks: { 2: { state: 'added' } } });
+            expect(cellsOf(element, '2')[1].querySelector('button.kilim-cell')).toBeNull();
+            const input = await open(element);
+            input.dispatchEvent(new CustomEvent('blur'));
+            await Promise.resolve();
+            expect(cellsOf(element, '1')[1].querySelector('input')).toBeNull();
+        });
+
+        it('marks a changed cell', () => {
+            const element = mount({ columns, editMode: 'click', marks: { 1: { state: 'changed', was: { amount: 1 } } } });
+            expect(cellsOf(element, '1')[1].classList).toContain('kilim-dirty');
+        });
+    });
+
+    describe('searched cells', () => {
+        const columns = [
+            { key: 'name', label: 'Name' },
+            { key: 'boss', label: 'Boss', type: 'reference', picker: true, editable: true, createable: true }
+        ];
+        const rows = [
+            { id: 1, name: 'Ada', boss: 'Bora' },
+            { id: 2, name: 'Cem', boss: null }
+        ];
+        const cellOf = (element, key) => find(element, `tbody tr[data-key="${key}"]`).querySelectorAll('td')[1];
+
+        it('asks its owner to edit instead of showing a control', () => {
+            const element = mount({ columns, rows, editMode: 'click' });
+            const asked = [];
+            element.addEventListener('celledit', (event) => asked.push(event.detail));
+            const button = cellOf(element, 1).querySelector('button.kilim-cell');
+            expect(button.textContent).toBe('Bora');
+            expect(button.getAttribute('aria-label')).toBe('Edit Boss, Ada: Bora');
+            expect(cellOf(element, 2).querySelector('button.kilim-cell').textContent).toBe('—');
+            button.click();
+            expect(asked).toEqual([{ key: 1, field: 'boss', row: rows[0] }]);
+            expect(cellOf(element, 1).querySelector('input')).toBeNull();
+        });
+
+        it('works on a new row and under it, and not on a deleted one', () => {
+            const element = mount({
+                columns,
+                rows,
+                marks: {
+                    1: { state: 'deleted' },
+                    2: { state: 'added', extra: [{ key: 'case', label: 'Case', type: 'reference', picker: true, createable: true }] }
+                }
+            });
+            expect(cellOf(element, 1).querySelector('button')).toBeNull();
+            expect(cellOf(element, 2).querySelector('button.kilim-cell')).not.toBeNull();
+            const asked = [];
+            element.addEventListener('celledit', (event) => asked.push(event.detail.field));
+            find(element, 'tr.kilim-extra button.kilim-cell').click();
+            expect(asked).toEqual(['case']);
+        });
+
+        it('gives the focus back to a cell when its owner asks', () => {
+            const element = mount({ columns, rows });
+            element.focusCell(1, 'boss');
+            expect(element.shadowRoot.activeElement).toBe(cellOf(element, 1).querySelector('button.kilim-cell'));
+        });
+    });
+
+    describe('focus after a row action', () => {
+        const columns = [
+            { key: 'name', label: 'Name', editable: true },
+            { key: 'done', label: 'Done', type: 'checkbox', editable: true }
+        ];
+        const rows = [{ id: 1, name: 'Ada', done: true }];
+        const marksAfter = async (element, button, marks) => {
+            element.addEventListener('rowaction', () => (element.marks = marks));
+            button.click();
+            await Promise.resolve();
+        };
+        const act = (name) => ({ actions: [{ name, label: name }] });
+        const rowButton = (element) => find(element, 'tbody tr[data-key="1"] button.kilim-action');
+
+        it.each([
+            ['delete', { state: 'deleted', ...act('undo') }],
+            ['undo', act('delete')]
+        ])('lands on the button that replaces %s', async (name, mark) => {
+            const element = mount({ columns, rows, editMode: 'click', marks: { 1: act(name) } });
+            await marksAfter(element, rowButton(element), { 1: mark });
+            expect(element.shadowRoot.activeElement).toBe(rowButton(element));
+        });
+
+        it('forgets about the focus when the action changes nothing', async () => {
+            const element = mount({ columns, rows, editMode: 'click', marks: { 1: act('delete') } });
+            rowButton(element).click();
+            await Promise.resolve();
+            element.marks = { 1: { state: 'deleted', ...act('undo') } };
+            await Promise.resolve();
+            expect(element.shadowRoot.activeElement).toBeNull();
+        });
+
+        it('lands on the first cell of the row when no action is left', async () => {
+            const element = mount({ columns, rows, editMode: 'click', marks: { 1: { state: 'changed', ...act('undo') } } });
+            await marksAfter(element, rowButton(element), {});
+            expect(element.shadowRoot.activeElement).toBe(find(element, 'tbody button.kilim-cell'));
+        });
+
+        it.each([
+            ['name', 'button.kilim-cell'],
+            ['done', 'input.kilim-check']
+        ])('lands on the restored %s cell', async (field, selector) => {
+            const marks = { 1: { state: 'changed', was: { name: 'Bora', done: false }, ...act('undo') } };
+            const element = mount({ columns, rows, editMode: 'click', marks });
+            await marksAfter(element, find(element, `button.kilim-was[data-field="${field}"]`), {});
+            expect(element.shadowRoot.activeElement).toBe(find(element, `tbody ${selector}[data-field="${field}"]`));
+        });
+    });
+
+    it('says a saved checkbox value in words', () => {
+        const element = mount({
+            columns: [{ key: 'done', label: 'Done', type: 'checkbox', editable: true }],
+            rows: [{ id: 1, done: true }, { id: 2, done: false }],
+            marks: { 1: { state: 'changed', was: { done: false } }, 2: { state: 'changed', was: { done: true } } }
+        });
+        expect(findAll(element, 'button.kilim-was s').map((node) => node.textContent)).toEqual([
+            'c.Kilim_Unchecked',
+            'c.Kilim_Checked'
+        ]);
+    });
+
+    describe('toned cells', () => {
+        const columns = [
+            { key: 'name', label: 'Name', tones: { Ada: 'plum' } },
+            { key: 'status', label: 'Status', editable: true, tones: { Paid: 'green', '0': 'stone' } },
+            { key: 'done', label: 'Done', type: 'checkbox', tones: { false: 'madder' } }
+        ];
+        const rows = [
+            { id: 1, name: 'Ada', status: 'Paid', done: false },
+            { id: 2, name: 'Bora', status: 0, done: true },
+            { id: 3, name: 'constructor', status: null }
+        ];
+        const tonesOf = (element, key) =>
+            [...find(element, `tbody tr[data-key="${key}"]`).querySelectorAll('td[role="cell"]')].map(
+                (cell) => [...cell.classList].find((name) => name.startsWith('kilim-tone-'))?.slice('kilim-tone-'.length) || ''
+            );
+
+        it('fills the cells whose value has a tone, editable or not', () => {
+            const element = mount({ columns, rows });
+            expect(tonesOf(element, 1)).toEqual(['plum', 'green', 'madder']);
+            expect(tonesOf(element, 2)).toEqual(['', 'stone', '']);
+            expect(tonesOf(element, 3)).toEqual(['', '', '']);
+            expect(findAll(element, 'td.kilim-toned')).toHaveLength(4);
+        });
+
+        it('follows a new value', async () => {
+            const element = mount({ columns, rows });
+            element.rows = [{ ...rows[0], status: 'Open' }];
+            await Promise.resolve();
+            expect(tonesOf(element, 1)).toEqual(['plum', '', 'madder']);
         });
     });
 });

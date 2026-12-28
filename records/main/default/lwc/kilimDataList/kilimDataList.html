@@ -19,6 +19,9 @@
                             </button>
                         </th>
                     </template>
+                    <th lwc:if={hasActions} role="columnheader" class="kilim-actions">
+                        <span class="kilim-sr-only">{labels.rowActions}</span>
+                    </th>
                 </tr>
             </thead>
             <tbody role="rowgroup">
@@ -54,21 +57,27 @@
                                     style={cell.fit}
                                     class="kilim-input"
                                     aria-label={cell.pickName}
+                                    aria-required={cell.required}
                                     value={cell.inputValue}
                                     data-key={row.key}
                                     data-field={cell.key}
                                     data-value={cell.inputValue}
                                     onchange={handleEdit}
+                                    onblur={handleBlur}
+                                    onkeydown={handleKey}
                                 />
                                 <textarea
                                     lwc:elseif={cell.isTextArea}
                                     class="kilim-input"
                                     rows="2"
                                     aria-label={cell.pickName}
+                                    aria-required={cell.required}
                                     data-key={row.key}
                                     data-field={cell.key}
                                     data-value={cell.inputValue}
                                     onchange={handleEdit}
+                                    onblur={handleBlur}
+                                    onkeydown={handleKey}
                                 ></textarea>
                                 <input
                                     lwc:elseif={cell.isCheckbox}
@@ -81,20 +90,43 @@
                                     data-field={cell.key}
                                     data-value={cell.inputValue}
                                     onchange={handleEdit}
+                                    onblur={handleBlur}
+                                    onkeydown={handleKey}
                                 />
                                 <select
                                     lwc:elseif={cell.isSelect}
                                     class="kilim-input"
                                     aria-label={cell.pickName}
+                                    aria-required={cell.required}
                                     data-key={row.key}
                                     data-field={cell.key}
                                     data-value={cell.inputValue}
                                     onchange={handleEdit}
+                                    onblur={handleBlur}
+                                    onkeydown={handleKey}
                                 >
                                     <template for:each={cell.options} for:item="option">
                                         <option key={option.value} value={option.value} selected={option.selected}>{option.label}</option>
                                     </template>
                                 </select>
+                                <button
+                                    lwc:elseif={cell.isClosed}
+                                    type="button"
+                                    class="kilim-cell"
+                                    aria-label={cell.editName}
+                                    data-key={row.key}
+                                    data-field={cell.key}
+                                    onclick={handleOpen}
+                                >{cell.closedText}</button>
+                                <button
+                                    lwc:elseif={cell.isSearch}
+                                    type="button"
+                                    class="kilim-cell"
+                                    aria-label={cell.searchName}
+                                    data-key={row.key}
+                                    data-field={cell.key}
+                                    onclick={handleSearch}
+                                >{cell.searchText}</button>
                                 <c-kilim-badge lwc:elseif={cell.isBadge} label={cell.text} variant={cell.variant}></c-kilim-badge>
                                 <button lwc:elseif={cell.isBadgeButton} type="button" class="kilim-open">
                                     <c-kilim-badge label={cell.text} variant={cell.variant}></c-kilim-badge>
@@ -102,8 +134,93 @@
                                 <button lwc:elseif={cell.isTextButton} type="button" class="kilim-open" aria-label={cell.openName}>{cell.text}</button>
                                 <span lwc:else class="kilim-text">{cell.text}</span>
                                 <span lwc:if={cell.barStyle} class="kilim-bar" style={cell.barStyle} aria-hidden="true"></span>
+                                <button
+                                    lwc:if={cell.hasWas}
+                                    type="button"
+                                    class="kilim-was"
+                                    aria-label={cell.wasName}
+                                    title={cell.wasName}
+                                    data-key={row.key}
+                                    data-field={cell.key}
+                                    data-name="revert"
+                                    onclick={handleAction}
+                                ><s>{cell.wasText}</s></button>
                             </td>
                         </template>
+                        <td lwc:if={hasActions} role="cell" class="kilim-actions" onclick={stop}>
+                            <template for:each={row.actions} for:item="action">
+                                <button
+                                    key={action.name}
+                                    type="button"
+                                    class="kilim-action"
+                                    aria-label={action.pickName}
+                                    data-key={row.key}
+                                    data-name={action.name}
+                                    onclick={handleAction}
+                                >{action.label}</button>
+                            </template>
+                        </td>
+                    </tr>
+                    <tr lwc:if={row.extras} key={row.extraKey} role="row" class="kilim-extra">
+                        <td role="cell" colspan={columnCount}>
+                            <div class="kilim-extras">
+                                <template for:each={row.extras} for:item="cell">
+                                    <label key={cell.key} class="kilim-field">
+                                        <span>{cell.label}</span>
+                                        <input
+                                            lwc:if={cell.isInput}
+                                            type={cell.inputType}
+                                            step={cell.step}
+                                            class="kilim-input"
+                                            aria-label={cell.pickName}
+                                            aria-required={cell.required}
+                                            value={cell.inputValue}
+                                            data-key={row.key}
+                                            data-field={cell.key}
+                                            data-value={cell.inputValue}
+                                            onchange={handleEdit}
+                                        />
+                                        <textarea
+                                            lwc:elseif={cell.isTextArea}
+                                            class="kilim-input"
+                                            rows="2"
+                                            aria-label={cell.pickName}
+                                            aria-required={cell.required}
+                                            data-key={row.key}
+                                            data-field={cell.key}
+                                            data-value={cell.inputValue}
+                                            onchange={handleEdit}
+                                        ></textarea>
+                                        <select
+                                            lwc:elseif={cell.isSelect}
+                                            class="kilim-input"
+                                            aria-label={cell.pickName}
+                                            aria-required={cell.required}
+                                            data-key={row.key}
+                                            data-field={cell.key}
+                                            data-value={cell.inputValue}
+                                            onchange={handleEdit}
+                                        >
+                                            <template for:each={cell.options} for:item="option">
+                                                <option key={option.value} value={option.value} selected={option.selected}>{option.label}</option>
+                                            </template>
+                                        </select>
+                                        <button
+                                            lwc:elseif={cell.isSearch}
+                                            type="button"
+                                            class="kilim-cell kilim-search"
+                                            aria-label={cell.searchName}
+                                            data-key={row.key}
+                                            data-field={cell.key}
+                                            onclick={handleSearch}
+                                        >{cell.searchText}</button>
+                                    </label>
+                                </template>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr lwc:if={row.message} key={row.messageKey} role="row" class="kilim-message">
+                        <td role="cell" colspan={columnCount}><span role="alert">{row.message}</span></td>
                     </tr>
                 </template>
             </tbody>

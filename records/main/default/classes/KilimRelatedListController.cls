@@ -26,6 +26,12 @@ public with sharing class KilimRelatedListController {
         @AuraEnabled public List<Map<String, Object>> rows = new List<Map<String, Object>>();
         @AuraEnabled public Boolean truncated = false;
         @AuraEnabled public Boolean canEdit = false;
+        @AuraEnabled public Boolean canDelete = false;
+        @AuraEnabled public Boolean canCreate = false;
+        /** Fields a new row must fill that are not among the columns. */
+        @AuraEnabled public List<Column> requiredColumns = new List<Column>();
+        /** Label of a required field this component cannot edit; no row can be added then. */
+        @AuraEnabled public String addBlockedBy;
     }
 
     public class Column {
@@ -34,6 +40,11 @@ public with sharing class KilimRelatedListController {
         @AuraEnabled public String type;
         @AuraEnabled public Boolean editable = false;
         @AuraEnabled public Boolean multiline = false;
+        @AuraEnabled public Boolean createable = false;
+        @AuraEnabled public Boolean required = false;
+        /** For a lookup that can be searched: the object it points to and the field that names its records. */
+        @AuraEnabled public String target;
+        @AuraEnabled public String targetNameField;
         @AuraEnabled public List<Option> options;
     }
 
@@ -44,6 +55,8 @@ public with sharing class KilimRelatedListController {
 
     public class Result {
         @AuraEnabled public String id;
+        /** The key of a new row, as it was sent. */
+        @AuraEnabled public String key;
         @AuraEnabled public Boolean success = false;
         @AuraEnabled public String message;
     }
@@ -53,7 +66,9 @@ public with sharing class KilimRelatedListController {
 
     private class Change {
         String id;
+        String key;
         Map<String, Object> values;
+        Boolean remove = false;
     }
 
     /**
@@ -73,18 +88,24 @@ public with sharing class KilimRelatedListController {
         Listing listing = new Listing();
         listing.label = child.getLabelPlural();
         listing.canEdit = child.isUpdateable();
+        listing.canDelete = child.isDeletable();
+        listing.canCreate = child.isCreateable() && fields.get(lookup).getDescribe().isCreateable();
 
         List<Schema.DescribeFieldResult> shown = fieldsToShow(child, fields, fieldNames);
         Set<String> selected = new Set<String>{ 'Id' };
         Map<String, String> nameFields = new Map<String, String>();
         for (Schema.DescribeFieldResult field : shown) {
-            listing.columns.add(columnOf(field, listing.canEdit));
+            listing.columns.add(columnOf(field, listing.canEdit, lookup));
             selected.add(field.getName());
             String nameField = relatedNameField(field);
             if (nameField != null) {
                 nameFields.put(field.getName(), nameField);
                 selected.add(field.getRelationshipName() + '.' + nameField);
             }
+        }
+
+        if (listing.canCreate) {
+            askForRequired(listing, fields, shown, lookup);
         }
 
         Integer size = maxRows == null || maxRows < 1 ? DEFAULT_ROWS : Math.min(maxRows, MAX_ROWS);
@@ -105,6 +126,9 @@ public with sharing class KilimRelatedListController {
             Map<String, Object> row = new Map<String, Object>{ 'id' => record.Id };
             for (Schema.DescribeFieldResult field : shown) {
                 row.put(field.getName(), valueIn(record, field, nameFields));
+                if (field.getType() == Schema.DisplayType.REFERENCE) {
+                    row.put(field.getName() + '__id', record.get(field.getName()));
+                }
             }
             listing.rows.add(row);
         }
@@ -112,12 +136,14 @@ public with sharing class KilimRelatedListController {
     }
 
     /**
-     * Saves changed values of children of the record. A row that fails does not stop the others.
+     * Saves changed values of children of the record, deletes the ones marked for it, into the Recycle Bin, and
+     * creates new ones under the record. A row that fails does not stop the others.
      *
      * @param recordId parent record
      * @param childObject API name of the child object
      * @param relationshipField lookup on the child object that points to the parent
-     * @param changesJson [{"id": "...", "values": {"FieldName": value}}], at most 200 rows
+     * @param changesJson at most 200 rows, each {"id": "...", "values": {"FieldName": value}},
+     *        {"id": "...", "delete": true} or, for a new row, {"key": "...", "values": {...}}
      * @return one result for each row, in the same order
      */
     @AuraEnabled
@@ -125,45 +151,87 @@ public with sharing class KilimRelatedListController {
         Schema.DescribeSObjectResult child = objectNamed(childObject);
         Map<String, Schema.SObjectField> fields = child.fields.getMap();
         String lookup = lookupTo(recordId, child, fields, relationshipField);
-        if (!child.isUpdateable()) {
-            throw error(String.format(Label.Kilim_ListNoEdit, new List<String>{ child.getLabelPlural() }));
-        }
-
         List<Change> changes = read(changesJson);
+        for (Change change : changes) {
+            if (change.id != null && !change.remove && !child.isUpdateable()) {
+                throw error(String.format(Label.Kilim_ListNoEdit, new List<String>{ child.getLabelPlural() }));
+            }
+        }
         Set<Id> children = childrenAmong(changes, child, lookup, recordId);
 
         List<Result> results = new List<Result>();
-        List<SObject> records = new List<SObject>();
-        List<Result> pending = new List<Result>();
+        List<SObject> updates = new List<SObject>();
+        List<Result> updated = new List<Result>();
+        List<Id> deletes = new List<Id>();
+        List<Result> deleted = new List<Result>();
+        List<SObject> inserts = new List<SObject>();
+        List<Result> inserted = new List<Result>();
         for (Change change : changes) {
             Result result = new Result();
             result.id = change.id;
+            result.key = change.key;
             results.add(result);
+            if (change.id == null) {
+                if (!child.isCreateable()) {
+                    result.message = String.format(Label.Kilim_ListNoCreate, new List<String>{ child.getLabelPlural() });
+                    continue;
+                }
+                try {
+                    inserts.add(newRecord(change.values, child, fields, lookup, recordId));
+                    inserted.add(result);
+                } catch (BadValueException e) {
+                    result.message = e.getMessage();
+                }
+                continue;
+            }
             Id id = idOf(change.id, child);
             if (id == null || !children.contains(id)) {
                 result.message = Label.Kilim_ListNotChild;
                 continue;
             }
+            if (change.remove) {
+                if (child.isDeletable()) {
+                    deletes.add(id);
+                    deleted.add(result);
+                } else {
+                    result.message = String.format(Label.Kilim_ListNoDelete, new List<String>{ child.getLabelPlural() });
+                }
+                continue;
+            }
             try {
-                records.add(recordOf(id, change.values, child, fields));
-                pending.add(result);
+                updates.add(filled(child.getSObjectType().newSObject(id), change.values, child, fields, lookup, false));
+                updated.add(result);
             } catch (BadValueException e) {
                 result.message = e.getMessage();
             }
         }
 
-        List<Database.SaveResult> saves = Database.update(records, false, AccessLevel.USER_MODE);
+        List<Database.DeleteResult> removals = Database.delete(deletes, false, AccessLevel.USER_MODE);
+        for (Integer i = 0; i < removals.size(); i++) {
+            report(deleted[i], removals[i].isSuccess(), removals[i].getErrors());
+        }
+        List<Database.SaveResult> saves = Database.update(updates, false, AccessLevel.USER_MODE);
         for (Integer i = 0; i < saves.size(); i++) {
-            pending[i].success = saves[i].isSuccess();
-            if (!saves[i].isSuccess()) {
-                List<String> messages = new List<String>();
-                for (Database.Error problem : saves[i].getErrors()) {
-                    messages.add(problem.getMessage());
-                }
-                pending[i].message = String.join(messages, '; ');
-            }
+            report(updated[i], saves[i].isSuccess(), saves[i].getErrors());
+        }
+        List<Database.SaveResult> creations = Database.insert(inserts, false, AccessLevel.USER_MODE);
+        for (Integer i = 0; i < creations.size(); i++) {
+            report(inserted[i], creations[i].isSuccess(), creations[i].getErrors());
+            inserted[i].id = creations[i].getId();
         }
         return results;
+    }
+
+    private static void report(Result result, Boolean success, List<Database.Error> problems) {
+        result.success = success;
+        if (success) {
+            return;
+        }
+        List<String> messages = new List<String>();
+        for (Database.Error problem : problems) {
+            messages.add(problem.getMessage());
+        }
+        result.message = String.join(messages, '; ');
     }
 
     private static Schema.DescribeSObjectResult objectNamed(String name) {
@@ -224,18 +292,62 @@ public with sharing class KilimRelatedListController {
         return shown.values();
     }
 
-    private static Boolean canChange(Schema.DescribeFieldResult field) {
+    private static Boolean hasEditor(Schema.DescribeFieldResult field) {
+        if (field.getType() == Schema.DisplayType.REFERENCE) {
+            return canSearch(field);
+        }
         // A plain input would show a rich text field's markup, and a dependent picklist needs its controlling value.
-        return field.isUpdateable() && EDITABLE.contains(field.getType()) &&
-            !field.isDependentPicklist() && !field.isHtmlFormatted();
+        return EDITABLE.contains(field.getType()) && !field.isDependentPicklist() && !field.isHtmlFormatted();
     }
 
-    private static Column columnOf(Schema.DescribeFieldResult field, Boolean canEdit) {
+    /** A record search needs one object to search and a name to show; record types are not searched. */
+    private static Boolean canSearch(Schema.DescribeFieldResult field) {
+        List<Schema.SObjectType> targets = field.getReferenceTo();
+        return targets.size() == 1 && targets[0].getDescribe().getName() != 'RecordType' && relatedNameField(field) != null;
+    }
+
+    /** Whether a new record cannot be saved without a value the user gives. */
+    private static Boolean isRequired(Schema.DescribeFieldResult field, String lookup) {
+        return field.isCreateable() && !field.isNillable() && !field.isDefaultedOnCreate() &&
+            field.getType() != Schema.DisplayType.BOOLEAN && field.getName() != lookup;
+    }
+
+    private static void askForRequired(
+        Listing listing, Map<String, Schema.SObjectField> fields, List<Schema.DescribeFieldResult> shown, String lookup
+    ) {
+        Set<String> listed = new Set<String>();
+        for (Schema.DescribeFieldResult field : shown) {
+            listed.add(field.getName());
+        }
+        for (Schema.SObjectField candidate : fields.values()) {
+            Schema.DescribeFieldResult field = candidate.getDescribe();
+            if (!isRequired(field, lookup)) {
+                continue;
+            }
+            if (!hasEditor(field)) {
+                listing.canCreate = false;
+                listing.addBlockedBy = field.getLabel();
+                listing.requiredColumns.clear();
+                return;
+            }
+            if (!listed.contains(field.getName())) {
+                listing.requiredColumns.add(columnOf(field, listing.canEdit, lookup));
+            }
+        }
+    }
+
+    private static Column columnOf(Schema.DescribeFieldResult field, Boolean canEdit, String lookup) {
         Column column = new Column();
         column.key = field.getName();
         column.label = field.getLabel();
         column.type = typeOf(field.getType());
-        column.editable = canEdit && canChange(field);
+        column.editable = canEdit && field.isUpdateable() && hasEditor(field) && field.getName() != lookup;
+        column.createable = field.isCreateable() && hasEditor(field) && field.getName() != lookup;
+        column.required = isRequired(field, lookup);
+        if (field.getType() == Schema.DisplayType.REFERENCE && canSearch(field)) {
+            column.target = field.getReferenceTo()[0].getDescribe().getName();
+            column.targetNameField = relatedNameField(field);
+        }
         column.multiline = field.getType() == Schema.DisplayType.TEXTAREA;
         if (field.getType() == Schema.DisplayType.PICKLIST) {
             column.options = new List<Option>();
@@ -267,6 +379,9 @@ public with sharing class KilimRelatedListController {
             }
             when PICKLIST {
                 return 'picklist';
+            }
+            when REFERENCE {
+                return 'reference';
             }
             when else {
                 return 'text';
@@ -313,8 +428,12 @@ public with sharing class KilimRelatedListController {
                 Map<String, Object> entry = (Map<String, Object>) item;
                 Change change = new Change();
                 change.id = (String) entry.get('id');
+                change.key = change.id == null ? (String) entry.get('key') : null;
                 change.values = (Map<String, Object>) entry.get('values');
-                if (change.values != null && ids.add(change.id)) {
+                change.remove = entry.get('delete') == true;
+                String name = change.id != null ? 'id:' + change.id : 'key:' + change.key;
+                Boolean named = change.id != null || (String.isNotBlank(change.key) && !change.remove);
+                if (named && (change.remove || change.values != null) && ids.add(name)) {
                     changes.add(change);
                 } else {
                     changes = null;
@@ -332,6 +451,10 @@ public with sharing class KilimRelatedListController {
 
     /** The id when the text is an id of the child object, otherwise null. */
     private static Id idOf(String text, Schema.DescribeSObjectResult child) {
+        // A new row has no id yet, and Id.valueOf refuses a null.
+        if (String.isBlank(text)) {
+            return null;
+        }
         try {
             Id id = Id.valueOf(text);
             return id != null && id.getSobjectType() == child.getSObjectType() ? id : null;
@@ -357,17 +480,28 @@ public with sharing class KilimRelatedListController {
         )).keySet();
     }
 
-    private static SObject recordOf(
-        Id id, Map<String, Object> values, Schema.DescribeSObjectResult child, Map<String, Schema.SObjectField> fields
+    /** A new child of the record; the lookup to it is set here and is not the caller's to give. */
+    private static SObject newRecord(
+        Map<String, Object> values, Schema.DescribeSObjectResult child, Map<String, Schema.SObjectField> fields,
+        String lookup, Id recordId
     ) {
-        SObject record = child.getSObjectType().newSObject(id);
+        SObject record = filled(child.getSObjectType().newSObject(), values, child, fields, lookup, true);
+        record.put(lookup, recordId);
+        return record;
+    }
+
+    private static SObject filled(
+        SObject record, Map<String, Object> values, Schema.DescribeSObjectResult child,
+        Map<String, Schema.SObjectField> fields, String lookup, Boolean creating
+    ) {
         for (String name : values.keySet()) {
             Schema.SObjectField found = fields.get(name);
             if (found == null) {
                 throw new BadValueException(String.format(Label.Kilim_ListNoField, new List<String>{ child.getName(), name }));
             }
             Schema.DescribeFieldResult field = found.getDescribe();
-            if (!canChange(field)) {
+            // The lookup to the record is not the caller's to give: it decides which list the row is in.
+            if (field.getName() == lookup || !(creating ? field.isCreateable() : field.isUpdateable()) || !hasEditor(field)) {
                 throw new BadValueException(String.format(Label.Kilim_ListFieldNotEditable, new List<String>{ field.getLabel() }));
             }
             record.put(field.getName(), convert(values.get(name), field));
@@ -388,6 +522,17 @@ public with sharing class KilimRelatedListController {
         }
         if (text == '') {
             return null;
+        }
+        if (field.getType() == Schema.DisplayType.REFERENCE) {
+            try {
+                Id id = Id.valueOf(text);
+                if (id.getSobjectType() == field.getReferenceTo()[0]) {
+                    return id;
+                }
+            } catch (StringException e) {
+                throw bad;
+            }
+            throw bad;
         }
         try {
             if (field.getType() == Schema.DisplayType.DATE) {

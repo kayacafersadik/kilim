@@ -6,33 +6,61 @@
             <lightning-spinner alternative-text={labels.loading} size="small"></lightning-spinner>
         </div>
         <template lwc:else>
-            <h2>{heading}</h2>
+            <div class="kilim-head">
+                <h2>{heading}</h2>
+                <lightning-button lwc:if={offersAdd} class="kilim-add" label={labels.add} disabled={addDisabled} onclick={handleAdd}></lightning-button>
+            </div>
             <template for:each={notices} for:item="notice">
                 <p key={notice} class="kilim-notice">{notice}</p>
             </template>
+            <div lwc:if={showsTrail} class="kilim-trail">
+                <div class="kilim-segments" role="status">
+                    <span lwc:if={clean} class="kilim-clean">{labels.noChanges}</span>
+                    <template for:each={trail} for:item="segment">
+                        <span key={segment.key} class={segment.className} style={segment.style}>
+                            <b>{segment.count}</b>
+                            <span>{segment.label}</span>
+                        </span>
+                    </template>
+                </div>
+                <div lwc:if={dirty} class="kilim-acts">
+                    <lightning-button label={labels.cancel} disabled={busy} onclick={discard}></lightning-button>
+                    <lightning-button variant="brand" label={labels.save} disabled={busy} onclick={handleSave}></lightning-button>
+                </div>
+            </div>
             <div class="kilim-body">
                 <c-kilim-data-list
-                    columns={listing.columns}
+                    columns={columns}
                     rows={rows}
                     key-field="id"
                     label={heading}
+                    marks={marks}
+                    edit-mode="click"
                     oncellchange={handleCellChange}
+                    onrowaction={handleRowAction}
+                    oncelledit={handleCellEdit}
                 ></c-kilim-data-list>
                 <lightning-spinner lwc:if={busy} alternative-text={labels.saving} size="small"></lightning-spinner>
             </div>
-            <div lwc:if={hasProblem} class="kilim-problem" role="alert">
-                <p lwc:if={saveError}>{saveError}</p>
-                <ul>
-                    <template for:each={failedRows} for:item="row">
-                        <li key={row.id}>{row.text}</li>
-                    </template>
-                </ul>
+            <div lwc:if={picking} class="kilim-panel">
+                <template for:each={searches} for:item="search">
+                    <lightning-record-picker
+                        key={search.id}
+                        label={search.title}
+                        object-api-name={search.column.target}
+                        display-info={displayInfo}
+                        matching-info={matchingInfo}
+                        value={search.value}
+                        onchange={handlePick}
+                        onerror={handlePickError}
+                        onready={focusSearch}
+                    ></lightning-record-picker>
+                </template>
+                <lightning-button label={labels.close} onclick={closePicker}></lightning-button>
+                <p lwc:if={pickError} class="kilim-problem" role="alert">{pickError}</p>
             </div>
-            <div lwc:if={dirty} class="kilim-savebar">
-                <span role="status">{changedText}</span>
-                <lightning-button label={labels.cancel} disabled={busy} onclick={discard}></lightning-button>
-                <lightning-button variant="brand" label={labels.save} disabled={busy} onclick={handleSave}></lightning-button>
-            </div>
+            <p lwc:if={limitMessage} class="kilim-problem" role="alert">{limitMessage}</p>
+            <p lwc:if={saveError} class="kilim-problem" role="alert">{saveError}</p>
         </template>
     </div>
 </template>

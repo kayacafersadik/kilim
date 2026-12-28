@@ -232,13 +232,6 @@
         <value>Only the newest {0} records are shown.</value>
     </labels>
     <labels>
-        <fullName>Kilim_ListChanged</fullName>
-        <language>en_US</language>
-        <protected>false</protected>
-        <shortDescription>Kilim ListChanged</shortDescription>
-        <value>Changed rows: {0}</value>
-    </labels>
-    <labels>
         <fullName>Kilim_ListSave</fullName>
         <language>en_US</language>
         <protected>false</protected>
@@ -265,5 +258,138 @@
         <protected>false</protected>
         <shortDescription>Kilim ListSaveFailed</shortDescription>
         <value>The changes could not be saved.</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ListNoDelete</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ListNoDelete</shortDescription>
+        <value>You cannot delete {0}.</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ListDelete</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ListDelete</shortDescription>
+        <value>Delete</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ListUndo</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ListUndo</shortDescription>
+        <value>Undo</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_UndoCell</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim UndoCell</shortDescription>
+        <value>Undo {0}, was {1}</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_Checked</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim Checked</shortDescription>
+        <value>Checked</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_Unchecked</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim Unchecked</shortDescription>
+        <value>Unchecked</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ListTooMany</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ListTooMany</shortDescription>
+        <value>At most {0} changes can be saved at once.</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_RowActions</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim RowActions</shortDescription>
+        <value>Row actions</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ListNoCreate</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ListNoCreate</shortDescription>
+        <value>You cannot create {0}.</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ListAdd</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ListAdd</shortDescription>
+        <value>Add row</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ListAddBlocked</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ListAddBlocked</shortDescription>
+        <value>Rows cannot be added here: {0} is required and cannot be edited in this list.</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ListChangedCount</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ListChangedCount</shortDescription>
+        <value>changed</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ListAddedCount</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ListAddedCount</shortDescription>
+        <value>added</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ListDeletedCount</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ListDeletedCount</shortDescription>
+        <value>to delete</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ListNoChanges</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ListNoChanges</shortDescription>
+        <value>No unsaved changes</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_EditCell</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim EditCell</shortDescription>
+        <value>Edit {0}: {1}</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ListPickFor</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ListPickFor</shortDescription>
+        <value>{0} for {1}</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ListClose</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ListClose</shortDescription>
+        <value>Close</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ListPickFailed</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ListPickFailed</shortDescription>
+        <value>This lookup cannot be searched here.</value>
     </labels>
 </CustomLabels>

@@ -12,7 +12,7 @@ A piece ships when it is done. There are no dates.
 
 ## Next, in this order
 
-1. Colour rules for the data list and kanban.
+1. Colour rules for the kanban (the data list and related list have them, not yet released).
 2. Warning banner on a record page.
 3. File shelf: columns, sorting and filters.
 4. Timeline filters.

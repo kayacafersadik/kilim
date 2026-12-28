@@ -346,4 +346,232 @@ private class KilimRelatedListControllerTest {
             assertListFails('not an object', 'Opportunity', 'AccountId', new List<String>{ 'Name' });
         }
     }
+
+    private static Map<String, Object> removal(Id id) {
+        return new Map<String, Object>{ 'id' => id, 'delete' => true };
+    }
+
+    @IsTest
+    static void deletesAChildIntoTheRecycleBin() {
+        Id ada = contactNamed('Ada').Id;
+        Assert.isTrue(contacts(CONTACT_FIELDS, 10).canDelete, 'admin');
+
+        List<KilimRelatedListController.Result> results = save(new List<Map<String, Object>>{
+            removal(ada), change(contactNamed('Bora').Id, new Map<String, Object>{ 'FirstName' => 'Changed' })
+        });
+
+        Assert.isTrue(results[0].success, '' + results[0].message);
+        Assert.areEqual(ada, results[0].id, 'results keep the order of the request');
+        Assert.isTrue(results[1].success, '' + results[1].message);
+        Assert.isTrue([SELECT IsDeleted FROM Contact WHERE Id = :ada ALL ROWS].IsDeleted, 'in the Recycle Bin');
+        Assert.areEqual('Changed', contactNamed('Bora').FirstName);
+    }
+
+    @IsTest
+    static void doesNotDeleteARowThatIsNotAChild() {
+        Id elsewhere = contactNamed('Elsewhere').Id;
+        Id ada = contactNamed('Ada').Id;
+
+        List<KilimRelatedListController.Result> results = save(new List<Map<String, Object>>{
+            removal(elsewhere), removal(accountId()), removal(ada)
+        });
+
+        Assert.isFalse(results[0].success);
+        Assert.isTrue(results[0].message.contains('not in this list'), results[0].message);
+        Assert.isFalse(results[1].success);
+        Assert.isTrue(results[2].success, 'the others are still deleted');
+        Assert.areEqual(1, [SELECT COUNT() FROM Contact WHERE Id = :elsewhere], 'untouched');
+        Assert.areEqual(2, [SELECT COUNT() FROM Account], 'untouched');
+    }
+
+    @IsTest
+    static void keepsGoingWhenTheOrgRefusesADelete() {
+        Account parent = [SELECT Id FROM Account WHERE Name = 'Other Account'];
+        Contact kept = contactNamed('Elsewhere');
+        insert new Case(AccountId = parent.Id, ContactId = kept.Id);
+        Contact free = new Contact(LastName = 'Free', AccountId = parent.Id);
+        insert free;
+
+        List<KilimRelatedListController.Result> results = KilimRelatedListController.saveRows(
+            parent.Id, 'Contact', 'AccountId',
+            JSON.serialize(new List<Object>{ removal(kept.Id), removal(free.Id) })
+        );
+
+        Assert.isFalse(results[0].success, 'a contact with a case cannot be deleted');
+        Assert.isTrue(String.isNotBlank(results[0].message));
+        Assert.isTrue(results[1].success, '' + results[1].message);
+    }
+
+    @IsTest
+    static void refusesADeleteWithoutThePermission() {
+        Id recordId = accountId();
+        Id contactId = contactNamed('Ada').Id;
+        User editor = new User(
+            ProfileId = [SELECT Id FROM Profile WHERE Name = 'Minimum Access - Salesforce'].Id,
+            LastName = 'Editor',
+            Alias = 'editor',
+            Email = 'editor@example.com',
+            Username = 'editor.' + System.currentTimeMillis() + '@kilim.example.com',
+            TimeZoneSidKey = 'Europe/Istanbul',
+            LocaleSidKey = 'en_US',
+            LanguageLocaleKey = 'en_US',
+            EmailEncodingKey = 'UTF-8'
+        );
+        System.runAs(new User(Id = UserInfo.getUserId())) {
+            insert editor;
+            PermissionSet edit = new PermissionSet(Name = 'Kilim_Test_Edit', Label = 'Kilim test edit');
+            insert edit;
+            insert new List<ObjectPermissions>{
+                new ObjectPermissions(
+                    ParentId = edit.Id, SobjectType = 'Account', PermissionsRead = true,
+                    PermissionsViewAllRecords = true
+                ),
+                new ObjectPermissions(
+                    ParentId = edit.Id, SobjectType = 'Contact', PermissionsRead = true, PermissionsEdit = true,
+                    PermissionsViewAllRecords = true
+                )
+            };
+            insert new FieldPermissions(
+                ParentId = edit.Id, SobjectType = 'Contact', Field = 'Contact.AccountId', PermissionsRead = true
+            );
+            insert new PermissionSetAssignment(AssigneeId = editor.Id, PermissionSetId = edit.Id);
+        }
+
+        System.runAs(editor) {
+            KilimRelatedListController.Listing listing = KilimRelatedListController.getList(
+                recordId, 'Contact', 'AccountId', new List<String>{ 'LastName' }, 10
+            );
+            Assert.isFalse(listing.canDelete);
+            Assert.isFalse(listing.canCreate, 'no create permission');
+            KilimRelatedListController.Result result = KilimRelatedListController.saveRows(
+                recordId, 'Contact', 'AccountId', JSON.serialize(new List<Object>{ removal(contactId) })
+            )[0];
+            Assert.isFalse(result.success);
+            Assert.isTrue(result.message.contains('cannot delete'), result.message);
+            result = KilimRelatedListController.saveRows(
+                recordId, 'Contact', 'AccountId',
+                JSON.serialize(new List<Object>{ addition('new-1', new Map<String, Object>{ 'LastName' => 'Cem' }) })
+            )[0];
+            Assert.isFalse(result.success);
+            Assert.isTrue(result.message.contains('cannot create'), result.message);
+        }
+        Assert.areEqual(1, [SELECT COUNT() FROM Contact WHERE Id = :contactId], 'still there');
+    }
+
+    private static Map<String, Object> addition(String key, Map<String, Object> values) {
+        return new Map<String, Object>{ 'key' => key, 'values' => values };
+    }
+
+    @IsTest
+    static void saysWhatANewRowNeeds() {
+        KilimRelatedListController.Listing listing = contacts(new List<String>{ 'LastName', 'Email', 'CreatedDate' }, 10);
+        Assert.isTrue(listing.canCreate);
+        Assert.isNull(listing.addBlockedBy);
+        Assert.isTrue(columnsOf(listing).get('LastName').required);
+        Assert.isTrue(columnsOf(listing).get('LastName').createable);
+        Assert.isFalse(columnsOf(listing).get('Email').required);
+        Assert.isFalse(columnsOf(listing).get('CreatedDate').createable);
+        Assert.areEqual(0, listing.requiredColumns.size(), 'the required field is listed');
+
+        listing = contacts(new List<String>{ 'Email' }, 10);
+        Assert.areEqual(1, listing.requiredColumns.size());
+        Assert.areEqual('LastName', listing.requiredColumns[0].key);
+        Assert.isTrue(listing.requiredColumns[0].createable);
+    }
+
+    @IsTest
+    static void blocksAddingWhenARequiredFieldCannotBeEdited() {
+        insert new ContentVersion(Title = 'Note', PathOnClient = 'note.txt', VersionData = Blob.valueOf('note'));
+        Id document = [SELECT ContentDocumentId FROM ContentVersion WHERE Title = 'Note'].ContentDocumentId;
+        // LinkedEntityId is required and points to many objects, so there is no search to offer for it.
+        KilimRelatedListController.Listing listing = KilimRelatedListController.getList(
+            document, 'ContentDocumentLink', 'ContentDocumentId', new List<String>{ 'ShareType' }, 10
+        );
+        Assert.isFalse(listing.canCreate);
+        Assert.areEqual(Schema.ContentDocumentLink.LinkedEntityId.getDescribe().getLabel(), listing.addBlockedBy);
+    }
+
+    @IsTest
+    static void createsAChildUnderTheRecord() {
+        Id ada = contactNamed('Ada').Id;
+        List<KilimRelatedListController.Result> results = save(new List<Map<String, Object>>{
+            addition('new-1', new Map<String, Object>{ 'LastName' => 'Cem', 'Birthdate' => '1990-05-04' }),
+            addition('new-2', new Map<String, Object>{ 'FirstName' => 'No last name' }),
+            removal(ada),
+            addition('new-3', new Map<String, Object>{ 'LastName' => 'Moved', 'AccountId' => null })
+        });
+
+        Assert.areEqual('new-1', results[0].key);
+        Assert.isTrue(results[0].success, '' + results[0].message);
+        Contact cem = contactNamed('Cem');
+        Assert.areEqual(cem.Id, results[0].id);
+        Assert.areEqual(accountId(), cem.AccountId);
+        Assert.areEqual(Date.newInstance(1990, 5, 4), cem.Birthdate);
+        Assert.isFalse(results[1].success, 'the platform asks for the last name');
+        Assert.isTrue(String.isNotBlank(results[1].message));
+        Assert.isTrue(results[2].success, 'the other rows are saved');
+        Assert.isFalse(results[3].success, 'the lookup to the record is not the caller\'s to set');
+    }
+
+    @IsTest
+    static void rejectsAnEntryWithNoIdAndNoKey() {
+        for (List<Object> entries : new List<List<Object>>{
+            new List<Object>{ new Map<String, Object>{ 'values' => new Map<String, Object>() } },
+            new List<Object>{
+                addition('new-1', new Map<String, Object>()), addition('new-1', new Map<String, Object>())
+            }
+        }) {
+            try {
+                KilimRelatedListController.saveRows(accountId(), 'Contact', 'AccountId', JSON.serialize(entries));
+                Assert.fail('accepted');
+            } catch (AuraHandledException e) {
+                Assert.isTrue(e.getMessage().contains('could not be read'), e.getMessage());
+            }
+        }
+    }
+
+    @IsTest
+    static void offersASearchForALookupToOneObject() {
+        Id ada = contactNamed('Ada').Id;
+        Id bora = contactNamed('Bora').Id;
+        update new Contact(Id = ada, ReportsToId = bora);
+
+        KilimRelatedListController.Listing listing = contacts(new List<String>{ 'LastName', 'ReportsToId', 'AccountId' }, 10);
+        KilimRelatedListController.Column reportsTo = columnsOf(listing).get('ReportsToId');
+        Assert.areEqual('reference', reportsTo.type);
+        Assert.isTrue(reportsTo.editable);
+        Assert.areEqual('Contact', reportsTo.target);
+        Assert.areEqual('Name', reportsTo.targetNameField);
+        Assert.areEqual('Bora', rowNamed(listing, 'Ada').get('ReportsToId'), 'shown by name');
+        Assert.areEqual(bora, rowNamed(listing, 'Ada').get('ReportsToId__id'));
+        Assert.isFalse(columnsOf(listing).get('AccountId').editable, 'the lookup to the record');
+
+        insert new Case(AccountId = accountId());
+        listing = KilimRelatedListController.getList(accountId(), 'Case', 'AccountId', new List<String>{ 'OwnerId' }, 10);
+        Assert.isFalse(columnsOf(listing).get('OwnerId').editable, 'points to several objects');
+        Assert.isNull(columnsOf(listing).get('OwnerId').target);
+    }
+
+    @IsTest
+    static void savesALookupAndRefusesAnotherObjectOrTheListsOwnLookup() {
+        Id ada = contactNamed('Ada').Id;
+        Id bora = contactNamed('Bora').Id;
+        Id other = [SELECT Id FROM Account WHERE Name = 'Other Account'].Id;
+
+        KilimRelatedListController.Result result = save(new List<Map<String, Object>>{
+            change(ada, new Map<String, Object>{ 'ReportsToId' => bora })
+        })[0];
+        Assert.isTrue(result.success, '' + result.message);
+        Assert.areEqual(bora, [SELECT ReportsToId FROM Contact WHERE Id = :ada].ReportsToId);
+
+        for (Map<String, Object> values : new List<Map<String, Object>>{
+            new Map<String, Object>{ 'ReportsToId' => other },
+            new Map<String, Object>{ 'ReportsToId' => 'Bora' },
+            new Map<String, Object>{ 'accountid' => other }
+        }) {
+            result = save(new List<Map<String, Object>>{ change(ada, values) })[0];
+            Assert.isFalse(result.success, JSON.serialize(values));
+        }
+        Assert.areEqual(accountId(), contactNamed('Ada').AccountId, 'still a child');
+    }
 }

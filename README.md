@@ -24,7 +24,7 @@ Video, audio and images of a record, played on the record page. Read-only.
 
 ## Editable related list
 
-The children of a record on its record page, edited in place. Drag **Kilim Related List** onto the page and set:
+The children of a record on its record page: edit, add and delete rows, see old and new values side by side, then save once. Drag **Kilim Related List** onto the page and set:
 
 | Property | Value |
 |---|---|
@@ -33,21 +33,28 @@ The children of a record on its record page, edited in place. Drag **Kilim Relat
 | Fields | API names, comma separated, such as `LastName,Email,Phone` (empty: the name) |
 | Rows | how many of the newest records, 50 by default, at most 200 |
 | Title | optional; the plural name of the object by default |
+| Allow add, Allow delete | off by default |
+| Colour rules | optional, such as `StageName: Closed Won=green, Closed Lost=madder` |
 
-Changed rows are kept until **Save** or **Cancel**. A row the org refuses (a validation rule, a required value, no access) stays changed and shows the org's message; the other rows are saved. The list reads and saves as the current user, so object, field and record access apply.
+Changed, new and to-be-deleted rows are kept until **Save** or **Cancel**. A row the org refuses (a validation rule, a required value, no access) stays changed and shows the org's message; the other rows are saved. The list reads and saves as the current user, so object, field and record access apply.
 
 ```bash
 sf project deploy start --source-dir ui --source-dir records --target-org <alias>
 sf org assign permset --name Kilim_Related_List --target-org <alias>
 ```
 
-Version 1 limits:
+Limits:
 
-- Editable: text, long text, email, phone, URL, number, currency, percent, date, checkbox and picklist fields.
-- Read-only: lookups (the related name is shown), date and time, multi-select picklists, dependent picklists, rich text (shown without formatting), formulas and other fields that cannot be updated. Address and location fields cannot be listed.
+- Editable: text, long text, email, phone, URL, number, currency, percent, date, checkbox, picklist, and lookups that point to one object.
+- Read-only: lookups to several objects, date and time, multi-select picklists, dependent picklists, rich text (shown without formatting), formulas and other fields that cannot be updated. Address and location fields cannot be listed.
+- The lookup search does not apply lookup filters; the org refuses a wrong choice on Save.
 - Fields the user cannot read are left out. If the user cannot edit the object, the list says so and is read-only.
-- Picklist values are not filtered by record type.
-- No adding or deleting records. Unsaved changes are lost when you leave the page.
+- Picklist values are not filtered by record type, and a new record gets the user's default record type.
+- Unsaved changes are lost when you leave the page.
+
+**Upgrading from 0.5.0:** on pages that already have the list, lookups that point to one object become editable. Adding and deleting stay off until you turn them on.
+
+Full setup, for an agent or a person: [the related list recipe](docs/related-list-recipe.md).
 
 ## Building parts
 
@@ -138,7 +145,7 @@ Users whose language is Turkish see the screens and error messages in Turkish.
 
 ## Not tried yet
 
-For the editable related list (0.5.0): Turkish on screen, narrow screens, dark mode, the themes, and a user who is not an administrator.
+For the editable related list: Turkish on screen, narrow screens, dark mode, the themes, a keyboard-only walk through, and a user who is not an administrator.
 
 - A user who is not a system administrator, in the user interface (checked in Apex tests with `System.runAs` for a Standard User).
 - Phones and dark mode.

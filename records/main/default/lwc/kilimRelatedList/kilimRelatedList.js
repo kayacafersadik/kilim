@@ -1,6 +1,7 @@
 import { LightningElement, api, wire } from 'lwc';
 import { refreshApex } from '@salesforce/apex';
-import { notifyRecordUpdateAvailable } from 'lightning/uiRecordApi';
+import { parseColourRules } from './colourRules';
+import { getRecord, notifyRecordUpdateAvailable } from 'lightning/uiRecordApi';
 import getList from '@salesforce/apex/KilimRelatedListController.getList';
 import saveRows from '@salesforce/apex/KilimRelatedListController.saveRows';
 import labelNotSetUp from '@salesforce/label/c.Kilim_ListNotSetUp';
@@ -8,23 +9,45 @@ import labelLoading from '@salesforce/label/c.Kilim_ListLoading';
 import labelLoadFailed from '@salesforce/label/c.Kilim_ListLoadFailed';
 import labelNoEdit from '@salesforce/label/c.Kilim_ListNoEdit';
 import labelTruncated from '@salesforce/label/c.Kilim_ListTruncated';
-import labelChanged from '@salesforce/label/c.Kilim_ListChanged';
+import labelChanged from '@salesforce/label/c.Kilim_ListChangedCount';
+import labelAdded from '@salesforce/label/c.Kilim_ListAddedCount';
+import labelDeleted from '@salesforce/label/c.Kilim_ListDeletedCount';
+import labelNoChanges from '@salesforce/label/c.Kilim_ListNoChanges';
 import labelSave from '@salesforce/label/c.Kilim_ListSave';
 import labelCancel from '@salesforce/label/c.Kilim_ListCancel';
 import labelSaving from '@salesforce/label/c.Kilim_ListSaving';
 import labelSaveFailed from '@salesforce/label/c.Kilim_ListSaveFailed';
+import labelDelete from '@salesforce/label/c.Kilim_ListDelete';
+import labelUndo from '@salesforce/label/c.Kilim_ListUndo';
+import labelPickFor from '@salesforce/label/c.Kilim_ListPickFor';
+import labelClose from '@salesforce/label/c.Kilim_ListClose';
+import labelPickFailed from '@salesforce/label/c.Kilim_ListPickFailed';
+import labelAdd from '@salesforce/label/c.Kilim_ListAdd';
+import labelAddBlocked from '@salesforce/label/c.Kilim_ListAddBlocked';
+import labelTooMany from '@salesforce/label/c.Kilim_ListTooMany';
 
 const fill = (label, value) => label.replace('{0}', () => value);
 const without = (object, key) => Object.fromEntries(Object.entries(object).filter(([name]) => name !== key));
 // An empty control and a field without a value are the same thing.
 const same = (a, b) => (a ?? '') === (b ?? '');
+// A lookup is kept as its name, to show, and beside it its id, to send.
+const ID = '__id';
+// The controller reads no more than this in one call.
+const MOST_CHANGES = 200;
+const toValues = (draft) =>
+    Object.fromEntries(
+        Object.entries(draft)
+            .filter(([field]) => !Object.hasOwn(draft, field + ID))
+            .map(([field, value]) => [field.endsWith(ID) ? field.slice(0, -ID.length) : field, value])
+    );
+const searched = (column) => (column.type === 'reference' ? { ...column, picker: true } : column);
 
 /**
  * The child records of a record, edited in place. Changes are kept as drafts until Save; a row the platform
  * refuses keeps its draft and shows the platform's message.
  */
 export default class KilimRelatedList extends LightningElement {
-    labels = { notSetUp: labelNotSetUp, loading: labelLoading, save: labelSave, cancel: labelCancel, saving: labelSaving };
+    labels = { notSetUp: labelNotSetUp, loading: labelLoading, save: labelSave, cancel: labelCancel, saving: labelSaving, add: labelAdd, noChanges: labelNoChanges, close: labelClose };
 
     @api title;
     /** API name of the child object, such as Contact */
@@ -32,18 +55,42 @@ export default class KilimRelatedList extends LightningElement {
     /** API name of the lookup on the child object that points to this record, such as AccountId */
     @api relationshipField;
     @api maxRows = 50;
+    /** Offers to delete rows, to a user who may. */
+    @api allowDelete = false;
+    /** Offers to add rows, to a user who may. */
+    @api allowAdd = false;
+    /** "Field: value=tone, value=tone; Field2: ..." fills the cells that hold a value with a Kilim tone. */
+    @api colourRules;
 
     _recordId;
     _fields;
     fieldNames = [];
     listing;
+    /** Rows that were shown and that the last read no longer returned; kept while something is unsaved in them. */
+    held = [];
     loadError;
     wiredList;
     /** { rowId: { field: value } } */
     drafts = {};
-    /** { rowId: message } */
+    /** { rowId: true }: rows to delete on Save */
+    deletions = {};
+    /** [{ key, values }]: rows to create on Save, the newest first */
+    added = [];
+    addedCount = 0;
+    /** { rowId or new row key: message } */
     failures = {};
     saveError;
+    /** Set when Save was pressed with more changes than one call takes. */
+    overLimit = false;
+    /** { key, column, value, title }: the lookup being searched */
+    picking;
+    /** [{ id, nameField }]: chosen records whose names are still to be read, the one being read first */
+    awaiting = [];
+    pendingId;
+    /** { id: name } of the records already read */
+    names = {};
+    nameFields = [];
+    pickError;
     /** Set while a save runs; another record forgets it. */
     saving;
 
@@ -87,12 +134,133 @@ export default class KilimRelatedList extends LightningElement {
         this.wiredList = result;
         const { data, error } = result;
         if (data) {
+            const read = new Set(data.rows.map((row) => row.id));
+            this.held = this.listedRows.filter((row) => !read.has(row.id));
             this.listing = data;
             this.loadError = undefined;
         } else if (error) {
             this.listing = undefined;
             this.loadError = error.body?.message || labelLoadFailed;
         }
+    }
+
+    /** The names of the records just chosen, one at a time; the search only gives their ids. */
+    @wire(getRecord, { recordId: '$pendingId', fields: '$nameFields' })
+    wiredName({ data, error }) {
+        if (!this.pendingId || (!data && !error) || (data && data.id !== this.pendingId)) {
+            return;
+        }
+        const [{ id, nameField }, ...rest] = this.awaiting;
+        const name = data?.fields?.[nameField.slice(nameField.indexOf('.') + 1)]?.value;
+        if (name) {
+            this.names[id] = name;
+        }
+        this.awaiting = rest;
+        this.readName();
+        this.showName(id, name ?? id);
+        if (this.picking?.chosen === id) {
+            this.closePicker();
+        }
+    }
+
+    readName() {
+        const [next] = this.awaiting;
+        this.pendingId = next?.id;
+        this.nameFields = next ? [next.nameField] : [];
+    }
+
+    /** Writes a name wherever its record was chosen. Only the shown text changes, never what is unsaved. */
+    showName(id, name) {
+        const named = (values) =>
+            Object.fromEntries(
+                Object.entries(values).map(([field, value]) => [field, values[field + ID] === id ? name : value])
+            );
+        this.drafts = Object.fromEntries(Object.entries(this.drafts).map(([row, draft]) => [row, named(draft)]));
+        this.added = this.added.map(({ key, values }) => ({ key, values: named(values) }));
+        this.held = this.held.map(named);
+    }
+
+    /** A refused change must stay in sight, even when its row has left the newest records. */
+    get listedRows() {
+        const unsaved = (id) => this.drafts[id] || this.deletions[id] || this.failures[id];
+        return [...(this.listing?.rows || []), ...this.held.filter((row) => unsaved(row.id))];
+    }
+    get columns() {
+        const rules = parseColourRules(this.colourRules, this.listing.columns.map((column) => column.key));
+        return this.listing.columns.map((column) => (rules[column.key] ? { ...searched(column), tones: rules[column.key] } : searched(column)));
+    }
+    get matchingInfo() {
+        return { primaryField: { fieldPath: this.picking.column.targetNameField } };
+    }
+    get displayInfo() {
+        return { primaryField: this.picking.column.targetNameField };
+    }
+
+    handleCellEdit(event) {
+        const { key, field, row } = event.detail;
+        const column = [...this.listing.columns, ...(this.listing.requiredColumns || [])].find((item) => item.key === field);
+        const [first] = this.listing.columns;
+        const title = fill(labelPickFor, column.label).replace('{1}', () => row[first.key] || this.listing.label);
+        this.pickError = undefined;
+        this.picking = { key, column, value: row[field + ID], title };
+        this.focusPicker = true;
+    }
+
+    handlePick(event) {
+        const { recordId } = event.detail;
+        const { key, column } = this.picking;
+        if (!recordId) {
+            this.picking.chosen = undefined;
+            this.choose(key, column, null, null);
+            return;
+        }
+        // The id is the change; it is kept at once, so closing or saving cannot lose it.
+        const known = this.names[recordId];
+        this.picking.chosen = recordId;
+        this.choose(key, column, recordId, known ?? '…');
+        if (known) {
+            this.closePicker();
+        } else if (!this.awaiting.some((waiting) => waiting.id === recordId)) {
+            this.awaiting = [...this.awaiting, { id: recordId, nameField: `${column.target}.${column.targetNameField}` }];
+            if (this.awaiting.length === 1) {
+                this.readName();
+            }
+        }
+    }
+
+    handlePickError() {
+        this.pickError = labelPickFailed;
+    }
+
+    choose(key, column, id, name) {
+        this.change(key, { [column.key]: name, [column.key + ID]: id });
+    }
+
+    closePicker() {
+        const { key, column } = this.picking;
+        this.picking = undefined;
+        this.template.querySelector('c-kilim-data-list')?.focusCell(key, column.key);
+    }
+
+    renderedCallback() {
+        if (this.focusPicker) {
+            this.focusPicker = false;
+            this.focusSearch();
+        }
+        if (this.focusAdd) {
+            this.focusAdd = false;
+            this.template.querySelector('lightning-button.kilim-add')?.focus?.();
+        }
+    }
+
+    /** A search that was just created takes the focus only once it says it is ready. */
+    focusSearch() {
+        this.template.querySelector('lightning-record-picker')?.focus?.();
+    }
+
+    /** As a list, so that another cell gets a search of its own. */
+    get searches() {
+        return this.picking ? [{ ...this.picking, id: `${this.picking.key}:${this.picking.column.key}` }] : [];
     }
 
     get notSetUp() {
@@ -112,43 +280,164 @@ export default class KilimRelatedList extends LightningElement {
         if (this.listing.truncated) {
             notices.push(fill(labelTruncated, this.listing.rows.length));
         }
+        if (this.allowAdd && this.listing.addBlockedBy) {
+            notices.push(fill(labelAddBlocked, this.listing.addBlockedBy));
+        }
         return notices;
     }
-    get rows() {
-        return this.listing.rows.map((row) => ({ ...row, ...this.drafts[row.id] }));
+    get offersAdd() {
+        return Boolean(this.allowAdd && (this.listing.canCreate || this.listing.addBlockedBy));
     }
-    get changedCount() {
-        return Object.keys(this.drafts).length;
+    get addDisabled() {
+        return this.busy || !this.listing.canCreate;
+    }
+    get rows() {
+        return [
+            ...this.added.map(({ key, values }) => ({ id: key, ...values })),
+            ...this.listedRows.map((row) => ({ ...row, ...this.drafts[row.id] }))
+        ];
+    }
+    /** What Save will write, one band per kind. */
+    get trail() {
+        const changed = Object.keys(this.drafts).filter((id) => !this.deletions[id]).length;
+        return [
+            { key: 'changed', count: changed, label: labelChanged, tone: 'saffron' },
+            { key: 'added', count: this.added.length, label: labelAdded, tone: 'green' },
+            { key: 'deleted', count: Object.keys(this.deletions).length, label: labelDeleted, tone: 'madder' }
+        ]
+            .filter(({ count }) => count)
+            .map((kind) => ({ ...kind, className: `kilim-seg kilim-tone-${kind.tone}`, style: `flex-grow: ${kind.count}` }));
+    }
+    /** Shown only while there is still too much to save. */
+    get limitMessage() {
+        const changes = this.added.length + new Set([...Object.keys(this.drafts), ...Object.keys(this.deletions)]).size;
+        return this.overLimit && changes > MOST_CHANGES ? fill(labelTooMany, MOST_CHANGES) : undefined;
     }
     get dirty() {
-        return this.changedCount > 0;
+        return this.trail.length > 0;
     }
-    get changedText() {
-        return fill(labelChanged, this.changedCount);
+    get clean() {
+        return !this.dirty;
+    }
+    get showsTrail() {
+        return this.dirty || this.listing.canEdit || this.offersAdd || Boolean(this.allowDelete && this.listing.canDelete);
     }
     get busy() {
         return Boolean(this.saving);
     }
-    get failedRows() {
-        const [first] = this.listing.columns;
-        return Object.entries(this.failures).map(([id, message]) => {
-            const row = this.listing.rows.find((item) => item.id === id);
-            return { id, text: `${row?.[first.key] ?? id}: ${message}` };
+    get marks() {
+        const offersDelete = this.allowDelete && this.listing.canDelete;
+        const added = this.added.map(({ key }) => {
+            const mark = { state: 'added', actions: [{ name: 'undo', label: labelUndo }] };
+            if (this.listing.requiredColumns?.length) {
+                mark.extra = this.listing.requiredColumns.map(searched);
+            }
+            if (this.failures[key]) {
+                mark.message = this.failures[key];
+            }
+            return [key, mark];
         });
+        const listed = this.listedRows.map((row) => {
+                const mark = { message: this.failures[row.id] };
+                const draft = this.drafts[row.id];
+                if (this.deletions[row.id]) {
+                    mark.state = 'deleted';
+                } else if (draft) {
+                    mark.state = 'changed';
+                    mark.was = Object.fromEntries(
+                        Object.keys(draft)
+                            .filter((field) => !field.endsWith(ID))
+                            .map((field) => [field, row[field]])
+                    );
+                }
+                if (mark.state) {
+                    mark.actions = [{ name: 'undo', label: labelUndo }];
+                } else if (offersDelete) {
+                    mark.actions = [{ name: 'delete', label: labelDelete }];
+                }
+                return [row.id, Object.fromEntries(Object.entries(mark).filter(([, value]) => value !== undefined))];
+        });
+        return Object.fromEntries([...added, ...listed]);
     }
-    get hasProblem() {
-        return Boolean(this.saveError) || Object.keys(this.failures).length > 0;
+
+    handleAdd() {
+        this.addedCount += 1;
+        this.added = [{ key: `new-${this.addedCount}`, values: {} }, ...this.added];
+    }
+
+    handleRowAction(event) {
+        const { key, name, field } = event.detail;
+        if (this.busy) {
+            return;
+        }
+        if (this.picking?.key === key) {
+            this.picking = undefined;
+        }
+        if (name === 'delete') {
+            this.deletions = { ...this.deletions, [key]: true };
+        } else if (name === 'undo') {
+            // A new row goes away with its buttons.
+            this.focusAdd = this.added.some((row) => row.key === key);
+            this.deletions = without(this.deletions, key);
+            this.drafts = without(this.drafts, key);
+            this.added = this.added.filter((row) => row.key !== key);
+        } else if (name === 'revert') {
+            const draft = { ...this.drafts[key] };
+            delete draft[field];
+            delete draft[field + ID];
+            this.setDraft(key, draft);
+        }
+        this.failures = without(this.failures, key);
     }
 
     handleCellChange(event) {
         const { key, field, value } = event.detail;
-        const original = this.listing.rows.find((row) => row.id === key);
-        const draft = { ...this.drafts[key], [field]: value };
-        if (same(value, original[field])) {
-            delete draft[field];
-        }
-        this.setDraft(key, draft);
+        this.change(key, { [field]: value });
+    }
+
+    /** Takes new values of one row; a value equal to the saved one is no change. */
+    change(key, values) {
         this.failures = without(this.failures, key);
+        if (this.added.some((row) => row.key === key)) {
+            this.added = this.added.map((row) => (row.key === key ? { key, values: { ...row.values, ...values } } : row));
+            return;
+        }
+        const original = this.listedRows.find((row) => row.id === key);
+        if (!original) {
+            return;
+        }
+        // A field being saved stays as typed until the answer says what the saved value is.
+        const sent = this.sending?.[key] || {};
+        const settled = Object.keys(values).filter((field) => !Object.hasOwn(sent, field));
+        this.setDraft(key, this.unsavedOf({ ...this.drafts[key], ...values }, original, settled));
+    }
+
+    /** The draft without the fields that equal the saved values. */
+    unsavedOf(draft, saved, fields = Object.keys(draft)) {
+        const rest = { ...draft };
+        fields.forEach((field) => {
+            // A lookup is compared by its id: two records may share a name.
+            const by = Object.hasOwn(draft, field + ID) ? field + ID : field;
+            if (Object.hasOwn(draft, by) && same(draft[by], saved[by])) {
+                delete rest[field];
+                delete rest[by];
+            }
+        });
+        return rest;
+    }
+
+    /** After a save that did not take a row, a value equal to the saved one is no change again. */
+    tidy(ids) {
+        ids.forEach((id) => {
+            const original = this.listedRows.find((row) => row.id === id);
+            if (!original || !this.drafts[id]) {
+                return;
+            }
+            this.setDraft(id, this.unsavedOf(this.drafts[id], original));
+            if (!this.drafts[id] && !this.deletions[id]) {
+                this.failures = without(this.failures, id);
+            }
+        });
     }
 
     setDraft(id, draft) {
@@ -160,47 +449,92 @@ export default class KilimRelatedList extends LightningElement {
     }
 
     discard() {
+        this.picking = undefined;
+        this.awaiting = [];
+        this.readName();
+        this.sending = undefined;
+        this.held = [];
         this.drafts = {};
+        this.deletions = {};
+        this.added = [];
         this.failures = {};
         this.saveError = undefined;
+        this.overLimit = false;
     }
 
     async handleSave() {
         if (this.busy || !this.dirty) {
             return;
         }
-        const run = {};
-        this.saving = run;
+        this.picking = undefined;
         this.saveError = undefined;
         const sent = this.drafts;
+        const removals = this.deletions;
+        const created = this.added;
+        const filled = (values) => Object.fromEntries(Object.entries(values).filter(([, value]) => (value ?? '') !== ''));
+        const changes = [
+            ...created.map(({ key, values }) => ({ key, values: filled(toValues(values)) })),
+            ...Object.entries(sent)
+                .filter(([id]) => !removals[id])
+                .map(([id, values]) => ({ id, values: toValues(values) })),
+            ...Object.keys(removals).map((id) => ({ id, delete: true }))
+        ];
+        this.overLimit = changes.length > MOST_CHANGES;
+        if (this.overLimit) {
+            return;
+        }
+        const run = {};
+        this.saving = run;
+        this.sending = sent;
         try {
             const results = await saveRows({
                 recordId: this.recordId,
                 childObject: this.childObject,
                 relationshipField: this.relationshipField,
-                changesJson: JSON.stringify(Object.entries(sent).map(([id, values]) => ({ id, values })))
+                changesJson: JSON.stringify(changes)
             });
             if (this.saving !== run) {
                 return;
             }
-            this.failures = Object.fromEntries(results.filter((row) => !row.success).map((row) => [row.id, row.message]));
-            const saved = results.filter((row) => row.success).map((row) => row.id);
-            if (saved.length) {
+            const refused = results.filter((row) => !row.success);
+            this.failures = Object.fromEntries(refused.map((row) => [row.key || row.id, row.message]));
+            const succeeded = results.filter((row) => row.success);
+            const saved = succeeded.filter((row) => !row.key).map((row) => row.id);
+            if (succeeded.length) {
                 // Read the new values before the drafts go, so the old ones never come back into view.
                 await this.reload();
                 if (this.saving !== run) {
                     return;
                 }
-                saved.forEach((id) => this.dropSaved(id, sent[id]));
-                notifyRecordUpdateAvailable([...saved, this.recordId].map((recordId) => ({ recordId })));
+                this.keepSent(saved.filter((id) => !removals[id]), sent);
+                saved.forEach((id) => {
+                    if (removals[id]) {
+                        this.deletions = without(this.deletions, id);
+                        this.drafts = without(this.drafts, id);
+                    } else {
+                        this.dropSaved(id, sent[id]);
+                    }
+                });
+                succeeded.filter((row) => row.key).forEach((row) => this.dropCreated(row, created));
+                // A deleted record must not be read again.
+                const changed = succeeded.map((row) => row.id).filter((id) => !removals[id]);
+                notifyRecordUpdateAvailable([...changed, this.recordId].map((recordId) => ({ recordId })));
             }
+            this.sending = undefined;
+            this.tidy(refused.map((row) => row.id).filter(Boolean));
         } catch (error) {
             if (this.saving === run) {
+                this.sending = undefined;
+                this.tidy(Object.keys(sent));
                 this.saveError = error.body?.message || labelSaveFailed;
             }
         }
         if (this.saving === run) {
             this.saving = undefined;
+            // A search opened while saving may belong to a row that is gone or now has its own id.
+            if (this.picking && !this.rows.some((row) => row.id === this.picking.key)) {
+                this.picking = undefined;
+            }
         }
     }
 
@@ -212,12 +546,33 @@ export default class KilimRelatedList extends LightningElement {
         }
     }
 
+    /** A saved row that the reload left out is shown with what was sent, which is now its saved value. */
+    keepSent(ids, sent) {
+        const saved = new Set(ids);
+        this.held = this.held.map((row) => (saved.has(row.id) ? { ...row, ...sent[row.id] } : row));
+        Object.entries(this.names).forEach(([id, name]) => this.showName(id, name));
+    }
+
+    /** Removes a new row that now exists; what was typed into it while the save ran becomes its draft. */
+    dropCreated({ key, id }, sent) {
+        const before = sent.find((row) => row.key === key).values;
+        const now = this.added.find((row) => row.key === key)?.values || {};
+        this.added = this.added.filter((row) => row.key !== key);
+        // A lookup is the same value when its id is, whatever name it shows by now.
+        const by = (field) => (Object.hasOwn(now, field + ID) ? field + ID : field);
+        const later = Object.fromEntries(Object.entries(now).filter(([field]) => !same(now[by(field)], before[by(field)])));
+        this.setDraft(id, later);
+    }
+
     /** Removes what was sent; a value typed while the save ran stays a draft. */
     dropSaved(id, values) {
         const draft = { ...this.drafts[id] };
         Object.keys(values).forEach((field) => {
-            if (draft[field] === values[field]) {
+            // A lookup is the same change when its id is, whatever name it shows by now.
+            const by = Object.hasOwn(values, field + ID) ? field + ID : field;
+            if (draft[by] === values[by]) {
                 delete draft[field];
+                delete draft[by];
             }
         });
         this.setDraft(id, draft);

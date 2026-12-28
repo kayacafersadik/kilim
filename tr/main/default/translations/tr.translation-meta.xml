@@ -425,10 +425,6 @@
         <name>Kilim_ListTruncated</name>
     </customLabels>
     <customLabels>
-        <label>Değişen satır: {0}</label>
-        <name>Kilim_ListChanged</name>
-    </customLabels>
-    <customLabels>
         <label>Kaydet</label>
         <name>Kilim_ListSave</name>
     </customLabels>
@@ -463,5 +459,81 @@
     <customLabels>
         <label>1 dosya</label>
         <name>Kilim_ShelfOneFile</name>
+    </customLabels>
+    <customLabels>
+        <label>{0} için silme izniniz yok.</label>
+        <name>Kilim_ListNoDelete</name>
+    </customLabels>
+    <customLabels>
+        <label>Sil</label>
+        <name>Kilim_ListDelete</name>
+    </customLabels>
+    <customLabels>
+        <label>Geri al</label>
+        <name>Kilim_ListUndo</name>
+    </customLabels>
+    <customLabels>
+        <label>{0} değişikliğini geri al, önceki değer {1}</label>
+        <name>Kilim_UndoCell</name>
+    </customLabels>
+    <customLabels>
+        <label>Satır işlemleri</label>
+        <name>Kilim_RowActions</name>
+    </customLabels>
+    <customLabels>
+        <label>{0} için oluşturma izniniz yok.</label>
+        <name>Kilim_ListNoCreate</name>
+    </customLabels>
+    <customLabels>
+        <label>Satır ekle</label>
+        <name>Kilim_ListAdd</name>
+    </customLabels>
+    <customLabels>
+        <label>Buraya satır eklenemez: {0} zorunlu ve bu listede düzenlenemiyor.</label>
+        <name>Kilim_ListAddBlocked</name>
+    </customLabels>
+    <customLabels>
+        <label>değişen</label>
+        <name>Kilim_ListChangedCount</name>
+    </customLabels>
+    <customLabels>
+        <label>eklenen</label>
+        <name>Kilim_ListAddedCount</name>
+    </customLabels>
+    <customLabels>
+        <label>silinecek</label>
+        <name>Kilim_ListDeletedCount</name>
+    </customLabels>
+    <customLabels>
+        <label>Kaydedilmemiş değişiklik yok</label>
+        <name>Kilim_ListNoChanges</name>
+    </customLabels>
+    <customLabels>
+        <label>Düzenle, {0}: {1}</label>
+        <name>Kilim_EditCell</name>
+    </customLabels>
+    <customLabels>
+        <label>{1} için {0}</label>
+        <name>Kilim_ListPickFor</name>
+    </customLabels>
+    <customLabels>
+        <label>Kapat</label>
+        <name>Kilim_ListClose</name>
+    </customLabels>
+    <customLabels>
+        <label>Bu lookup burada aranamıyor.</label>
+        <name>Kilim_ListPickFailed</name>
+    </customLabels>
+    <customLabels>
+        <label>İşaretli</label>
+        <name>Kilim_Checked</name>
+    </customLabels>
+    <customLabels>
+        <label>İşaretsiz</label>
+        <name>Kilim_Unchecked</name>
+    </customLabels>
+    <customLabels>
+        <label>Tek seferde en fazla {0} değişiklik kaydedilebilir.</label>
+        <name>Kilim_ListTooMany</name>
     </customLabels>
 </Translations>
