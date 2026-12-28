@@ -46,6 +46,10 @@ function mount() {
     return element;
 }
 const all = (element, selector) => [...element.shadowRoot.querySelectorAll(selector)];
+const openDetails = async (element) => {
+    element.shadowRoot.querySelector('button.kilim-edit').click();
+    await flush();
+};
 const titles = (element) => all(element, 'button.kilim-title .kilim-name').map((n) => n.textContent);
 // Selects render their options from data, and jsdom needs the value set before the change event.
 function type(element, selector, value) {
@@ -138,6 +142,7 @@ describe('c-kilim-shelf', () => {
         const element = mount();
         getShelf.emit(shelf());
         await flush();
+        await openDetails(element);
         expect(element.shadowRoot.querySelector('a.kilim-download').getAttribute('href')).toBe(
             '/sfc/servlet.shepherd/document/download/D1'
         );
@@ -279,6 +284,7 @@ describe('c-kilim-shelf', () => {
         const element = mount();
         getShelf.emit(shelf());
         await flush();
+        await openDetails(element);
         const tags = () => element.shadowRoot.querySelector('input[data-field="tags"]');
         tags().value = 'typed';
         tags().dispatchEvent(new CustomEvent('input'));
@@ -339,5 +345,84 @@ describe('c-kilim-shelf', () => {
         await fail(element);
         await wait(60000);
         expect(placeholder(element)).toBe('PDF');
+    });
+
+    const scroller = (element) => element.shadowRoot.querySelector('.kilim-scroll');
+    const shelfStyle = (element) => element.shadowRoot.querySelector('.kilim-shelf').getAttribute('style');
+
+    it.each([
+        [undefined, 480],
+        ['short', 360],
+        ['standard', 480],
+        ['tall', 640],
+        ['constructor', 480]
+    ])('gives the file area the height chosen with size %s', async (size, height) => {
+        const element = mount();
+        element.size = size;
+        getShelf.emit(shelf());
+        await flush();
+        expect(shelfStyle(element)).toContain(`--ks-height:${height}px;`);
+        expect(scroller(element).querySelector('ul.kilim-grid')).not.toBeNull();
+    });
+
+    it('keeps the move and detail fields behind Edit details', async () => {
+        const element = mount();
+        getShelf.emit(shelf());
+        await flush();
+        const toggle = element.shadowRoot.querySelector('button.kilim-edit');
+        expect(toggle.getAttribute('aria-expanded')).toBe('false');
+        expect(element.shadowRoot.querySelector('input[data-field="tags"]')).toBeNull();
+        await openDetails(element);
+        expect(toggle.getAttribute('aria-expanded')).toBe('true');
+        // The preview makes room, so the opened fields are in sight.
+        expect(element.shadowRoot.querySelector('.kilim-detail').className).toContain('kilim-editing');
+        type(element, 'select.kilim-move-one', 'f1');
+        await openDetails(element);
+        await openDetails(element);
+        expect(element.shadowRoot.querySelector('button[data-action="move-one"]').disabled).toBe(true);
+
+        element.recordId = '001000000000002';
+        getShelf.emit(shelf());
+        await flush();
+        expect(element.shadowRoot.querySelector('input[data-field="tags"]')).toBeNull();
+    });
+
+    it('has one tab stop in the grid and moves through it with the arrow keys', async () => {
+        const element = mount();
+        const data = shelf();
+        data.files = [1, 2, 3, 4, 5].map((n) => ({ documentId: `D${n}`, versionId: `V${n}`, title: `File ${n}`, extension: 'png', size: 1 }));
+        getShelf.emit(data);
+        await flush();
+        const tiles = () => all(element, 'button.kilim-title');
+        const stops = () => tiles().map((tile) => tile.tabIndex);
+        expect(stops()).toEqual([0, -1, -1, -1, -1]);
+        expect(all(element, 'input.kilim-check').map((box) => box.tabIndex)).toEqual([0, -1, -1, -1, -1]);
+
+        // Two tiles to a row.
+        tiles().forEach((tile, i) => Object.defineProperty(tile.closest('li'), 'offsetTop', { configurable: true, value: Math.floor(i / 2) * 100 }));
+        const press = async (key) => {
+            const from = tiles().find((tile) => tile.tabIndex === 0);
+            const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+            from.dispatchEvent(event);
+            await flush();
+            return event;
+        };
+        const current = () => element.shadowRoot.activeElement?.dataset.id;
+
+        expect((await press('ArrowRight')).defaultPrevented).toBe(true);
+        expect(current()).toBe('D2');
+        expect(stops()).toEqual([-1, 0, -1, -1, -1]);
+        await press('ArrowDown');
+        expect(current()).toBe('D4');
+        await press('ArrowDown');
+        expect(current()).toBe('D5');
+        await press('Home');
+        expect(current()).toBe('D1');
+        await press('ArrowUp');
+        expect(current()).toBe('D1');
+        await press('End');
+        expect(current()).toBe('D5');
+        expect(element.shadowRoot.querySelector('.kilim-detail h3').textContent).toBe('File 5');
+        expect((await press('a')).defaultPrevented).toBe(false);
     });
 });

@@ -10,6 +10,7 @@
     <targetConfigs>
         <targetConfig targets="lightning__RecordPage">
             <property name="theme" type="String" datasource="light,dark" default="light" label="Theme" />
+            <property name="size" type="String" datasource="short,standard,tall" default="standard" label="Height" description="How high the file area is: short 360, standard 480, tall 640 pixels. The files scroll inside it." />
             <property name="accentColor" type="String" label="Accent colour" description="Hex value such as #b04a33. Empty or invalid uses the default." />
         </targetConfig>
     </targetConfigs>

@@ -132,16 +132,20 @@ ul {
 .kilim-detail {
     align-self: start;
 }
+/* Narrow regions: the preview is a strip, so the files start on the same screen. */
+.kilim-detail {
+    --kilim-player-height: 8rem;
+}
 .kilim-large {
     width: 100%;
-    max-height: 26rem;
+    max-height: 8rem;
     object-fit: contain;
     background: var(--ks-sunk);
     border-radius: 10px;
 }
 .kilim-large-placeholder {
     display: block;
-    padding: 2.5rem 0;
+    padding: 1.5rem 0;
     text-align: center;
     font-size: 1.5rem;
     background: var(--ks-sunk);
@@ -164,6 +168,11 @@ ul {
 .kilim-chip.kilim-category {
     background: var(--ks-accent-soft);
     border-color: transparent;
+}
+/* The files scroll inside their own area, so the shelf does not grow with them. */
+.kilim-scroll {
+    max-height: var(--ks-height, 480px);
+    overflow: auto;
 }
 .kilim-grid {
     display: grid;
@@ -260,6 +269,24 @@ ul {
 @container (min-width: 44rem) {
     .kilim-main.kilim-with-detail {
         grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    }
+    .kilim-detail {
+        --kilim-player-height: calc(var(--ks-height, 480px) - 12rem);
+        max-height: var(--ks-height, 480px);
+        overflow: auto;
+    }
+    .kilim-large {
+        max-height: calc(var(--ks-height, 480px) - 12rem);
+    }
+    .kilim-large-placeholder {
+        padding: 2.5rem 0;
+    }
+    /* The open fields take the preview's room. */
+    .kilim-detail.kilim-editing {
+        --kilim-player-height: max(4rem, calc(var(--ks-height, 480px) - 20rem));
+    }
+    .kilim-editing .kilim-large {
+        max-height: max(4rem, calc(var(--ks-height, 480px) - 20rem));
     }
 }
 .kilim-detail > .kilim-button {

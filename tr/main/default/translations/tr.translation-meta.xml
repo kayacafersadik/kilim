@@ -457,6 +457,10 @@
         <name>Kilim_ShelfMove</name>
     </customLabels>
     <customLabels>
+        <label>Ayrıntıları düzenle</label>
+        <name>Kilim_ShelfEditDetails</name>
+    </customLabels>
+    <customLabels>
         <label>1 dosya</label>
         <name>Kilim_ShelfOneFile</name>
     </customLabels>

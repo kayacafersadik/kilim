@@ -99,4 +99,18 @@ describe('c-kilim-record-player', () => {
             'c.Kilim_PlayerTruncated'
         );
     });
+
+    it.each([
+        [undefined, 480],
+        ['short', 360],
+        ['tall', 640]
+    ])('caps the file list at the height chosen with size %s', async (size, height) => {
+        const element = mount();
+        element.size = size;
+        getFiles.emit(playlist(TWO));
+        await flush();
+        const area = find(element, '.kilim-scroll');
+        expect(area.getAttribute('style')).toContain(`--kilim-files-height:${height}px`);
+        expect(area.querySelector('ul.kilim-files')).not.toBeNull();
+    });
 });

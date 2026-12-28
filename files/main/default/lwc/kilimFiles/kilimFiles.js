@@ -25,6 +25,14 @@ export const KIND_OPTIONS = [
 ];
 
 /** Fills the {0} of a label. */
+/** The height in pixels of a component's file area, for its `size` record page property. */
+export function areaHeight(size) {
+    if (size === 'short') {
+        return 360;
+    }
+    return size === 'tall' ? 640 : 480;
+}
+
 export function format(text, value) {
     return text.replace('{0}', () => String(value));
 }

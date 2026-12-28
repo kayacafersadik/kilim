@@ -7,4 +7,9 @@
     <targets>
         <target>lightning__RecordPage</target>
     </targets>
+    <targetConfigs>
+        <targetConfig targets="lightning__RecordPage">
+            <property name="size" type="String" datasource="short,standard,tall" default="standard" label="Height" description="How high the file list is at most: short 360, standard 480, tall 640 pixels." />
+        </targetConfig>
+    </targetConfigs>
 </LightningComponentBundle>

@@ -9,7 +9,7 @@ import renameFolder from '@salesforce/apex/KilimShelfController.renameFolder';
 import deleteFolder from '@salesforce/apex/KilimShelfController.deleteFolder';
 import moveFiles from '@salesforce/apex/KilimShelfController.moveFiles';
 import setDetails from '@salesforce/apex/KilimShelfController.setDetails';
-import { KIND_OPTIONS, folderTree, format, formatSize, kindOf, splitTags, visibleFiles } from 'c/kilimFiles';
+import { KIND_OPTIONS, areaHeight, folderTree, format, formatSize, kindOf, splitTags, visibleFiles } from 'c/kilimFiles';
 import { lookStyle, previewUrl } from './shelfLook';
 import labelFiles from '@salesforce/label/c.Kilim_Files';
 import labelLoadingFiles from '@salesforce/label/c.Kilim_LoadingFiles';
@@ -45,6 +45,7 @@ import labelFileCount from '@salesforce/label/c.Kilim_FileCount';
 import labelOneFile from '@salesforce/label/c.Kilim_ShelfOneFile';
 import labelMove from '@salesforce/label/c.Kilim_ShelfMove';
 import labelOpenPreview from '@salesforce/label/c.Kilim_OpenPreview';
+import labelEditDetails from '@salesforce/label/c.Kilim_ShelfEditDetails';
 
 const ROOT = '';
 // A rendition is made after the upload; these are the waits before asking for it again.
@@ -56,6 +57,8 @@ export default class KilimShelf extends NavigationMixin(LightningElement) {
     /** Record page properties: 'light' (default) or 'dark', and a hex colour. */
     @api theme;
     @api accentColor;
+    /** How high the file area is: 'short', 'standard' (default) or 'tall'. */
+    @api size;
 
     _recordId;
     // Versions whose rendition did not load: drawn placeholders instead.
@@ -76,6 +79,8 @@ export default class KilimShelf extends NavigationMixin(LightningElement) {
     checked = new Set();
     folderName = '';
     busy = false;
+    // Move, category and tags are shown only when asked for.
+    editing = false;
     // A chosen folder waits for the Move button.
     target;
     targetOne;
@@ -101,7 +106,8 @@ export default class KilimShelf extends NavigationMixin(LightningElement) {
         download: labelDownload,
         moveTo: labelMoveTo,
         openPreview: labelOpenPreview,
-        move: labelMove
+        move: labelMove,
+        editDetails: labelEditDetails
     };
 
     @api
@@ -125,6 +131,7 @@ export default class KilimShelf extends NavigationMixin(LightningElement) {
         this.forgetPreviews();
         this.target = undefined;
         this.targetOne = undefined;
+        this.editing = false;
     }
 
     disconnectedCallback() {
@@ -169,7 +176,7 @@ export default class KilimShelf extends NavigationMixin(LightningElement) {
         return this.shelf?.canEdit === true;
     }
     get lookStyle() {
-        return lookStyle(this.theme, this.accentColor);
+        return `${lookStyle(this.theme, this.accentColor)}--ks-height:${areaHeight(this.size)}px;`;
     }
     get countLabel() {
         const { length } = this.shelf.files;
@@ -177,6 +184,15 @@ export default class KilimShelf extends NavigationMixin(LightningElement) {
     }
     get mainClass() {
         return this.selected ? 'kilim-main kilim-with-detail' : 'kilim-main';
+    }
+    get showEdit() {
+        return this.canEdit && this.editing;
+    }
+    get detailClass() {
+        return this.showEdit ? 'kilim-detail kilim-editing' : 'kilim-detail';
+    }
+    get editExpanded() {
+        return this.editing ? 'true' : 'false';
     }
     get moveDisabled() {
         return this.busy || this.target === undefined;
@@ -223,6 +239,8 @@ export default class KilimShelf extends NavigationMixin(LightningElement) {
             checked: this.checked.has(file.documentId),
             selectLabel: format(labelSelectFile, file.title),
             current: file.documentId === this.selectedId ? 'true' : 'false',
+            // One tab stop for the whole grid; the arrow keys move inside it.
+            tabIndex: file.documentId === this.selectedId ? 0 : -1,
             css: file.documentId === this.selectedId ? 'kilim-tile kilim-selected' : 'kilim-tile'
         }));
     }
@@ -304,6 +322,32 @@ export default class KilimShelf extends NavigationMixin(LightningElement) {
     }
     handleSelect(event) {
         this.select(event.currentTarget.dataset.id);
+    }
+    handleEditToggle() {
+        this.editing = !this.editing;
+        // A folder chosen before is not shown again, so it is not kept.
+        this.targetOne = undefined;
+    }
+    handleGridKey(event) {
+        const tile = event.currentTarget.closest('li');
+        const tiles = [...tile.parentElement.children];
+        const from = tiles.indexOf(tile);
+        const perRow = tiles.filter((other) => other.offsetTop === tiles[0].offsetTop).length;
+        const to = {
+            ArrowLeft: from - 1,
+            ArrowRight: from + 1,
+            ArrowUp: from - perRow < 0 ? from : from - perRow,
+            ArrowDown: Math.min(from + perRow, tiles.length - 1),
+            Home: 0,
+            End: tiles.length - 1
+        }[event.key];
+        if (to === undefined) {
+            return;
+        }
+        event.preventDefault();
+        const next = tiles[Math.max(0, Math.min(to, tiles.length - 1))].querySelector('button.kilim-title');
+        this.select(next.dataset.id);
+        next.focus();
     }
     handlePreviewError(event) {
         const { version } = event.target.dataset;

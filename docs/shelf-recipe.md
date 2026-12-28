@@ -18,7 +18,7 @@ For an agent or an admin adding the file shelf to a record page. Data and access
 |---|---|
 | Component | `c-kilim-shelf` (**Kilim Shelf** in App Builder) |
 | Input | `recordId`, set by the record page |
-| Properties | `theme`: `light` (default) or `dark`. `accentColor`: a hex value such as `#b04a33`; empty or invalid uses the default |
+| Properties | `theme`: `light` (default) or `dark`. `size`: `short`, `standard` (default) or `tall`, the height of the file area (360, 480 or 640 px); the files scroll inside it. `accentColor`: a hex value such as `#b04a33`; empty or invalid uses the default |
 | Events | none |
 | Permission set | `Kilim_Shelf` |
 | Editing | only for users who can edit the record; others can look and download |
