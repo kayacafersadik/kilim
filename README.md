@@ -1,4 +1,4 @@
-<p><img src="docs/brand/kilim-logo.svg" alt="Kilim" height="56"></p>
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="docs/brand/kilim-logo-dark.svg"><img src="docs/brand/kilim-logo.svg" alt="Kilim" height="56"></picture></p>
 
 # Kilim
 
@@ -14,7 +14,7 @@ A kilim is a woven rug: separate threads, one piece.
 
 Folders, categories, tags, search and a type filter on a record page. Files stay in Salesforce Files.
 
-![The shelf on an Account record: four files, one folder, a category and two tags](docs/images/shelf.png)
+![The shelf on an Account record: a grid of file tiles with the selected PDF shown large](docs/images/shelf.png)
 
 ## Player
 

@@ -186,3 +186,34 @@ button:focus-visible {
     outline: 2px solid var(--kilim-focus);
     outline-offset: 1px;
 }
+.kilim-alert {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--kilim-space-3);
+    margin-bottom: var(--kilim-space-2);
+    padding: var(--kilim-space-3) var(--kilim-space-4);
+    border: 1px solid currentColor;
+    border-radius: var(--kilim-radius);
+}
+.kilim-alert.info { background: var(--kilim-info-bg); color: var(--kilim-info-text); }
+.kilim-alert.warning { background: var(--kilim-warning-bg); color: var(--kilim-warning-text); }
+.kilim-alert .kilim-message { flex: 1 1 14rem; }
+.kilim-alert strong { display: block; }
+.kilim-alert button {
+    min-height: 1.75rem;
+    padding: 0 var(--kilim-space-3);
+    border: 1px solid currentColor;
+    border-radius: var(--kilim-radius);
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+.kilim-skeleton { display: flex; flex-direction: column; gap: var(--kilim-space-3); }
+.kilim-skeleton div {
+    height: 0.75rem;
+    border-radius: var(--kilim-radius);
+    background: color-mix(in srgb, var(--kilim-text-weak) 18%, var(--kilim-surface));
+}
+.kilim-skeleton div:last-child { width: 70%; }

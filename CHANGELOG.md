@@ -11,7 +11,7 @@
 - Kilim Shelf redesign: preview tiles, the selected file shown large, coloured folder pills, single-file move and download, `theme` (light or dark) and `accentColor` record page properties. The first listed file is selected by default; nested folders show as "Parent / Child".
 - Kilim Shelf: a file just uploaded whose preview is not ready is asked again up to three times; a file without a preview shows its extension in the large view too; the upload control stays readable on the dark theme.
 - A setup recipe for agents and people: `docs/shelf-recipe.md`.
-- A logo in `docs/brand`.
+- A mascot logo in `docs/brand`; a new shelf screenshot; alert and skeleton in the plain HTML reference.
 - New parts: `kilimAlert` (a message inside the page) and `kilimSkeleton` (content still loading).
 - Layout classes (`kilimLayout`: `kilim-grid`, `kilim-split`, `kilim-stack`, `kilim-row`) and a card class (`kilimCard`).
 
