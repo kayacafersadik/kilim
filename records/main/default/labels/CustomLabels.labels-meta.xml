@@ -288,6 +288,20 @@
         <value>Undo {0}, was {1}</value>
     </labels>
     <labels>
+        <fullName>Kilim_Checked</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim Checked</shortDescription>
+        <value>Checked</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_Unchecked</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim Unchecked</shortDescription>
+        <value>Unchecked</value>
+    </labels>
+    <labels>
         <fullName>Kilim_RowActions</fullName>
         <language>en_US</language>
         <protected>false</protected>

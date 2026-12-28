@@ -438,9 +438,11 @@ private class KilimRelatedListControllerTest {
         }
 
         System.runAs(editor) {
-            Assert.isFalse(KilimRelatedListController.getList(
+            KilimRelatedListController.Listing listing = KilimRelatedListController.getList(
                 recordId, 'Contact', 'AccountId', new List<String>{ 'LastName' }, 10
-            ).canDelete);
+            );
+            Assert.isFalse(listing.canDelete);
+            Assert.isFalse(listing.canCreate, 'no create permission');
             KilimRelatedListController.Result result = KilimRelatedListController.saveRows(
                 recordId, 'Contact', 'AccountId', JSON.serialize(new List<Object>{ removal(contactId) })
             )[0];

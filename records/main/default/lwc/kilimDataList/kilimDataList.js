@@ -9,6 +9,8 @@ import labelOpenRow from '@salesforce/label/c.Kilim_OpenRow';
 import labelEditCell from '@salesforce/label/c.Kilim_EditCell';
 import labelUndoCell from '@salesforce/label/c.Kilim_UndoCell';
 import labelRowActions from '@salesforce/label/c.Kilim_RowActions';
+import labelChecked from '@salesforce/label/c.Kilim_Checked';
+import labelUnchecked from '@salesforce/label/c.Kilim_Unchecked';
 
 const isBlank = (value) => value === undefined || value === null || value === '';
 
@@ -183,6 +185,13 @@ export default class KilimDataList extends LightningElement {
         const option = column.options?.find((item) => String(item.value) === String(value));
         return option ? option.label : format(value, column.type);
     }
+    /** The old value of a cell, in words: a checkbox has no text of its own. */
+    savedText(column, value) {
+        if (column.type === 'checkbox' && typeof value === 'boolean') {
+            return value ? labelChecked : labelUnchecked;
+        }
+        return this.textOf(column, value) || '—';
+    }
     get footer() {
         const columns = this.columns || [];
         if (!columns.some((column) => column.summary)) {
@@ -304,7 +313,7 @@ export default class KilimDataList extends LightningElement {
                     const editable = added ? Boolean(column.createable) : !deleted && column.editable;
                     const control = this.controlOf({ ...column, editable }, value, isButton);
                     const hasWas = !deleted && Boolean(mark.was) && Object.hasOwn(mark.was, column.key);
-                    const wasText = hasWas ? this.textOf(column, mark.was[column.key]) || '—' : undefined;
+                    const wasText = hasWas ? this.savedText(column, mark.was[column.key]) : undefined;
                     const tone = !isBlank(value) && column.tones && Object.hasOwn(column.tones, value) && column.tones[value];
                     let hasControl = Boolean(control.isInput || control.isTextArea || control.isCheckbox || control.isSelect);
                     const closed =
@@ -367,10 +376,13 @@ export default class KilimDataList extends LightningElement {
             control.value = control.dataset.value;
         });
         if (this.pendingFocus) {
-            const { cell, selector } = this.pendingFocus;
+            const { cell, row, selectors } = this.pendingFocus;
             this.pendingFocus = undefined;
-            [...this.template.querySelectorAll(selector)]
-                .find((node) => `${node.dataset.key}:${node.dataset.field}` === cell)
+            const wanted = (node) => (row ? node.dataset.key === row : `${node.dataset.key}:${node.dataset.field}` === cell);
+            // The first kind of control that is there takes the focus.
+            selectors
+                .map((selector) => [...this.template.querySelectorAll(selector)].find(wanted))
+                .find(Boolean)
                 ?.focus();
         }
     }
@@ -445,7 +457,7 @@ export default class KilimDataList extends LightningElement {
         event.stopPropagation();
         const { key, field } = event.currentTarget.dataset;
         this.editing = `${key}:${field}`;
-        this.pendingFocus = { cell: this.editing, selector: '.kilim-input' };
+        this.pendingFocus = { cell: this.editing, selectors: ['.kilim-input'] };
     }
     handleBlur(event) {
         const { key, field } = event.target.dataset;
@@ -467,7 +479,7 @@ export default class KilimDataList extends LightningElement {
         if (escape) {
             control.value = value;
         }
-        this.pendingFocus = { cell: this.editing, selector: 'button.kilim-cell' };
+        this.pendingFocus = { cell: this.editing, selectors: ['button.kilim-cell'] };
         this.editing = undefined;
     }
 
@@ -502,6 +514,11 @@ export default class KilimDataList extends LightningElement {
         const { key, name, field } = event.currentTarget.dataset;
         const item = this.keyedRows.find((keyed) => String(keyed.key) === key);
         const detail = field ? { key: item.key, name, field } : { key: item.key, name };
+        // The pressed button goes away; keep the keyboard where it was.
+        const inCell = ['button.kilim-cell', 'input.kilim-check'];
+        this.pendingFocus = field
+            ? { cell: `${key}:${field}`, selectors: inCell }
+            : { row: key, selectors: ['button.kilim-action', ...inCell] };
         this.dispatchEvent(new CustomEvent('rowaction', { detail }));
     }
 

@@ -400,6 +400,53 @@ describe('c-kilim-related-list', () => {
             expect(table(element).marks.c9.state).toBe('changed');
         });
 
+        const readsAgainAs = (data) =>
+            refreshApex.mockImplementationOnce(() => {
+                getList.emit(data);
+                return Promise.resolve();
+            });
+
+        it('keeps a refused row that the reload no longer returns, until it is no longer unsaved', async () => {
+            saveRows.mockResolvedValue([
+                { key: 'new-1', id: 'c9', success: true },
+                { id: 'c2', success: false, message: 'Email: invalid' }
+            ]);
+            const element = await loaded(creatable({ truncated: true }), { allowAdd: true });
+            await add(element);
+            await edit(element, 'new-1', 'LastName', 'Cem');
+            await edit(element, 'c2', 'Email', 'nope');
+            readsAgainAs(creatable({ truncated: true, rows: [{ id: 'c9', LastName: 'Cem' }, listing().rows[0]] }));
+            await save(element);
+
+            expect(table(element).rows.map((row) => row.id)).toEqual(['c9', 'c1', 'c2']);
+            expect(valueOf(element, 'c2', 'Email')).toBe('nope');
+            expect(table(element).marks.c2.message).toBe('Email: invalid');
+            expect(table(element).marks.c2.was).toEqual({ Email: null });
+
+            button(element, 'c.Kilim_ListCancel').click();
+            await flush();
+            expect(table(element).rows.map((row) => row.id)).toEqual(['c9', 'c1']);
+        });
+
+        it('lets a saved row go when the reload no longer returns it', async () => {
+            saveRows.mockResolvedValue([{ id: 'c2', success: true }]);
+            const element = await loaded(creatable({ truncated: true }));
+            await edit(element, 'c2', 'Email', 'bora@example.com');
+            readsAgainAs(creatable({ truncated: true, rows: [listing().rows[0]] }));
+            await save(element);
+            expect(table(element).rows.map((row) => row.id)).toEqual(['c1']);
+        });
+
+        it('gives the focus to Add row when a new row is taken back', async () => {
+            const element = await loaded(creatable(), { allowAdd: true });
+            await add(element);
+            const focus = jest.fn();
+            addButton(element).focus = focus;
+            table(element).dispatchEvent(new CustomEvent('rowaction', { detail: { key: 'new-1', name: 'undo' } }));
+            await flush();
+            expect(focus).toHaveBeenCalled();
+        });
+
         it('drops new rows on another record', async () => {
             const element = await loaded(creatable(), { allowAdd: true });
             await add(element);
@@ -478,6 +525,24 @@ describe('c-kilim-related-list', () => {
             button(element, 'c.Kilim_ListClose').click();
             await flush();
             expect(picker(element)).toBeNull();
+        });
+
+        it('moves the focus into the search once it is ready', async () => {
+            const element = await loaded(withLookup());
+            await search(element);
+            picker(element).focus = jest.fn();
+            picker(element).dispatchEvent(new CustomEvent('ready'));
+            expect(picker(element).focus).toHaveBeenCalled();
+        });
+
+        it('replaces the search when another cell asks', async () => {
+            const element = await loaded(
+                listing({ columns: [...listing().columns, lookup], rows: [{ id: 'c1' }, { id: 'c2' }] })
+            );
+            await search(element, 'c1');
+            const first = picker(element);
+            await search(element, 'c2');
+            expect(picker(element)).not.toBe(first);
         });
 
         it('keeps the chosen record as a change shown by name, and sends its id', async () => {

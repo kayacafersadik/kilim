@@ -8,7 +8,7 @@
         <template lwc:else>
             <div class="kilim-head">
                 <h2>{heading}</h2>
-                <lightning-button lwc:if={offersAdd} label={labels.add} disabled={addDisabled} onclick={handleAdd}></lightning-button>
+                <lightning-button lwc:if={offersAdd} class="kilim-add" label={labels.add} disabled={addDisabled} onclick={handleAdd}></lightning-button>
             </div>
             <template for:each={notices} for:item="notice">
                 <p key={notice} class="kilim-notice">{notice}</p>
@@ -43,16 +43,19 @@
                 <lightning-spinner lwc:if={busy} alternative-text={labels.saving} size="small"></lightning-spinner>
             </div>
             <div lwc:if={picking} class="kilim-panel">
-                <lightning-record-picker
-                    key={picking.key}
-                    label={picking.title}
-                    object-api-name={picking.column.target}
-                    display-info={displayInfo}
-                    matching-info={matchingInfo}
-                    value={picking.value}
-                    onchange={handlePick}
-                    onerror={handlePickError}
-                ></lightning-record-picker>
+                <template for:each={searches} for:item="search">
+                    <lightning-record-picker
+                        key={search.id}
+                        label={search.title}
+                        object-api-name={search.column.target}
+                        display-info={displayInfo}
+                        matching-info={matchingInfo}
+                        value={search.value}
+                        onchange={handlePick}
+                        onerror={handlePickError}
+                        onready={focusSearch}
+                    ></lightning-record-picker>
+                </template>
                 <lightning-button label={labels.close} onclick={closePicker}></lightning-button>
                 <p lwc:if={pickError} class="kilim-problem" role="alert">{pickError}</p>
             </div>

@@ -63,6 +63,8 @@ export default class KilimRelatedList extends LightningElement {
     _fields;
     fieldNames = [];
     listing;
+    /** Rows that were shown and that the last read no longer returned; kept while something is unsaved in them. */
+    held = [];
     loadError;
     wiredList;
     /** { rowId: { field: value } } */
@@ -123,6 +125,8 @@ export default class KilimRelatedList extends LightningElement {
         this.wiredList = result;
         const { data, error } = result;
         if (data) {
+            const read = new Set(data.rows.map((row) => row.id));
+            this.held = this.listedRows.filter((row) => !read.has(row.id));
             this.listing = data;
             this.loadError = undefined;
         } else if (error) {
@@ -142,6 +146,11 @@ export default class KilimRelatedList extends LightningElement {
         this.closePicker();
     }
 
+    /** A refused change must stay in sight, even when its row has left the newest records. */
+    get listedRows() {
+        const unsaved = (id) => this.drafts[id] || this.deletions[id] || this.failures[id];
+        return [...(this.listing?.rows || []), ...this.held.filter((row) => unsaved(row.id))];
+    }
     get columns() {
         const rules = parseColourRules(this.colourRules, this.listing.columns.map((column) => column.key));
         return this.listing.columns.map((column) => (rules[column.key] ? { ...searched(column), tones: rules[column.key] } : searched(column)));
@@ -193,8 +202,22 @@ export default class KilimRelatedList extends LightningElement {
     renderedCallback() {
         if (this.focusPicker) {
             this.focusPicker = false;
-            this.template.querySelector('lightning-record-picker')?.focus?.();
+            this.focusSearch();
         }
+        if (this.focusAdd) {
+            this.focusAdd = false;
+            this.template.querySelector('lightning-button.kilim-add')?.focus?.();
+        }
+    }
+
+    /** A search that was just created takes the focus only once it says it is ready. */
+    focusSearch() {
+        this.template.querySelector('lightning-record-picker')?.focus?.();
+    }
+
+    /** As a list, so that another cell gets a search of its own. */
+    get searches() {
+        return this.picking ? [{ ...this.picking, id: `${this.picking.key}:${this.picking.column.key}` }] : [];
     }
 
     get notSetUp() {
@@ -228,7 +251,7 @@ export default class KilimRelatedList extends LightningElement {
     get rows() {
         return [
             ...this.added.map(({ key, values }) => ({ id: key, ...values })),
-            ...this.listing.rows.map((row) => ({ ...row, ...this.drafts[row.id] }))
+            ...this.listedRows.map((row) => ({ ...row, ...this.drafts[row.id] }))
         ];
     }
     /** What Save will write, one band per kind. */
@@ -266,7 +289,7 @@ export default class KilimRelatedList extends LightningElement {
             }
             return [key, mark];
         });
-        const listed = this.listing.rows.map((row) => {
+        const listed = this.listedRows.map((row) => {
                 const mark = { message: this.failures[row.id] };
                 const draft = this.drafts[row.id];
                 if (this.deletions[row.id]) {
@@ -306,6 +329,8 @@ export default class KilimRelatedList extends LightningElement {
         if (name === 'delete') {
             this.deletions = { ...this.deletions, [key]: true };
         } else if (name === 'undo') {
+            // A new row goes away with its buttons.
+            this.focusAdd = this.added.some((row) => row.key === key);
             this.deletions = without(this.deletions, key);
             this.drafts = without(this.drafts, key);
             this.added = this.added.filter((row) => row.key !== key);
@@ -330,7 +355,7 @@ export default class KilimRelatedList extends LightningElement {
             this.added = this.added.map((row) => (row.key === key ? { key, values: { ...row.values, ...values } } : row));
             return;
         }
-        const original = this.listing.rows.find((row) => row.id === key);
+        const original = this.listedRows.find((row) => row.id === key);
         const draft = { ...this.drafts[key], ...values };
         Object.keys(values).forEach((field) => {
             // A lookup is compared by its id: two records may share a name.
@@ -354,11 +379,10 @@ export default class KilimRelatedList extends LightningElement {
     discard() {
         this.picking = undefined;
         this.pendingId = undefined;
+        this.held = [];
         this.drafts = {};
         this.deletions = {};
         this.added = [];
-        this.picking = undefined;
-        this.pendingId = undefined;
         this.failures = {};
         this.saveError = undefined;
     }

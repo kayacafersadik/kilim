@@ -524,4 +524,12 @@
         <label>Bu lookup burada aranamıyor.</label>
         <name>Kilim_ListPickFailed</name>
     </customLabels>
+    <customLabels>
+        <label>İşaretli</label>
+        <name>Kilim_Checked</name>
+    </customLabels>
+    <customLabels>
+        <label>İşaretsiz</label>
+        <name>Kilim_Unchecked</name>
+    </customLabels>
 </Translations>

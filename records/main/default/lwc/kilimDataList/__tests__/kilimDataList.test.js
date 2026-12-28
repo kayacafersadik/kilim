@@ -570,6 +570,58 @@ describe('c-kilim-data-list', () => {
         });
     });
 
+    describe('focus after a row action', () => {
+        const columns = [
+            { key: 'name', label: 'Name', editable: true },
+            { key: 'done', label: 'Done', type: 'checkbox', editable: true }
+        ];
+        const rows = [{ id: 1, name: 'Ada', done: true }];
+        const marksAfter = async (element, button, marks) => {
+            element.addEventListener('rowaction', () => (element.marks = marks));
+            button.click();
+            await Promise.resolve();
+        };
+        const act = (name) => ({ actions: [{ name, label: name }] });
+        const rowButton = (element) => find(element, 'tbody tr[data-key="1"] button.kilim-action');
+
+        it.each([
+            ['delete', { state: 'deleted', ...act('undo') }],
+            ['undo', act('delete')]
+        ])('lands on the button that replaces %s', async (name, mark) => {
+            const element = mount({ columns, rows, editMode: 'click', marks: { 1: act(name) } });
+            await marksAfter(element, rowButton(element), { 1: mark });
+            expect(element.shadowRoot.activeElement).toBe(rowButton(element));
+        });
+
+        it('lands on the first cell of the row when no action is left', async () => {
+            const element = mount({ columns, rows, editMode: 'click', marks: { 1: { state: 'changed', ...act('undo') } } });
+            await marksAfter(element, rowButton(element), {});
+            expect(element.shadowRoot.activeElement).toBe(find(element, 'tbody button.kilim-cell'));
+        });
+
+        it.each([
+            ['name', 'button.kilim-cell'],
+            ['done', 'input.kilim-check']
+        ])('lands on the restored %s cell', async (field, selector) => {
+            const marks = { 1: { state: 'changed', was: { name: 'Bora', done: false }, ...act('undo') } };
+            const element = mount({ columns, rows, editMode: 'click', marks });
+            await marksAfter(element, find(element, `button.kilim-was[data-field="${field}"]`), {});
+            expect(element.shadowRoot.activeElement).toBe(find(element, `tbody ${selector}[data-field="${field}"]`));
+        });
+    });
+
+    it('says a saved checkbox value in words', () => {
+        const element = mount({
+            columns: [{ key: 'done', label: 'Done', type: 'checkbox', editable: true }],
+            rows: [{ id: 1, done: true }, { id: 2, done: false }],
+            marks: { 1: { state: 'changed', was: { done: false } }, 2: { state: 'changed', was: { done: true } } }
+        });
+        expect(findAll(element, 'button.kilim-was s').map((node) => node.textContent)).toEqual([
+            'c.Kilim_Unchecked',
+            'c.Kilim_Checked'
+        ]);
+    });
+
     describe('toned cells', () => {
         const columns = [
             { key: 'name', label: 'Name', tones: { Ada: 'plum' } },
