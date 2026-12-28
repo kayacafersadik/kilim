@@ -26,6 +26,7 @@ jest.mock(
 jest.mock('@salesforce/label/c.Kilim_ListAddBlocked', () => ({ default: 'Blocked by {0}' }), { virtual: true });
 jest.mock('@salesforce/label/c.Kilim_ListPickFor', () => ({ default: '{0} for {1}' }), { virtual: true });
 jest.mock('@salesforce/label/c.Kilim_ListNoEdit', () => ({ default: 'You cannot edit {0}.' }), { virtual: true });
+jest.mock('@salesforce/label/c.Kilim_ListTooMany', () => ({ default: 'At most {0}.' }), { virtual: true });
 jest.mock('@salesforce/label/c.Kilim_ListTruncated', () => ({ default: 'Only {0}.' }), { virtual: true });
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -233,6 +234,77 @@ describe('c-kilim-related-list', () => {
         expect(valueOf(element, 'c1', 'LastName')).toBe('Ada');
         expect(findAll(element, '[role="alert"]')).toHaveLength(0);
         expect(button(element, 'c.Kilim_ListSave')).toBeUndefined();
+    });
+
+    describe('while a save runs', () => {
+        const pending = () => {
+            let finish;
+            saveRows.mockReturnValue(new Promise((resolve) => (finish = resolve)));
+            return (results) => finish(results);
+        };
+        const settle = async () => {
+            await flush();
+            await flush();
+        };
+
+        it('keeps a value taken back to the old one, as a change against what was sent', async () => {
+            const finish = pending();
+            const element = await loaded();
+            await edit(element, 'c1', 'LastName', 'Lovelace');
+            await save(element);
+            await edit(element, 'c1', 'LastName', 'Ada');
+            refreshApex.mockImplementationOnce(() => {
+                getList.emit(listing({ rows: [{ id: 'c1', LastName: 'Lovelace', Email: 'ada@example.com' }] }));
+                return Promise.resolve();
+            });
+            finish([{ id: 'c1', success: true }]);
+            await settle();
+            expect(valueOf(element, 'c1', 'LastName')).toBe('Ada');
+            expect(table(element).marks.c1.was).toEqual({ LastName: 'Lovelace' });
+        });
+
+        it('forgets the taken back value when the row was refused', async () => {
+            const finish = pending();
+            const element = await loaded();
+            await edit(element, 'c1', 'LastName', 'Lovelace');
+            await save(element);
+            await edit(element, 'c1', 'LastName', 'Ada');
+            finish([{ id: 'c1', success: false, message: 'No.' }]);
+            await settle();
+            expect(button(element, 'c.Kilim_ListSave')).toBeUndefined();
+            expect(table(element).marks.c1.message).toBeUndefined();
+        });
+
+        it('forgets the taken back value when the call fails', async () => {
+            saveRows.mockRejectedValue({ body: { message: 'Gone.' } });
+            const element = await loaded();
+            await edit(element, 'c1', 'LastName', 'Lovelace');
+            button(element, 'c.Kilim_ListSave').click();
+            await edit(element, 'c1', 'LastName', 'Ada');
+            await settle();
+            expect(button(element, 'c.Kilim_ListSave')).toBeUndefined();
+        });
+
+        it('ignores a change to a row that is no longer listed', async () => {
+            const element = await loaded();
+            const sent = () =>
+                table(element).dispatchEvent(new CustomEvent('cellchange', { detail: { key: 'gone', field: 'Email', value: 'x' } }));
+            expect(sent).not.toThrow();
+            await flush();
+            expect(button(element, 'c.Kilim_ListSave')).toBeUndefined();
+        });
+    });
+
+    it('does not send more changes than one Save takes', async () => {
+        const rows = Array.from({ length: 201 }, (_, index) => ({ id: `c${index}`, LastName: 'A', Email: null }));
+        const element = await loaded(listing({ rows }));
+        for (const row of rows) {
+            table(element).dispatchEvent(new CustomEvent('cellchange', { detail: { key: row.id, field: 'LastName', value: 'B' } }));
+        }
+        await flush();
+        await save(element);
+        expect(saveRows).not.toHaveBeenCalled();
+        expect(find(element, '[role="alert"]').textContent).toBe('At most 200.');
     });
 
     describe('deleting', () => {
@@ -523,6 +595,72 @@ describe('c-kilim-related-list', () => {
             expect(picker(element).matchingInfo).toEqual({ primaryField: { fieldPath: 'CaseNumber' } });
             expect(picker(element).label).toBe('Case for Ada');
             button(element, 'c.Kilim_ListClose').click();
+            await flush();
+            expect(picker(element)).toBeNull();
+        });
+
+        const pick = async (element, recordId) => {
+            picker(element).dispatchEvent(new CustomEvent('change', { detail: { recordId } }));
+            await flush();
+        };
+        const named = async (id, name) => {
+            getRecord.emit({ data: { id, fields: { CaseNumber: { value: name } } } });
+            await flush();
+        };
+
+        it('keeps a choice whose name has not arrived when the search is closed or saved', async () => {
+            saveRows.mockResolvedValue([{ id: 'c1', success: true }]);
+            const element = await loaded(withLookup());
+            await search(element);
+            await pick(element, '500B');
+            button(element, 'c.Kilim_ListClose').click();
+            await flush();
+            expect(valueOf(element, 'c1', 'CaseId')).toBe('…');
+            await named('500B', '0002');
+            expect(valueOf(element, 'c1', 'CaseId')).toBe('0002');
+            await save(element);
+            expect(JSON.parse(saveRows.mock.calls[0][0].changesJson)).toEqual([{ id: 'c1', values: { CaseId: '500B' } }]);
+        });
+
+        it('shows a name it already knows at once', async () => {
+            const element = await loaded(withLookup());
+            await search(element);
+            await choose(element, '500B', '0002');
+            table(element).dispatchEvent(new CustomEvent('rowaction', { detail: { key: 'c1', name: 'undo' } }));
+            await flush();
+            await search(element);
+            await pick(element, '500B');
+            expect(valueOf(element, 'c1', 'CaseId')).toBe('0002');
+            expect(picker(element)).toBeNull();
+        });
+
+        it('leaves no change behind when the name of a new row lookup arrives during its save', async () => {
+            let finish;
+            saveRows.mockReturnValue(new Promise((resolve) => (finish = resolve)));
+            const element = await loaded(withLookup(), { allowAdd: true });
+            button(element, 'c.Kilim_ListAdd').click();
+            await flush();
+            await search(element, 'new-1');
+            await pick(element, '500B');
+            await save(element);
+            await named('500B', '0002');
+            getList.emit(listing({ columns: withLookup().columns, rows: [{ id: 'c9', CaseId: '0002', CaseId__id: '500B' }] }));
+            finish([{ key: 'new-1', id: 'c9', success: true }]);
+            await flush();
+            await flush();
+            expect(button(element, 'c.Kilim_ListSave')).toBeUndefined();
+        });
+
+        it('closes a search opened during a save for a row the save removes', async () => {
+            let finish;
+            saveRows.mockReturnValue(new Promise((resolve) => (finish = resolve)));
+            const element = await loaded(withLookup(), { allowAdd: true });
+            button(element, 'c.Kilim_ListAdd').click();
+            await flush();
+            await save(element);
+            await search(element, 'new-1');
+            finish([{ key: 'new-1', id: 'c9', success: true }]);
+            await flush();
             await flush();
             expect(picker(element)).toBeNull();
         });

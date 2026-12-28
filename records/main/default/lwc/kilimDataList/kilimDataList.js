@@ -519,7 +519,14 @@ export default class KilimDataList extends LightningElement {
         this.pendingFocus = field
             ? { cell: `${key}:${field}`, selectors: inCell }
             : { row: key, selectors: ['button.kilim-action', ...inCell] };
+        const pending = this.pendingFocus;
         this.dispatchEvent(new CustomEvent('rowaction', { detail }));
+        // An owner that changes nothing renders nothing; the focus must not jump on a later render.
+        Promise.resolve().then(() => {
+            if (this.pendingFocus === pending) {
+                this.pendingFocus = undefined;
+            }
+        });
     }
 
     stopOnPicker(event) {

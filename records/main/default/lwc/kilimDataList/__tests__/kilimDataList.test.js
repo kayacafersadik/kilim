@@ -593,6 +593,15 @@ describe('c-kilim-data-list', () => {
             expect(element.shadowRoot.activeElement).toBe(rowButton(element));
         });
 
+        it('forgets about the focus when the action changes nothing', async () => {
+            const element = mount({ columns, rows, editMode: 'click', marks: { 1: act('delete') } });
+            rowButton(element).click();
+            await Promise.resolve();
+            element.marks = { 1: { state: 'deleted', ...act('undo') } };
+            await Promise.resolve();
+            expect(element.shadowRoot.activeElement).toBeNull();
+        });
+
         it('lands on the first cell of the row when no action is left', async () => {
             const element = mount({ columns, rows, editMode: 'click', marks: { 1: { state: 'changed', ...act('undo') } } });
             await marksAfter(element, rowButton(element), {});

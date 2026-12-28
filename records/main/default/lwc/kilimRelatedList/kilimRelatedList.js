@@ -24,6 +24,7 @@ import labelClose from '@salesforce/label/c.Kilim_ListClose';
 import labelPickFailed from '@salesforce/label/c.Kilim_ListPickFailed';
 import labelAdd from '@salesforce/label/c.Kilim_ListAdd';
 import labelAddBlocked from '@salesforce/label/c.Kilim_ListAddBlocked';
+import labelTooMany from '@salesforce/label/c.Kilim_ListTooMany';
 
 const fill = (label, value) => label.replace('{0}', () => value);
 const without = (object, key) => Object.fromEntries(Object.entries(object).filter(([name]) => name !== key));
@@ -31,6 +32,8 @@ const without = (object, key) => Object.fromEntries(Object.entries(object).filte
 const same = (a, b) => (a ?? '') === (b ?? '');
 // A lookup is kept as its name, to show, and beside it its id, to send.
 const ID = '__id';
+// The controller reads no more than this in one call.
+const MOST_CHANGES = 200;
 const toValues = (draft) =>
     Object.fromEntries(
         Object.entries(draft)
@@ -79,7 +82,11 @@ export default class KilimRelatedList extends LightningElement {
     saveError;
     /** { key, column, value, title }: the lookup being searched */
     picking;
+    /** The record chosen last whose name is still being read, and the cell it went into. */
     pendingId;
+    pendingCell;
+    /** { id: name } of the records already read */
+    names = {};
     nameFields = [];
     pickError;
     /** Set while a save runs; another record forgets it. */
@@ -138,12 +145,35 @@ export default class KilimRelatedList extends LightningElement {
     /** The name of the record just chosen; the search only gives its id. */
     @wire(getRecord, { recordId: '$pendingId', fields: '$nameFields' })
     wiredName({ data, error }) {
-        if (!this.pendingId || (!data && !error) || (data && data.id !== this.pendingId)) {
+        if (!this.pendingId || !this.pendingCell || (!data && !error) || (data && data.id !== this.pendingId)) {
             return;
         }
-        const name = data?.fields?.[this.picking.column.targetNameField]?.value;
-        this.choose(this.pendingId, name ?? this.pendingId);
-        this.closePicker();
+        const { key, column } = this.pendingCell;
+        const id = this.pendingId;
+        const name = data?.fields?.[column.targetNameField]?.value;
+        if (name) {
+            this.names[id] = name;
+        }
+        this.forgetPending();
+        // Only if the cell still holds this choice: it may have been restored or changed since.
+        if (this.holds(key, column, id)) {
+            this.choose(key, column, id, name ?? id);
+        }
+        if (this.picking?.key === key && this.picking.column.key === column.key) {
+            this.closePicker();
+        }
+    }
+
+    holds(key, column, id) {
+        const values = this.added.find((row) => row.key === key)?.values || this.drafts[key];
+        const original = this.listedRows.find((row) => row.id === key);
+        const current = values && Object.hasOwn(values, column.key + ID) ? values[column.key + ID] : original?.[column.key + ID];
+        return current === id;
+    }
+
+    forgetPending() {
+        this.pendingId = undefined;
+        this.pendingCell = undefined;
     }
 
     /** A refused change must stay in sight, even when its row has left the newest records. */
@@ -167,7 +197,6 @@ export default class KilimRelatedList extends LightningElement {
         const column = [...this.listing.columns, ...(this.listing.requiredColumns || [])].find((item) => item.key === field);
         const [first] = this.listing.columns;
         const title = fill(labelPickFor, column.label).replace('{1}', () => row[first.key] || this.listing.label);
-        this.pendingId = undefined;
         this.pickError = undefined;
         this.picking = { key, column, value: row[field + ID], title };
         this.focusPicker = true;
@@ -175,11 +204,22 @@ export default class KilimRelatedList extends LightningElement {
 
     handlePick(event) {
         const { recordId } = event.detail;
+        const { key, column } = this.picking;
         if (!recordId) {
-            this.choose(null, null);
+            this.forgetPending();
+            this.choose(key, column, null, null);
             return;
         }
-        this.nameFields = [`${this.picking.column.target}.${this.picking.column.targetNameField}`];
+        // The id is the change; it is kept at once, so closing or saving cannot lose it.
+        const known = this.names[recordId];
+        this.choose(key, column, recordId, known ?? '…');
+        if (known) {
+            this.forgetPending();
+            this.closePicker();
+            return;
+        }
+        this.nameFields = [`${column.target}.${column.targetNameField}`];
+        this.pendingCell = { key, column };
         this.pendingId = recordId;
     }
 
@@ -187,15 +227,13 @@ export default class KilimRelatedList extends LightningElement {
         this.pickError = labelPickFailed;
     }
 
-    choose(id, name) {
-        const { key, column } = this.picking;
+    choose(key, column, id, name) {
         this.change(key, { [column.key]: name, [column.key + ID]: id });
     }
 
     closePicker() {
         const { key, column } = this.picking;
         this.picking = undefined;
-        this.pendingId = undefined;
         this.template.querySelector('c-kilim-data-list')?.focusCell(key, column.key);
     }
 
@@ -324,7 +362,6 @@ export default class KilimRelatedList extends LightningElement {
         }
         if (this.picking?.key === key) {
             this.picking = undefined;
-            this.pendingId = undefined;
         }
         if (name === 'delete') {
             this.deletions = { ...this.deletions, [key]: true };
@@ -356,16 +393,40 @@ export default class KilimRelatedList extends LightningElement {
             return;
         }
         const original = this.listedRows.find((row) => row.id === key);
-        const draft = { ...this.drafts[key], ...values };
-        Object.keys(values).forEach((field) => {
+        if (!original) {
+            return;
+        }
+        // While a save runs, what was sent is about to be the saved value.
+        const baseline = { ...original, ...this.sending?.[key] };
+        this.setDraft(key, this.unsavedOf({ ...this.drafts[key], ...values }, baseline, Object.keys(values)));
+    }
+
+    /** The draft without the fields that equal the saved values. */
+    unsavedOf(draft, saved, fields = Object.keys(draft)) {
+        const rest = { ...draft };
+        fields.forEach((field) => {
             // A lookup is compared by its id: two records may share a name.
-            const by = Object.hasOwn(values, field + ID) ? field + ID : field;
-            if (same(draft[by], original[by])) {
-                delete draft[field];
-                delete draft[by];
+            const by = Object.hasOwn(draft, field + ID) ? field + ID : field;
+            if (Object.hasOwn(draft, by) && same(draft[by], saved[by])) {
+                delete rest[field];
+                delete rest[by];
             }
         });
-        this.setDraft(key, draft);
+        return rest;
+    }
+
+    /** After a save that did not take a row, a value equal to the saved one is no change again. */
+    tidy(ids) {
+        ids.forEach((id) => {
+            const original = this.listedRows.find((row) => row.id === id);
+            if (!original || !this.drafts[id]) {
+                return;
+            }
+            this.setDraft(id, this.unsavedOf(this.drafts[id], original));
+            if (!this.drafts[id] && !this.deletions[id]) {
+                this.failures = without(this.failures, id);
+            }
+        });
     }
 
     setDraft(id, draft) {
@@ -378,7 +439,8 @@ export default class KilimRelatedList extends LightningElement {
 
     discard() {
         this.picking = undefined;
-        this.pendingId = undefined;
+        this.forgetPending();
+        this.sending = undefined;
         this.held = [];
         this.drafts = {};
         this.deletions = {};
@@ -392,9 +454,6 @@ export default class KilimRelatedList extends LightningElement {
             return;
         }
         this.picking = undefined;
-        this.pendingId = undefined;
-        const run = {};
-        this.saving = run;
         this.saveError = undefined;
         const sent = this.drafts;
         const removals = this.deletions;
@@ -407,6 +466,13 @@ export default class KilimRelatedList extends LightningElement {
                 .map(([id, values]) => ({ id, values: toValues(values) })),
             ...Object.keys(removals).map((id) => ({ id, delete: true }))
         ];
+        if (changes.length > MOST_CHANGES) {
+            this.saveError = fill(labelTooMany, MOST_CHANGES);
+            return;
+        }
+        const run = {};
+        this.saving = run;
+        this.sending = sent;
         try {
             const results = await saveRows({
                 recordId: this.recordId,
@@ -417,9 +483,8 @@ export default class KilimRelatedList extends LightningElement {
             if (this.saving !== run) {
                 return;
             }
-            this.failures = Object.fromEntries(
-                results.filter((row) => !row.success).map((row) => [row.key || row.id, row.message])
-            );
+            const refused = results.filter((row) => !row.success);
+            this.failures = Object.fromEntries(refused.map((row) => [row.key || row.id, row.message]));
             const succeeded = results.filter((row) => row.success);
             const saved = succeeded.filter((row) => !row.key).map((row) => row.id);
             if (succeeded.length) {
@@ -441,13 +506,22 @@ export default class KilimRelatedList extends LightningElement {
                 const changed = succeeded.map((row) => row.id).filter((id) => !removals[id]);
                 notifyRecordUpdateAvailable([...changed, this.recordId].map((recordId) => ({ recordId })));
             }
+            this.sending = undefined;
+            this.tidy(refused.map((row) => row.id).filter(Boolean));
         } catch (error) {
             if (this.saving === run) {
+                this.sending = undefined;
+                this.tidy(Object.keys(sent));
                 this.saveError = error.body?.message || labelSaveFailed;
             }
         }
         if (this.saving === run) {
             this.saving = undefined;
+            // A search opened while saving may belong to a row that is gone or now has its own id.
+            if (this.picking && !this.rows.some((row) => row.id === this.picking.key)) {
+                this.picking = undefined;
+                this.forgetPending();
+            }
         }
     }
 
@@ -464,7 +538,9 @@ export default class KilimRelatedList extends LightningElement {
         const before = sent.find((row) => row.key === key).values;
         const now = this.added.find((row) => row.key === key)?.values || {};
         this.added = this.added.filter((row) => row.key !== key);
-        const later = Object.fromEntries(Object.entries(now).filter(([field, value]) => !same(value, before[field])));
+        // A lookup is the same value when its id is, whatever name it shows by now.
+        const by = (field) => (Object.hasOwn(now, field + ID) ? field + ID : field);
+        const later = Object.fromEntries(Object.entries(now).filter(([field]) => !same(now[by(field)], before[by(field)])));
         this.setDraft(id, later);
     }
 
@@ -472,8 +548,11 @@ export default class KilimRelatedList extends LightningElement {
     dropSaved(id, values) {
         const draft = { ...this.drafts[id] };
         Object.keys(values).forEach((field) => {
-            if (draft[field] === values[field]) {
+            // A lookup is the same change when its id is, whatever name it shows by now.
+            const by = Object.hasOwn(values, field + ID) ? field + ID : field;
+            if (draft[by] === values[by]) {
                 delete draft[field];
+                delete draft[by];
             }
         });
         this.setDraft(id, draft);

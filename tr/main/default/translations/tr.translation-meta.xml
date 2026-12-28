@@ -532,4 +532,8 @@
         <label>İşaretsiz</label>
         <name>Kilim_Unchecked</name>
     </customLabels>
+    <customLabels>
+        <label>Tek seferde en fazla {0} değişiklik kaydedilebilir.</label>
+        <name>Kilim_ListTooMany</name>
+    </customLabels>
 </Translations>

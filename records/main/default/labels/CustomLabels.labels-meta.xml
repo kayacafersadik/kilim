@@ -302,6 +302,13 @@
         <value>Unchecked</value>
     </labels>
     <labels>
+        <fullName>Kilim_ListTooMany</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ListTooMany</shortDescription>
+        <value>At most {0} changes can be saved at once.</value>
+    </labels>
+    <labels>
         <fullName>Kilim_RowActions</fullName>
         <language>en_US</language>
         <protected>false</protected>
