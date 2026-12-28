@@ -16,6 +16,7 @@ jest.mock(
 jest.mock('@salesforce/apex/KilimRelatedListController.saveRows', () => ({ default: jest.fn() }), { virtual: true });
 jest.mock('@salesforce/apex', () => ({ refreshApex: jest.fn(() => Promise.resolve()) }), { virtual: true });
 jest.mock('lightning/uiRecordApi', () => ({ notifyRecordUpdateAvailable: jest.fn(() => Promise.resolve()) }), { virtual: true });
+jest.mock('@salesforce/label/c.Kilim_ListAddBlocked', () => ({ default: 'Blocked by {0}' }), { virtual: true });
 jest.mock('@salesforce/label/c.Kilim_ListChanged', () => ({ default: 'Changed rows: {0}' }), { virtual: true });
 jest.mock('@salesforce/label/c.Kilim_ListNoEdit', () => ({ default: 'You cannot edit {0}.' }), { virtual: true });
 jest.mock('@salesforce/label/c.Kilim_ListTruncated', () => ({ default: 'Only {0}.' }), { virtual: true });
@@ -305,6 +306,98 @@ describe('c-kilim-related-list', () => {
             await flush();
             expect(marks(element).c1.state).toBeUndefined();
             expect(button(element, 'c.Kilim_ListSave')).toBeUndefined();
+        });
+    });
+
+    describe('adding', () => {
+        const creatable = (extra) =>
+            listing({
+                canCreate: true,
+                requiredColumns: [{ key: 'Stage', label: 'Stage', type: 'text', createable: true, required: true }],
+                ...extra
+            });
+        const addButton = (element) => button(element, 'c.Kilim_ListAdd');
+        async function add(element) {
+            addButton(element).click();
+            await flush();
+        }
+
+        it('offers it only when the page turns it on and the user may', async () => {
+            expect(addButton(await loaded(creatable()))).toBeUndefined();
+            document.body.innerHTML = '';
+            expect(addButton(await loaded(creatable({ canCreate: false }), { allowAdd: true }))).toBeUndefined();
+            document.body.innerHTML = '';
+            expect(addButton(await loaded(creatable(), { allowAdd: true })).disabled).toBe(false);
+        });
+
+        it('disables adding and names the field that stands in the way', async () => {
+            const element = await loaded(creatable({ canCreate: false, addBlockedBy: 'Contact ID' }), { allowAdd: true });
+            expect(addButton(element).disabled).toBe(true);
+            expect(text(element)).toContain('Blocked by Contact ID');
+        });
+
+        it('adds a row on top with its required fields, and undo removes that row only', async () => {
+            const element = await loaded(creatable(), { allowAdd: true });
+            await add(element);
+            await add(element);
+            expect(table(element).rows.map((row) => row.id)).toEqual(['new-2', 'new-1', 'c1', 'c2']);
+            expect(table(element).marks['new-1']).toEqual({
+                state: 'added',
+                actions: [{ name: 'undo', label: 'c.Kilim_ListUndo' }],
+                extra: creatable().requiredColumns
+            });
+            expect(text(element)).toContain('Changed rows: 2');
+            table(element).dispatchEvent(new CustomEvent('rowaction', { detail: { key: 'new-2', name: 'undo' } }));
+            await flush();
+            expect(table(element).rows.map((row) => row.id)).toEqual(['new-1', 'c1', 'c2']);
+        });
+
+        it('sends new rows without their blanks, and keeps the one the org refuses', async () => {
+            saveRows.mockResolvedValue([
+                { key: 'new-2', success: false, message: 'Stage is required.' },
+                { key: 'new-1', id: 'c9', success: true }
+            ]);
+            const element = await loaded(creatable(), { allowAdd: true });
+            await add(element);
+            await add(element);
+            await edit(element, 'new-1', 'LastName', 'Cem');
+            await edit(element, 'new-1', 'Email', null);
+            await save(element);
+
+            expect(JSON.parse(saveRows.mock.calls[0][0].changesJson)).toEqual([
+                { key: 'new-2', values: {} },
+                { key: 'new-1', values: { LastName: 'Cem' } }
+            ]);
+            expect(table(element).rows.map((row) => row.id)).toEqual(['new-2', 'c1', 'c2']);
+            expect(table(element).marks['new-2'].message).toBe('Stage is required.');
+            expect(refreshApex).toHaveBeenCalled();
+        });
+
+        it('keeps what was typed into a new row while it was being saved', async () => {
+            let finish;
+            saveRows.mockReturnValue(new Promise((resolve) => (finish = resolve)));
+            const element = await loaded(creatable(), { allowAdd: true });
+            await add(element);
+            await edit(element, 'new-1', 'LastName', 'Cem');
+            await save(element);
+            expect(addButton(element).disabled).toBe(true);
+            await edit(element, 'new-1', 'Email', 'cem@example.com');
+            getList.emit(creatable({ rows: [{ id: 'c9', LastName: 'Cem', Email: null }] }));
+            finish([{ key: 'new-1', id: 'c9', success: true }]);
+            await flush();
+            await flush();
+
+            expect(table(element).rows).toEqual([{ id: 'c9', LastName: 'Cem', Email: 'cem@example.com' }]);
+            expect(table(element).marks.c9.state).toBe('changed');
+        });
+
+        it('drops new rows on another record', async () => {
+            const element = await loaded(creatable(), { allowAdd: true });
+            await add(element);
+            element.recordId = '001000000000002';
+            getList.emit(creatable());
+            await flush();
+            expect(table(element).rows).toHaveLength(2);
         });
     });
 });

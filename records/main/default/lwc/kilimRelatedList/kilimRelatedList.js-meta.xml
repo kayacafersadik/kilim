@@ -15,6 +15,7 @@
             <property name="fields" type="String" label="Fields" description="Field API names, comma separated, such as LastName,Email,Phone. Empty: the name." />
             <property name="maxRows" type="Integer" label="Rows" default="50" min="1" max="200" description="The newest records, at most 200." />
             <property name="allowDelete" type="Boolean" label="Allow delete" default="false" description="Rows can be marked for deletion; Save deletes them into the Recycle Bin." />
+            <property name="allowAdd" type="Boolean" label="Allow add" default="false" description="Rows can be added; Save creates them under this record." />
         </targetConfig>
     </targetConfigs>
 </LightningComponentBundle>

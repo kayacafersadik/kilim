@@ -301,4 +301,25 @@
         <shortDescription>Kilim RowActions</shortDescription>
         <value>Row actions</value>
     </labels>
+    <labels>
+        <fullName>Kilim_ListNoCreate</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ListNoCreate</shortDescription>
+        <value>You cannot create {0}.</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ListAdd</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ListAdd</shortDescription>
+        <value>Add row</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ListAddBlocked</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ListAddBlocked</shortDescription>
+        <value>Rows cannot be added here: {0} is required and cannot be edited in this list.</value>
+    </labels>
 </CustomLabels>

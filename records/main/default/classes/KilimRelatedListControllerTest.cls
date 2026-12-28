@@ -446,7 +446,83 @@ private class KilimRelatedListControllerTest {
             )[0];
             Assert.isFalse(result.success);
             Assert.isTrue(result.message.contains('cannot delete'), result.message);
+            result = KilimRelatedListController.saveRows(
+                recordId, 'Contact', 'AccountId',
+                JSON.serialize(new List<Object>{ addition('new-1', new Map<String, Object>{ 'LastName' => 'Cem' }) })
+            )[0];
+            Assert.isFalse(result.success);
+            Assert.isTrue(result.message.contains('cannot create'), result.message);
         }
         Assert.areEqual(1, [SELECT COUNT() FROM Contact WHERE Id = :contactId], 'still there');
+    }
+
+    private static Map<String, Object> addition(String key, Map<String, Object> values) {
+        return new Map<String, Object>{ 'key' => key, 'values' => values };
+    }
+
+    @IsTest
+    static void saysWhatANewRowNeeds() {
+        KilimRelatedListController.Listing listing = contacts(new List<String>{ 'LastName', 'Email', 'CreatedDate' }, 10);
+        Assert.isTrue(listing.canCreate);
+        Assert.isNull(listing.addBlockedBy);
+        Assert.isTrue(columnsOf(listing).get('LastName').required);
+        Assert.isTrue(columnsOf(listing).get('LastName').createable);
+        Assert.isFalse(columnsOf(listing).get('Email').required);
+        Assert.isFalse(columnsOf(listing).get('CreatedDate').createable);
+        Assert.areEqual(0, listing.requiredColumns.size(), 'the required field is listed');
+
+        listing = contacts(new List<String>{ 'Email' }, 10);
+        Assert.areEqual(1, listing.requiredColumns.size());
+        Assert.areEqual('LastName', listing.requiredColumns[0].key);
+        Assert.isTrue(listing.requiredColumns[0].createable);
+    }
+
+    @IsTest
+    static void blocksAddingWhenARequiredFieldCannotBeEdited() {
+        Id deal = [SELECT Id FROM Opportunity].Id;
+        KilimRelatedListController.Listing listing = KilimRelatedListController.getList(
+            deal, 'OpportunityContactRole', 'OpportunityId', new List<String>{ 'Role' }, 10
+        );
+        Assert.isFalse(listing.canCreate);
+        Assert.areEqual(Schema.OpportunityContactRole.ContactId.getDescribe().getLabel(), listing.addBlockedBy);
+    }
+
+    @IsTest
+    static void createsAChildUnderTheRecord() {
+        Id ada = contactNamed('Ada').Id;
+        List<KilimRelatedListController.Result> results = save(new List<Map<String, Object>>{
+            addition('new-1', new Map<String, Object>{ 'LastName' => 'Cem', 'Birthdate' => '1990-05-04' }),
+            addition('new-2', new Map<String, Object>{ 'FirstName' => 'No last name' }),
+            removal(ada),
+            addition('new-3', new Map<String, Object>{ 'LastName' => 'Moved', 'AccountId' => null })
+        });
+
+        Assert.areEqual('new-1', results[0].key);
+        Assert.isTrue(results[0].success, '' + results[0].message);
+        Contact cem = contactNamed('Cem');
+        Assert.areEqual(cem.Id, results[0].id);
+        Assert.areEqual(accountId(), cem.AccountId);
+        Assert.areEqual(Date.newInstance(1990, 5, 4), cem.Birthdate);
+        Assert.isFalse(results[1].success, 'the platform asks for the last name');
+        Assert.isTrue(String.isNotBlank(results[1].message));
+        Assert.isTrue(results[2].success, 'the other rows are saved');
+        Assert.isFalse(results[3].success, 'the lookup to the record is not the caller\'s to set');
+    }
+
+    @IsTest
+    static void rejectsAnEntryWithNoIdAndNoKey() {
+        for (List<Object> entries : new List<List<Object>>{
+            new List<Object>{ new Map<String, Object>{ 'values' => new Map<String, Object>() } },
+            new List<Object>{
+                addition('new-1', new Map<String, Object>()), addition('new-1', new Map<String, Object>())
+            }
+        }) {
+            try {
+                KilimRelatedListController.saveRows(accountId(), 'Contact', 'AccountId', JSON.serialize(entries));
+                Assert.fail('accepted');
+            } catch (AuraHandledException e) {
+                Assert.isTrue(e.getMessage().contains('could not be read'), e.getMessage());
+            }
+        }
     }
 }

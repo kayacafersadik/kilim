@@ -6,7 +6,10 @@
             <lightning-spinner alternative-text={labels.loading} size="small"></lightning-spinner>
         </div>
         <template lwc:else>
-            <h2>{heading}</h2>
+            <div class="kilim-head">
+                <h2>{heading}</h2>
+                <lightning-button lwc:if={offersAdd} label={labels.add} disabled={addDisabled} onclick={handleAdd}></lightning-button>
+            </div>
             <template for:each={notices} for:item="notice">
                 <p key={notice} class="kilim-notice">{notice}</p>
             </template>

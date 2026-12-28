@@ -14,6 +14,13 @@
     color: var(--kilim-text);
     font-size: var(--kilim-font);
 }
+.kilim-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--kilim-space-2);
+}
 h2 {
     margin: 0;
     font-size: var(--kilim-font-title);

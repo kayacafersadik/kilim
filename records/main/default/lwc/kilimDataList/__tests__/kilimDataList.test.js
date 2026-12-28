@@ -26,7 +26,7 @@ function mount(props) {
 }
 const find = (element, selector) => element.shadowRoot.querySelector(selector);
 const findAll = (element, selector) => [...element.shadowRoot.querySelectorAll(selector)];
-const order = (element) => findAll(element, 'tbody tr').map((row) => row.dataset.key);
+const order = (element) => findAll(element, 'tbody tr[data-key]').map((row) => row.dataset.key);
 const header = (element, key) => find(element, `button.kilim-sort[data-key="${key}"]`);
 const check = (box, checked) => {
     box.checked = checked;
@@ -416,6 +416,48 @@ describe('c-kilim-data-list', () => {
             const message = find(element, 'tr.kilim-message td');
             expect(message.textContent).toBe('Has a case.');
             expect(message.getAttribute('colspan')).toBe('3');
+        });
+
+        const added = {
+            columns: [
+                { key: 'name', label: 'Name', createable: true, required: true },
+                { key: 'amount', label: 'Amount', type: 'number', editable: true, createable: false }
+            ],
+            rows: [{ id: 'new-1' }, ...ROWS],
+            marks: {
+                'new-1': {
+                    state: 'added',
+                    extra: [
+                        { key: 'stage', label: 'Stage', type: 'picklist', createable: true, required: true,
+                          options: [{ label: 'Open', value: 'open' }] }
+                    ]
+                }
+            }
+        };
+
+        it('gives a new row controls for what can be set on create, and keeps it on top', async () => {
+            const element = mount(added);
+            const row = rowAt(element, 'new-1');
+            expect(row.classList).toContain('kilim-added');
+            const inputs = row.querySelectorAll('input');
+            expect(inputs).toHaveLength(1);
+            expect(inputs[0].getAttribute('aria-required')).toBe('true');
+            find(element, 'button.kilim-sort[data-key="name"]').click();
+            await Promise.resolve();
+            expect(order(element)[0]).toBe('new-1');
+        });
+
+        it('asks for the extra fields under the row and reports them like a cell', () => {
+            const element = mount(added);
+            const changes = [];
+            element.addEventListener('cellchange', (event) => changes.push(event.detail));
+            const extra = find(element, 'tr.kilim-extra');
+            expect(extra.querySelector('label span').textContent).toBe('Stage');
+            const select = extra.querySelector('select');
+            expect(select.getAttribute('aria-required')).toBe('true');
+            select.value = 'open';
+            select.dispatchEvent(new CustomEvent('change'));
+            expect(changes).toEqual([{ key: 'new-1', field: 'stage', value: 'open', row: { id: 'new-1' } }]);
         });
     });
 });

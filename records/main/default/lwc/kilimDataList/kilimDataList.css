@@ -191,6 +191,24 @@ tbody tr.kilim-deleted .kilim-text,
 tbody tr.kilim-deleted .kilim-status {
     text-decoration: line-through;
 }
+tbody tr.kilim-added > td:first-child,
+tbody tr.kilim-extra > td {
+    box-shadow: inset 4px 0 var(--kilim-green-strong);
+}
+.kilim-input[aria-required='true'] {
+    border-color: var(--kilim-green-strong);
+    border-style: dashed;
+}
+.kilim-extras {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--kilim-space-3);
+}
+.kilim-field span {
+    display: block;
+    color: var(--kilim-text-weak);
+    font-size: var(--kilim-font-small);
+}
 .kilim-was {
     display: block;
     color: var(--kilim-text-weak);

@@ -52,7 +52,8 @@ function format(value, type) {
  *
  * "marks" shows what is not saved yet. A cell with a saved value in "was" shows it as a button that fires
  * "rowaction" { key, name: 'revert', field }; a "deleted" row is struck and has no controls; "actions" are buttons
- * at the end of the row that fire "rowaction" { key, name }.
+ * at the end of the row that fire "rowaction" { key, name }. An "added" row stays on top, has controls in the
+ * columns marked "createable", and asks for its "extra" columns in a line under it; they fire "cellchange" too.
  *
  * A row is identified by its keyField, else its Id, else its position.
  * Selecting one row or all rows changes only the rows in "rows". A selection of a row that is not there
@@ -78,7 +79,7 @@ export default class KilimDataList extends LightningElement {
     @api emptyText;
     /** A tone name; draws a stripe down the left side. */
     @api tone;
-    /** { [rowKey]: { state: 'changed'|'deleted', was: { field: value }, message, actions: [{ name, label }] } } */
+    /** { [rowKey]: { state: 'changed'|'added'|'deleted', extra: [column], was: { field: value }, message, actions: [{ name, label }] } } */
     @api marks = {};
 
     _rows = [];
@@ -213,15 +214,21 @@ export default class KilimDataList extends LightningElement {
             };
         });
     }
+    /** New rows stay on top, in the order they came. */
     get sortedRows() {
+        const isAdded = (item) => this.marks?.[item.key]?.state === 'added';
+        const rows = this.keyedRows;
+        return [...rows.filter(isAdded), ...this.sortByColumn(rows.filter((item) => !isAdded(item)))];
+    }
+    sortByColumn(rows) {
         const column = (this.columns || []).find((item) => item.key === this.sortKey);
         if (!column) {
-            return this.keyedRows;
+            return rows;
         }
         const compare = COMPARE[column.type] || COMPARE.text;
         const sign = this.sortDirection === 'asc' ? 1 : -1;
         const isMissing = (value) => isBlank(value) || (column.type === 'date' && Number.isNaN(toTime(value)));
-        return this.keyedRows.sort((first, second) => {
+        return rows.sort((first, second) => {
             const a = first.row[column.key];
             const b = second.row[column.key];
             // Blanks stay at the bottom in both directions.
@@ -248,6 +255,17 @@ export default class KilimDataList extends LightningElement {
             const name = texts.find((text) => text !== '') || key;
             const mark = this.marks?.[key] || {};
             const deleted = mark.state === 'deleted';
+            const added = mark.state === 'added';
+            const extras = (added ? mark.extra || [] : []).map((column) => {
+                const control = this.controlOf({ ...column, editable: true }, row[column.key], false);
+                return {
+                    ...control,
+                    key: column.key,
+                    label: column.label,
+                    required: column.required ? 'true' : null,
+                    pickName: `${column.label}, ${name}`
+                };
+            });
             return {
                 key,
                 selected,
@@ -256,6 +274,8 @@ export default class KilimDataList extends LightningElement {
                 actions: (mark.actions || []).map((action) => ({ ...action, pickName: `${action.label}, ${name}` })),
                 message: mark.message,
                 messageKey: `${key}-message`,
+                extras: extras.length ? extras : null,
+                extraKey: `${key}-extra`,
                 cells: columns.map((column, index) => {
                     const text = texts[index];
                     const isBadge = column.type === 'badge' && text !== '';
@@ -264,7 +284,8 @@ export default class KilimDataList extends LightningElement {
                     const isFill = isBadge && !isButton && Boolean(column.fill);
                     const value = row[column.key];
                     // A row marked for deletion is only read.
-                    const control = this.controlOf(deleted ? { ...column, editable: false } : column, value, isButton);
+                    const editable = added ? Boolean(column.createable) : !deleted && column.editable;
+                    const control = this.controlOf({ ...column, editable }, value, isButton);
                     const hasWas = !deleted && Boolean(mark.was) && Object.hasOwn(mark.was, column.key);
                     const wasText = hasWas ? this.textOf(column, mark.was[column.key]) || '—' : undefined;
                     const hasControl = Boolean(control.isInput || control.isTextArea || control.isCheckbox || control.isSelect);
@@ -279,6 +300,7 @@ export default class KilimDataList extends LightningElement {
                         isBadge: isBadge && !isButton && !isFill,
                         isFill: isFill && (deleted || !column.options),
                         isPicker: !deleted && isFill && Boolean(column.options),
+                        required: added && column.required ? 'true' : null,
                         hasWas,
                         wasText,
                         wasName: hasWas
@@ -352,6 +374,12 @@ export default class KilimDataList extends LightningElement {
         }
     }
 
+    /** A column of the table, or one a new row asks for under it. */
+    columnOf(rowKey, field) {
+        const extra = this.marks?.[rowKey]?.extra || [];
+        return [...this.columns, ...extra].find((candidate) => String(candidate.key) === field);
+    }
+
     handleEdit(event) {
         event.stopPropagation();
         const control = event.target;
@@ -361,7 +389,7 @@ export default class KilimDataList extends LightningElement {
             return;
         }
         const item = this.keyedRows.find((keyed) => String(keyed.key) === key);
-        const column = this.columns.find((candidate) => String(candidate.key) === field);
+        const column = this.columnOf(key, field);
         const change = new CustomEvent('cellchange', {
             cancelable: true,
             detail: { key: item.key, field: column.key, value: valueOf(control, column.type), row: { ...item.row } }
