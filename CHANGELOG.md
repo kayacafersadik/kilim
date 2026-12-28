@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Kilim Related List**: add and delete rows (`allowAdd`, `allowDelete`, off by default), lookups to one object edited with a record search, `colourRules` to fill cells by value, and a change trail: old and new values side by side, counts of changed, added and to-delete rows, undo per item, one Save.
+- **Upgrade note:** on pages that already have the list, lookups that point to one object become editable.
+- Data list, all opt-in: `marks` with the `rowaction` event, `editMode="click"`, column `picker` with the `celledit` event, column `tones`.
+- A recipe for the related list: `docs/related-list-recipe.md`. Turkish texts for the new labels.
 - Kilim Shelf redesign: preview tiles, the selected file shown large, coloured folder pills, single-file move and download, `theme` (light or dark) and `accentColor` record page properties. The first listed file is selected by default; nested folders show as "Parent / Child".
 - Kilim Shelf: a file just uploaded whose preview is not ready is asked again up to three times; a file without a preview shows its extension in the large view too; the upload control stays readable on the dark theme.
 - A setup recipe for agents and people: `docs/shelf-recipe.md`.
