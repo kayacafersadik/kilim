@@ -181,4 +181,39 @@ private class KilimShelfControllerTest {
             return KilimShelfController.createFolder(recordId, name, parentId);
         }
     }
+
+    @IsTest
+    static void someoneWhoCanOnlyReadSeesNoEditing() {
+        Profile profile = [SELECT Id FROM Profile WHERE Name = 'Minimum Access - Salesforce' LIMIT 1];
+        User reader = new User(
+            ProfileId = profile.Id,
+            LastName = 'Reader',
+            Alias = 'reader',
+            Username = 'reader.' + System.currentTimeMillis() + '@kilim.example',
+            Email = 'reader@kilim.example',
+            TimeZoneSidKey = 'Europe/Istanbul',
+            LocaleSidKey = 'en_US',
+            LanguageLocaleKey = 'en_US',
+            EmailEncodingKey = 'UTF-8'
+        );
+        System.runAs(new User(Id = UserInfo.getUserId())) {
+            insert reader;
+            assignShelf(reader.Id);
+            PermissionSet readAccounts = new PermissionSet(Name = 'Kilim_Test_Read_Accounts', Label = 'Kilim test: read accounts');
+            insert readAccounts;
+            insert new ObjectPermissions(ParentId = readAccounts.Id, SobjectType = 'Account', PermissionsRead = true);
+            insert new PermissionSetAssignment(AssigneeId = reader.Id, PermissionSetId = readAccounts.Id);
+        }
+        Id recordId = accountId();
+
+        System.runAs(reader) {
+            Assert.isFalse(KilimShelfController.getShelf(recordId).canEdit, 'A reader must not get editing controls');
+            try {
+                KilimShelfController.createFolder(recordId, 'Not allowed', null);
+                Assert.fail('A reader created a folder');
+            } catch (AuraHandledException e) {
+                Assert.isTrue(e.getMessage().contains(Label.Kilim_NeedEdit), e.getMessage());
+            }
+        }
+    }
 }
