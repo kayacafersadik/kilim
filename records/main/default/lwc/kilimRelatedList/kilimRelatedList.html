@@ -59,6 +59,7 @@
                 <lightning-button label={labels.close} onclick={closePicker}></lightning-button>
                 <p lwc:if={pickError} class="kilim-problem" role="alert">{pickError}</p>
             </div>
+            <p lwc:if={limitMessage} class="kilim-problem" role="alert">{limitMessage}</p>
             <p lwc:if={saveError} class="kilim-problem" role="alert">{saveError}</p>
         </template>
     </div>

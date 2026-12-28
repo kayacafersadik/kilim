@@ -80,6 +80,8 @@ export default class KilimRelatedList extends LightningElement {
     /** { rowId or new row key: message } */
     failures = {};
     saveError;
+    /** Set when Save was pressed with more changes than one call takes. */
+    overLimit = false;
     /** { key, column, value, title }: the lookup being searched */
     picking;
     /** [{ id, nameField }]: chosen records whose names are still to be read, the one being read first */
@@ -175,6 +177,7 @@ export default class KilimRelatedList extends LightningElement {
             );
         this.drafts = Object.fromEntries(Object.entries(this.drafts).map(([row, draft]) => [row, named(draft)]));
         this.added = this.added.map(({ key, values }) => ({ key, values: named(values) }));
+        this.held = this.held.map(named);
     }
 
     /** A refused change must stay in sight, even when its row has left the newest records. */
@@ -304,6 +307,11 @@ export default class KilimRelatedList extends LightningElement {
         ]
             .filter(({ count }) => count)
             .map((kind) => ({ ...kind, className: `kilim-seg kilim-tone-${kind.tone}`, style: `flex-grow: ${kind.count}` }));
+    }
+    /** Shown only while there is still too much to save. */
+    get limitMessage() {
+        const changes = this.added.length + new Set([...Object.keys(this.drafts), ...Object.keys(this.deletions)]).size;
+        return this.overLimit && changes > MOST_CHANGES ? fill(labelTooMany, MOST_CHANGES) : undefined;
     }
     get dirty() {
         return this.trail.length > 0;
@@ -451,6 +459,7 @@ export default class KilimRelatedList extends LightningElement {
         this.added = [];
         this.failures = {};
         this.saveError = undefined;
+        this.overLimit = false;
     }
 
     async handleSave() {
@@ -470,8 +479,8 @@ export default class KilimRelatedList extends LightningElement {
                 .map(([id, values]) => ({ id, values: toValues(values) })),
             ...Object.keys(removals).map((id) => ({ id, delete: true }))
         ];
-        if (changes.length > MOST_CHANGES) {
-            this.saveError = fill(labelTooMany, MOST_CHANGES);
+        this.overLimit = changes.length > MOST_CHANGES;
+        if (this.overLimit) {
             return;
         }
         const run = {};
@@ -497,6 +506,7 @@ export default class KilimRelatedList extends LightningElement {
                 if (this.saving !== run) {
                     return;
                 }
+                this.keepSent(saved.filter((id) => !removals[id]), sent);
                 saved.forEach((id) => {
                     if (removals[id]) {
                         this.deletions = without(this.deletions, id);
@@ -534,6 +544,13 @@ export default class KilimRelatedList extends LightningElement {
         } catch {
             // The save stands; the wire shows why the list could not be read.
         }
+    }
+
+    /** A saved row that the reload left out is shown with what was sent, which is now its saved value. */
+    keepSent(ids, sent) {
+        const saved = new Set(ids);
+        this.held = this.held.map((row) => (saved.has(row.id) ? { ...row, ...sent[row.id] } : row));
+        Object.entries(this.names).forEach(([id, name]) => this.showName(id, name));
     }
 
     /** Removes a new row that now exists; what was typed into it while the save ran becomes its draft. */

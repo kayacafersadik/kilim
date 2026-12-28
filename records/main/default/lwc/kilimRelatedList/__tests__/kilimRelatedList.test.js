@@ -305,6 +305,9 @@ describe('c-kilim-related-list', () => {
         await save(element);
         expect(saveRows).not.toHaveBeenCalled();
         expect(find(element, '[role="alert"]').textContent).toBe('At most 200.');
+        table(element).dispatchEvent(new CustomEvent('rowaction', { detail: { key: 'c0', name: 'undo' } }));
+        await flush();
+        expect(find(element, '[role="alert"]')).toBeNull();
     });
 
     describe('deleting', () => {
@@ -507,6 +510,25 @@ describe('c-kilim-related-list', () => {
             readsAgainAs(creatable({ truncated: true, rows: [listing().rows[0]] }));
             await save(element);
             expect(table(element).rows.map((row) => row.id)).toEqual(['c1']);
+        });
+
+        it('shows what was sent as the saved value of a row the reload no longer returns', async () => {
+            let finish;
+            saveRows.mockReturnValue(new Promise((resolve) => (finish = resolve)));
+            const element = await loaded(creatable({ truncated: true }));
+            await edit(element, 'c2', 'Email', 'sent@example.com');
+            await save(element);
+            await edit(element, 'c2', 'Email', null);
+            readsAgainAs(creatable({ truncated: true, rows: [listing().rows[0]] }));
+            finish([{ id: 'c2', success: true }]);
+            await flush();
+            await flush();
+
+            expect(table(element).marks.c2.was).toEqual({ Email: 'sent@example.com' });
+            await edit(element, 'c2', 'Email', 'x@example.com');
+            await edit(element, 'c2', 'Email', null);
+            expect(valueOf(element, 'c2', 'Email')).toBeNull();
+            expect(trail(element)).toEqual(['1 c.Kilim_ListChangedCount']);
         });
 
         it('gives the focus to Add row when a new row is taken back', async () => {
