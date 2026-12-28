@@ -239,7 +239,36 @@ rows = [{ id: 'd1', name: 'Amber runner order', priority: 'High', value: 4200 }]
 - `summary: true` adds a footer: the sum of a number column, or the share of each value of a badge column.
 - `tone` draws a stripe down the left side.
 - A row is identified by `key-field` (default `id`).
+- `tones: { value: tone }` on a column fills each cell that holds that value with a tone of the [colour scale](design-language.md#colour-scale).
+- `edit-mode="click"` shows editable cells as buttons and opens the control on click (checkboxes stay as they are). Enter keeps what was typed, Escape gives it up.
+- `picker: true` on an editable column is for values you search for yourself, such as lookups: the cell is a button that fires `celledit` `{ key, field, row }`. Show your own search, pass new `rows`, then call `focusCell(key, field)` to give the focus back.
 - Rows you filter out stay selected but are not counted. If you pass `selected-keys` back, pass `keptKeys` from the `selectionchange` event.
+
+### Unsaved changes
+
+`marks` shows what you have not saved yet. The list only draws it; you keep the changes and save them.
+
+```html
+<c-kilim-data-list columns={columns} rows={rows} marks={marks} edit-mode="click" oncellchange={handleCellChange} onrowaction={handleRowAction}></c-kilim-data-list>
+```
+
+```js
+columns = [{ key: 'name', label: 'Deal', editable: true, createable: true }];
+rows = [{ id: 'new-1', name: '' }, { id: 'd1', name: 'Amber runner' }, { id: 'd2', name: 'Cedar rug' }];
+marks = {
+    'new-1': { state: 'added', actions: [{ name: 'undo', label: 'Undo' }] },
+    d1: { state: 'changed', was: { name: 'Amber' }, actions: [{ name: 'undo', label: 'Undo' }] },
+    d2: { state: 'deleted', message: 'This deal is locked.', actions: [{ name: 'undo', label: 'Undo' }] }
+};
+handleRowAction(event) {
+    const { key, name, field } = event.detail;
+}
+```
+
+- `state` is `added` (kept on top; a cell is editable when its column is `createable`), `changed` or `deleted` (read-only).
+- `was: { field: value }` shows the saved value under the new one. Pressing it fires `rowaction` with `name: 'revert'` and the `field`.
+- `actions` are buttons at the end of the row; each fires `rowaction` with its `name`.
+- `message` is shown under the row. `extra: [column]` asks, under an added row, for fields the table does not show.
 
 ## Kanban
 
