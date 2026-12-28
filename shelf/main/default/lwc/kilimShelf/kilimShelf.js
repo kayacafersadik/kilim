@@ -1,4 +1,5 @@
 import { LightningElement, api, wire } from 'lwc';
+import { NavigationMixin } from 'lightning/navigation';
 import { refreshApex } from '@salesforce/apex';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import LightningConfirm from 'lightning/confirm';
@@ -8,7 +9,8 @@ import renameFolder from '@salesforce/apex/KilimShelfController.renameFolder';
 import deleteFolder from '@salesforce/apex/KilimShelfController.deleteFolder';
 import moveFiles from '@salesforce/apex/KilimShelfController.moveFiles';
 import setDetails from '@salesforce/apex/KilimShelfController.setDetails';
-import { KIND_OPTIONS, folderTree, format, formatSize, splitTags, visibleFiles } from 'c/kilimFiles';
+import { KIND_OPTIONS, folderTree, format, formatSize, kindOf, splitTags, visibleFiles } from 'c/kilimFiles';
+import { lookStyle, previewUrl } from './shelfLook';
 import labelFiles from '@salesforce/label/c.Kilim_Files';
 import labelLoadingFiles from '@salesforce/label/c.Kilim_LoadingFiles';
 import labelSaving from '@salesforce/label/c.Kilim_Saving';
@@ -37,10 +39,31 @@ import labelNotSaved from '@salesforce/label/c.Kilim_NotSaved';
 import labelDeleteFolderTitle from '@salesforce/label/c.Kilim_DeleteFolderTitle';
 import labelDeleteFolderBody from '@salesforce/label/c.Kilim_DeleteFolderBody';
 
-const ROOT = '';
+import labelDownload from '@salesforce/label/c.Kilim_Download';
+import labelMoveTo from '@salesforce/label/c.Kilim_ShelfMoveTo';
+import labelFileCount from '@salesforce/label/c.Kilim_FileCount';
+import labelOneFile from '@salesforce/label/c.Kilim_ShelfOneFile';
+import labelMove from '@salesforce/label/c.Kilim_ShelfMove';
+import labelOpenPreview from '@salesforce/label/c.Kilim_OpenPreview';
 
-export default class KilimShelf extends LightningElement {
+const ROOT = '';
+// A rendition is made after the upload; these are the waits before asking for it again.
+const RETRY_DELAYS = [2000, 4000, 8000];
+// Kilim dyes, one per top-level folder, repeating.
+const DYES = ['#3c6390', '#1d7a6c', '#8b5283', '#b06a2c', '#b98a1b'];
+
+export default class KilimShelf extends NavigationMixin(LightningElement) {
+    /** Record page properties: 'light' (default) or 'dark', and a hex colour. */
+    @api theme;
+    @api accentColor;
+
     _recordId;
+    // Versions whose rendition did not load: drawn placeholders instead.
+    failed = new Set();
+    // Files uploaded here, how often each preview was asked again, and the waits still running.
+    uploaded = new Set();
+    retries = new Map();
+    timers = new Map();
     shelf;
     errorMessage;
     wiredShelf;
@@ -53,8 +76,10 @@ export default class KilimShelf extends LightningElement {
     checked = new Set();
     folderName = '';
     busy = false;
+    // A chosen folder waits for the Move button.
+    target;
+    targetOne;
 
-    kindOptions = KIND_OPTIONS;
     label = {
         files: labelFiles,
         loadingFiles: labelLoadingFiles,
@@ -72,7 +97,11 @@ export default class KilimShelf extends LightningElement {
         category: labelCategory,
         tags: labelTags,
         saveDetails: labelSaveDetails,
-        uploadFiles: labelUploadFiles
+        uploadFiles: labelUploadFiles,
+        download: labelDownload,
+        moveTo: labelMoveTo,
+        openPreview: labelOpenPreview,
+        move: labelMove
     };
 
     @api
@@ -93,6 +122,27 @@ export default class KilimShelf extends LightningElement {
         this.folderName = '';
         this.category = '';
         this.tags = '';
+        this.forgetPreviews();
+        this.target = undefined;
+        this.targetOne = undefined;
+    }
+
+    disconnectedCallback() {
+        this.forgetPreviews();
+    }
+
+    forgetPreviews() {
+        this.timers.forEach(clearTimeout);
+        this.timers = new Map();
+        this.retries = new Map();
+        this.uploaded = new Set();
+        this.failed = new Set();
+    }
+
+    preview(file, size) {
+        const url = this.failed.has(file.versionId) ? '' : previewUrl(file, size);
+        const retry = this.retries.get(file.versionId);
+        return url && retry ? `${url}&retry=${retry}` : url;
     }
 
     @wire(getShelf, { recordId: '$recordId' })
@@ -105,7 +155,7 @@ export default class KilimShelf extends LightningElement {
             if (this.folderId && !data.folders.some((folder) => folder.id === this.folderId)) {
                 this.folderId = null;
             }
-            this.dropHiddenSelection();
+            this.keepSelection();
         } else if (error) {
             this.shelf = undefined;
             this.errorMessage = error.body?.message || labelLoadFailed;
@@ -118,16 +168,42 @@ export default class KilimShelf extends LightningElement {
     get canEdit() {
         return this.shelf?.canEdit === true;
     }
+    get lookStyle() {
+        return lookStyle(this.theme, this.accentColor);
+    }
+    get countLabel() {
+        const { length } = this.shelf.files;
+        return length === 1 ? labelOneFile : format(labelFileCount, length);
+    }
+    get mainClass() {
+        return this.selected ? 'kilim-main kilim-with-detail' : 'kilim-main';
+    }
+    get moveDisabled() {
+        return this.busy || this.target === undefined;
+    }
+    get moveOneDisabled() {
+        return this.busy || this.targetOne === undefined;
+    }
+    get kindOptions() {
+        return KIND_OPTIONS.map((option) => ({ ...option, selected: option.value === this.kind }));
+    }
     get folders() {
         const count = (id) => visibleFiles(this.shelf.files, { folderId: id }).length;
-        const rows = [{ id: null, name: labelAllFiles, depth: -1 }, ...folderTree(this.shelf.folders)];
-        return rows.map((folder) => ({
+        const path = [];
+        let top = -1;
+        const rows = folderTree(this.shelf.folders).map((folder) => {
+            path.length = folder.depth;
+            path.push(folder.name);
+            top += folder.depth === 0 ? 1 : 0;
+            return { id: folder.id, name: path.join(' / '), dye: DYES[top % DYES.length] };
+        });
+        return [{ id: null, name: labelAllFiles }, ...rows].map((folder) => ({
             key: folder.id || ROOT,
             value: folder.id || ROOT,
             name: folder.name,
             count: count(folder.id),
             current: folder.id === this.folderId ? 'true' : 'false',
-            css: `kilim-folder kilim-depth-${folder.depth + 1}`
+            dotStyle: folder.dye ? `background:${folder.dye}` : ''
         }));
     }
     get moveOptions() {
@@ -142,12 +218,12 @@ export default class KilimShelf extends LightningElement {
     get files() {
         return visibleFiles(this.shelf.files, this).map((file) => ({
             ...file,
-            sizeLabel: formatSize(file.size),
             extensionLabel: (file.extension || '?').toUpperCase(),
-            tagList: splitTags(file.tags),
+            preview: this.preview(file, 'THUMB240BY180'),
             checked: this.checked.has(file.documentId),
             selectLabel: format(labelSelectFile, file.title),
-            css: file.documentId === this.selectedId ? 'kilim-row kilim-selected' : 'kilim-row'
+            current: file.documentId === this.selectedId ? 'true' : 'false',
+            css: file.documentId === this.selectedId ? 'kilim-tile kilim-selected' : 'kilim-tile'
         }));
     }
     get isEmpty() {
@@ -158,6 +234,30 @@ export default class KilimShelf extends LightningElement {
     }
     get selected() {
         return this.shelf?.files.find((file) => file.documentId === this.selectedId);
+    }
+    get details() {
+        const file = this.selected;
+        return {
+            meta: [formatSize(file.size), file.owner].filter(Boolean).join(' · '),
+            tagList: splitTags(file.tags),
+            download: `/sfc/servlet.shepherd/document/download/${file.documentId}`
+        };
+    }
+    // Images, video and sound belong to the player; documents are shown by their rendition.
+    get largePreview() {
+        const file = this.selected;
+        if (!file || kindOf(file.extension) === 'image') {
+            return '';
+        }
+        return this.preview(file);
+    }
+    // A document with nothing to show large says what it is, like its tile does.
+    get largeExtension() {
+        const file = this.selected;
+        if (!file || this.largePreview || ['image', 'video', 'audio'].includes(kindOf(file.extension))) {
+            return '';
+        }
+        return (file.extension || '?').toUpperCase();
     }
     get showMove() {
         return this.canEdit && this.hasChecked;
@@ -173,32 +273,67 @@ export default class KilimShelf extends LightningElement {
         return this.folderId !== null;
     }
 
-    // The panel belongs to a listed file: one that left the list is no longer chosen.
-    dropHiddenSelection() {
-        if (this.selectedId && !visibleFiles(this.shelf.files, this).some((file) => file.documentId === this.selectedId)) {
-            this.selectedId = undefined;
+    // One listed file is always shown large; drafts belong to it alone.
+    keepSelection() {
+        const listed = visibleFiles(this.shelf.files, this);
+        if (!listed.some((file) => file.documentId === this.selectedId)) {
+            this.select(listed[0]?.documentId);
         }
+    }
+    select(documentId) {
+        this.selectedId = documentId;
+        this.targetOne = undefined;
+        this.category = this.selected?.category || '';
+        this.tags = this.selected?.tags || '';
     }
 
     openFolder(event) {
         this.folderId = event.currentTarget.dataset.id || null;
         this.checked = new Set();
-        this.dropHiddenSelection();
+        this.keepSelection();
     }
     handleSearch(event) {
         this.search = event.target.value;
         this.checked = new Set();
-        this.dropHiddenSelection();
+        this.keepSelection();
     }
     handleKind(event) {
-        this.kind = event.detail.value;
+        this.kind = event.target.value;
         this.checked = new Set();
-        this.dropHiddenSelection();
+        this.keepSelection();
     }
     handleSelect(event) {
-        this.selectedId = event.currentTarget.dataset.id;
-        this.category = this.selected?.category || '';
-        this.tags = this.selected?.tags || '';
+        this.select(event.currentTarget.dataset.id);
+    }
+    handlePreviewError(event) {
+        const { version } = event.target.dataset;
+        this.failed = new Set(this.failed).add(version);
+        this.retryLater(version);
+    }
+    retryLater(version) {
+        const file = this.shelf.files.find((row) => row.versionId === version);
+        const attempt = this.retries.get(version) || 0;
+        if (!this.uploaded.has(file?.documentId) || this.timers.has(version) || attempt >= RETRY_DELAYS.length) {
+            return;
+        }
+        this.timers.set(
+            version,
+            // eslint-disable-next-line @lwc/lwc/no-async-operation
+            setTimeout(() => {
+                this.timers.delete(version);
+                this.retries.set(version, attempt + 1);
+                const failed = new Set(this.failed);
+                failed.delete(version);
+                this.failed = failed;
+            }, RETRY_DELAYS[attempt])
+        );
+    }
+    handleOpenPreview() {
+        this[NavigationMixin.Navigate]({
+            type: 'standard__namedPage',
+            attributes: { pageName: 'filePreview' },
+            state: { selectedRecordId: this.selectedId }
+        });
     }
     handleDraft(event) {
         this[event.target.dataset.field] = event.target.value;
@@ -234,14 +369,25 @@ export default class KilimShelf extends LightningElement {
             this.dragged = undefined;
         }
     }
-    handleMove(event) {
-        const folderId = event.detail.value || null;
-        // Cleared so that the same folder can be chosen again after a failure.
-        event.target.value = null;
-        this.move([...this.checked], folderId);
+    // A closed select fires change on every arrow key in some browsers, so choosing does not move.
+    handleTarget(event) {
+        const { value } = event.target;
+        this[event.target.dataset.target] = value === 'choose' ? undefined : value;
+    }
+    handleMove() {
+        const folderId = this.target || null;
+        this.target = undefined;
+        return this.move([...this.checked], folderId);
+    }
+    handleMoveOne() {
+        const folderId = this.targetOne || null;
+        this.targetOne = undefined;
+        const select = this.template.querySelector('select.kilim-move-one');
+        select.value = 'choose';
+        return this.move([this.selectedId], folderId);
     }
     move(documentIds, folderId) {
-        return this.save(async () => {
+        return this.run(async () => {
             await moveFiles({ recordId: this.recordId, documentIds, folderId });
             this.checked = new Set();
         });
@@ -251,13 +397,13 @@ export default class KilimShelf extends LightningElement {
         this.folderName = event.target.value;
     }
     handleCreate() {
-        return this.save(async () => {
+        return this.run(async () => {
             await createFolder({ recordId: this.recordId, name: this.folderName, parentId: this.folderId });
             this.folderName = '';
         });
     }
     handleRename() {
-        return this.save(async () => {
+        return this.run(async () => {
             await renameFolder({ recordId: this.recordId, folderId: this.folderId, name: this.folderName });
             this.folderName = '';
         });
@@ -269,11 +415,11 @@ export default class KilimShelf extends LightningElement {
             theme: 'warning'
         });
         if (confirmed) {
-            await this.save(() => deleteFolder({ recordId: this.recordId, folderId: this.folderId }));
+            await this.run(() => deleteFolder({ recordId: this.recordId, folderId: this.folderId }));
         }
     }
     handleDetails() {
-        return this.save(() =>
+        return this.run(() =>
             setDetails({
                 recordId: this.recordId,
                 documentId: this.selectedId,
@@ -285,6 +431,8 @@ export default class KilimShelf extends LightningElement {
     handleUploadFinished(event) {
         const documentIds = event.detail.files.map((file) => file.documentId);
         const folderId = this.folderId;
+        this.uploaded = new Set([...this.uploaded, ...documentIds]);
+        this.failed = new Set();
         // A new upload lands in the folder that is open.
         return this.save(async () => {
             if (folderId) {
@@ -293,6 +441,10 @@ export default class KilimShelf extends LightningElement {
         });
     }
 
+    // The user's own actions wait for each other; an upload that just finished is always filed.
+    run(action) {
+        return this.busy ? undefined : this.save(action);
+    }
     async save(action) {
         this.busy = true;
         try {

@@ -444,4 +444,24 @@
         <label>Değişiklikler kaydedilemedi.</label>
         <name>Kilim_ListSaveFailed</name>
     </customLabels>
+    <customLabels>
+        <label>İndir</label>
+        <name>Kilim_Download</name>
+    </customLabels>
+    <customLabels>
+        <label>Şuraya taşı…</label>
+        <name>Kilim_ShelfMoveTo</name>
+    </customLabels>
+    <customLabels>
+        <label>{0} dosya</label>
+        <name>Kilim_FileCount</name>
+    </customLabels>
+    <customLabels>
+        <label>Taşı</label>
+        <name>Kilim_ShelfMove</name>
+    </customLabels>
+    <customLabels>
+        <label>1 dosya</label>
+        <name>Kilim_ShelfOneFile</name>
+    </customLabels>
 </Translations>

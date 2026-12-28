@@ -1,92 +1,143 @@
 <template>
-    <lightning-card title={label.files} icon-name="standard:file">
-        <div class="kilim-body">
-            <template lwc:if={loading}>
-                <lightning-spinner alternative-text={label.loadingFiles}></lightning-spinner>
-            </template>
-            <template lwc:if={errorMessage}>
-                <p class="kilim-error" role="alert">{errorMessage}</p>
-            </template>
+    <article class="kilim-shelf" style={lookStyle}>
+        <header class="kilim-head">
+            <h2>{label.files}</h2>
             <template lwc:if={shelf}>
-                <template lwc:if={busy}>
-                    <lightning-spinner alternative-text={label.saving} size="small"></lightning-spinner>
-                </template>
-                <div class="kilim-toolbar">
-                    <lightning-input type="search" label={label.search} variant="label-hidden" placeholder={label.searchHint} value={search} onchange={handleSearch}></lightning-input>
-                    <lightning-combobox label={label.type} variant="label-hidden" options={kindOptions} value={kind} onchange={handleKind}></lightning-combobox>
-                </div>
-
-                <nav aria-label={label.folders}>
-                    <ul class="kilim-folders">
-                        <template for:each={folders} for:item="folder">
-                            <li key={folder.key}>
-                                <button type="button" class={folder.css} data-id={folder.value} aria-current={folder.current} onclick={openFolder} ondragover={handleDragOver} ondrop={handleDrop}>
-                                    <span>{folder.name}</span>
-                                    <span class="kilim-count">{folder.count}</span>
-                                </button>
-                            </li>
-                        </template>
-                    </ul>
-                <!-- Below the list, so ticking a file does not push the rows down. -->
-                <template lwc:if={showMove}>
-                    <lightning-combobox class="kilim-move" label={checkedLabel} options={moveOptions} onchange={handleMove}></lightning-combobox>
-                </template>
-                </nav>
-
+                <span class="kilim-total">{countLabel}</span>
+                <input type="search" class="kilim-control kilim-search" aria-label={label.search} placeholder={label.searchHint} value={search} oninput={handleSearch} />
+                <select class="kilim-control" aria-label={label.type} onchange={handleKind}>
+                    <template for:each={kindOptions} for:item="option">
+                        <option key={option.value} value={option.value} selected={option.selected}>{option.label}</option>
+                    </template>
+                </select>
                 <template lwc:if={canEdit}>
-                    <div class="kilim-toolbar">
-                        <lightning-input label={label.folderName} variant="label-hidden" placeholder={label.folderName} value={folderName} max-length="80" onchange={handleFolderName}></lightning-input>
-                        <lightning-button label={label.newFolder} data-action="create" onclick={handleCreate}></lightning-button>
-                        <template lwc:if={inFolder}>
-                            <lightning-button label={label.rename} onclick={handleRename}></lightning-button>
-                            <lightning-button label={label.deleteFolder} variant="destructive-text" onclick={handleDeleteFolder}></lightning-button>
-                        </template>
-                    </div>
+                    <lightning-file-upload class="kilim-upload" label={label.uploadFiles} variant="label-hidden" record-id={recordId} multiple onuploadfinished={handleUploadFinished}></lightning-file-upload>
                 </template>
+            </template>
+        </header>
 
-                <ul class="kilim-files">
-                    <template for:each={files} for:item="file">
-                        <li key={file.documentId} class={file.css} draggable="true" data-id={file.documentId} ondragstart={handleDragStart} ondragend={handleDragEnd}>
-                            <template lwc:if={canEdit}>
-                                <input type="checkbox" aria-label={file.selectLabel} data-id={file.documentId} checked={file.checked} onchange={handleCheck} />
-                            </template>
-                            <span class="kilim-badge kilim-type">{file.extensionLabel}</span>
-                            <button type="button" class="kilim-title" data-id={file.documentId} onclick={handleSelect}>{file.title}</button>
-                            <template lwc:if={file.category}>
-                                <span class="kilim-badge kilim-category">{file.category}</span>
-                            </template>
-                            <template for:each={file.tagList} for:item="tag">
-                                <span key={tag} class="kilim-badge">{tag}</span>
-                            </template>
-                            <span class="kilim-meta">{file.sizeLabel} · {file.owner}</span>
+        <template lwc:if={loading}>
+            <p class="kilim-empty" role="status">{label.loadingFiles}</p>
+        </template>
+        <template lwc:if={errorMessage}>
+            <p class="kilim-error" role="alert">{errorMessage}</p>
+        </template>
+        <template lwc:if={shelf}>
+            <template lwc:if={busy}>
+                <p class="kilim-saving" role="status">{label.saving}</p>
+            </template>
+
+            <nav aria-label={label.folders}>
+                <ul class="kilim-folders">
+                    <template for:each={folders} for:item="folder">
+                        <li key={folder.key}>
+                            <button type="button" class="kilim-folder" data-id={folder.value} aria-current={folder.current} onclick={openFolder} ondragover={handleDragOver} ondrop={handleDrop}>
+                                <span class="kilim-dot" style={folder.dotStyle} aria-hidden="true"></span>
+                                <span class="kilim-folder-name">{folder.name}</span>
+                                <span class="kilim-count">{folder.count}</span>
+                            </button>
                         </li>
                     </template>
                 </ul>
-                <template lwc:if={shelf.truncated}>
-                    <p class="kilim-empty" role="status">{label.shelfTruncated}</p>
-                </template>
-                <template lwc:if={isEmpty}>
-                    <p class="kilim-empty">{emptyText}</p>
-                </template>
+            </nav>
+            <template lwc:if={canEdit}>
+                <div class="kilim-tools">
+                    <input class="kilim-control" aria-label={label.folderName} placeholder={label.folderName} value={folderName} maxlength="80" oninput={handleFolderName} />
+                    <button type="button" class="kilim-button" data-action="create" disabled={busy} onclick={handleCreate}>{label.newFolder}</button>
+                    <template lwc:if={inFolder}>
+                        <button type="button" class="kilim-button" disabled={busy} onclick={handleRename}>{label.rename}</button>
+                        <button type="button" class="kilim-button kilim-danger" disabled={busy} onclick={handleDeleteFolder}>{label.deleteFolder}</button>
+                    </template>
+                </div>
+            </template>
 
+            <div class={mainClass}>
                 <template lwc:if={selected}>
                     <section class="kilim-detail" aria-label={label.selectedFile}>
+                        <template lwc:if={largePreview}>
+                            <img class="kilim-large" src={largePreview} alt={selected.title} data-version={selected.versionId} onerror={handlePreviewError} />
+                            <button type="button" class="kilim-button" onclick={handleOpenPreview}>{label.openPreview}</button>
+                        </template>
+                        <template lwc:else>
+                            <template lwc:if={largeExtension}>
+                                <span class="kilim-placeholder kilim-large-placeholder">{largeExtension}</span>
+                            </template>
+                            <c-kilim-player file={selected}></c-kilim-player>
+                        </template>
                         <h3>{selected.title}</h3>
-                        <c-kilim-player file={selected}></c-kilim-player>
+                        <p class="kilim-meta">{details.meta}</p>
+                        <p class="kilim-tags">
+                            <template lwc:if={selected.category}>
+                                <span class="kilim-chip kilim-category">{selected.category}</span>
+                            </template>
+                            <template for:each={details.tagList} for:item="tag">
+                                <span key={tag} class="kilim-chip">{tag}</span>
+                            </template>
+                        </p>
+                        <div class="kilim-tools">
+                            <a class="kilim-button kilim-primary kilim-download" href={details.download}>{label.download}</a>
+                            <template lwc:if={canEdit}>
+                                <select class="kilim-control kilim-move-one" aria-label={label.moveTo} data-target="targetOne" onchange={handleTarget}>
+                                    <option value="choose" selected>{label.moveTo}</option>
+                                    <template for:each={moveOptions} for:item="option">
+                                        <option key={option.value} value={option.value}>{option.label}</option>
+                                    </template>
+                                </select>
+                                <button type="button" class="kilim-button" data-action="move-one" disabled={moveOneDisabled} onclick={handleMoveOne}>{label.move}</button>
+                            </template>
+                        </div>
                         <template lwc:if={canEdit}>
-                            <div class="kilim-toolbar">
-                                <lightning-input label={label.category} data-field="category" value={category} max-length="80" onchange={handleDraft}></lightning-input>
-                                <lightning-input label={label.tags} data-field="tags" value={tags} max-length="255" onchange={handleDraft}></lightning-input>
-                                <lightning-button label={label.saveDetails} data-action="details" onclick={handleDetails}></lightning-button>
+                            <div class="kilim-tools">
+                                <input class="kilim-control" aria-label={label.category} placeholder={label.category} data-field="category" value={category} maxlength="80" oninput={handleDraft} />
+                                <input class="kilim-control" aria-label={label.tags} placeholder={label.tags} data-field="tags" value={tags} maxlength="255" oninput={handleDraft} />
+                                <button type="button" class="kilim-button" data-action="details" disabled={busy} onclick={handleDetails}>{label.saveDetails}</button>
                             </div>
                         </template>
                     </section>
                 </template>
 
-                <template lwc:if={canEdit}>
-                    <lightning-file-upload label={label.uploadFiles} record-id={recordId} multiple onuploadfinished={handleUploadFinished}></lightning-file-upload>
-                </template>
-            </template>
-        </div>
-    </lightning-card>
+                <div class="kilim-list">
+                    <template lwc:if={showMove}>
+                        <div class="kilim-tools">
+                            <span>{checkedLabel}</span>
+                            <select class="kilim-control kilim-move" data-target="target" aria-label={checkedLabel} onchange={handleTarget}>
+                                <option value="choose" selected>{label.moveTo}</option>
+                                <template for:each={moveOptions} for:item="option">
+                                    <option key={option.value} value={option.value}>{option.label}</option>
+                                </template>
+                            </select>
+                            <button type="button" class="kilim-button" data-action="move" disabled={moveDisabled} onclick={handleMove}>{label.move}</button>
+                        </div>
+                    </template>
+                    <ul class="kilim-grid">
+                        <template for:each={files} for:item="file">
+                            <li key={file.documentId} class={file.css} draggable="true" data-id={file.documentId} ondragstart={handleDragStart} ondragend={handleDragEnd}>
+                                <template lwc:if={canEdit}>
+                                    <input type="checkbox" class="kilim-check" aria-label={file.selectLabel} data-id={file.documentId} checked={file.checked} onchange={handleCheck} />
+                                </template>
+                                <button type="button" class="kilim-title" data-id={file.documentId} aria-current={file.current} onclick={handleSelect}>
+                                    <span class="kilim-thumb">
+                                        <template lwc:if={file.preview}>
+                                            <img src={file.preview} alt="" loading="lazy" draggable="false" data-version={file.versionId} onerror={handlePreviewError} />
+                                        </template>
+                                        <template lwc:else>
+                                            <span class="kilim-placeholder">{file.extensionLabel}</span>
+                                        </template>
+                                    </span>
+                                    <span class="kilim-name">{file.title}</span>
+                                    <span class="kilim-ext">{file.extensionLabel}</span>
+                                </button>
+                            </li>
+                        </template>
+                    </ul>
+                    <template lwc:if={shelf.truncated}>
+                        <p class="kilim-empty" role="status">{label.shelfTruncated}</p>
+                    </template>
+                    <template lwc:if={isEmpty}>
+                        <p class="kilim-empty">{emptyText}</p>
+                    </template>
+                </div>
+            </div>
+        </template>
+    </article>
 </template>

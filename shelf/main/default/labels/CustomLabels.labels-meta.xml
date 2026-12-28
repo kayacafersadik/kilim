@@ -217,4 +217,39 @@
         <shortDescription>Kilim TagLimit</shortDescription>
         <value>Tags are limited to {0} characters.</value>
     </labels>
+    <labels>
+        <fullName>Kilim_Download</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim Download</shortDescription>
+        <value>Download</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ShelfMoveTo</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ShelfMoveTo</shortDescription>
+        <value>Move to…</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_FileCount</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim FileCount</shortDescription>
+        <value>{0} files</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ShelfMove</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ShelfMove</shortDescription>
+        <value>Move</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ShelfOneFile</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ShelfOneFile</shortDescription>
+        <value>1 file</value>
+    </labels>
 </CustomLabels>
