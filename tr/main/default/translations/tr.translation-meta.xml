@@ -461,6 +461,10 @@
         <name>Kilim_ShelfEditDetails</name>
     </customLabels>
     <customLabels>
+        <label>Önizlemeyi boyutlandır: sürükleyin ya da ok tuşlarını kullanın; çift tıklama veya Home sıfırlar</label>
+        <name>Kilim_ShelfResize</name>
+    </customLabels>
+    <customLabels>
         <label>1 dosya</label>
         <name>Kilim_ShelfOneFile</name>
     </customLabels>

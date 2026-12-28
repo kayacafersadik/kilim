@@ -54,16 +54,19 @@
             <div class={mainClass}>
                 <template lwc:if={selected}>
                     <section class={detailClass} aria-label={label.selectedFile}>
-                        <template lwc:if={largePreview}>
-                            <img class="kilim-large" src={largePreview} alt={selected.title} data-version={selected.versionId} onerror={handlePreviewError} />
-                            <button type="button" class="kilim-button" onclick={handleOpenPreview}>{label.openPreview}</button>
-                        </template>
-                        <template lwc:else>
-                            <template lwc:if={largeExtension}>
-                                <span class="kilim-placeholder kilim-large-placeholder">{largeExtension}</span>
+                        <div class="kilim-view">
+                            <template lwc:if={largePreview}>
+                                <img class="kilim-large" src={largePreview} alt={selected.title} data-version={selected.versionId} onerror={handlePreviewError} />
+                                <button type="button" class="kilim-button" onclick={handleOpenPreview}>{label.openPreview}</button>
                             </template>
-                            <c-kilim-player file={selected}></c-kilim-player>
-                        </template>
+                            <template lwc:else>
+                                <template lwc:if={largeExtension}>
+                                    <span class="kilim-placeholder kilim-large-placeholder">{largeExtension}</span>
+                                </template>
+                                <c-kilim-player file={selected}></c-kilim-player>
+                            </template>
+                            <button type="button" class="kilim-grip" aria-label={label.resize} title={label.resize} onpointerdown={handleGripDown} onpointermove={handleGripMove} onpointerup={handleGripUp} onpointercancel={handleGripUp} onkeydown={handleGripKey} ondblclick={resetSize}></button>
+                        </div>
                         <h3>{selected.title}</h3>
                         <p class="kilim-meta">{details.meta}</p>
                         <p class="kilim-tags">

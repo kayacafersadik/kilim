@@ -5,6 +5,7 @@ video,
 img {
     display: block;
     width: 100%;
+    height: var(--kilim-player-size, auto);
     max-height: var(--kilim-player-height, 24rem);
     object-fit: contain;
     border: 0;

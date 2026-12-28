@@ -62,6 +62,7 @@ describe('c-kilim-shelf', () => {
     afterEach(() => {
         jest.useRealTimers();
         document.body.innerHTML = '';
+        window.localStorage.clear();
         jest.clearAllMocks();
     });
 
@@ -424,5 +425,83 @@ describe('c-kilim-shelf', () => {
         expect(current()).toBe('D5');
         expect(element.shadowRoot.querySelector('.kilim-detail h3').textContent).toBe('File 5');
         expect((await press('a')).defaultPrevented).toBe(false);
+    });
+
+    describe('resizing the preview', () => {
+        const grip = (element) => element.shadowRoot.querySelector('button.kilim-grip');
+        const press = async (element, key) => {
+            const event = new KeyboardEvent('keydown', { key, cancelable: true });
+            grip(element).dispatchEvent(event);
+            await flush();
+            return event;
+        };
+        const pointer = (element, type, clientX, clientY) => grip(element).dispatchEvent(new MouseEvent(type, { clientX, clientY, button: 0 }));
+        const loaded = async () => {
+            const element = mount();
+            getShelf.emit(shelf());
+            await flush();
+            return element;
+        };
+
+        it('widens and heightens with the arrow keys, and the file area follows', async () => {
+            const element = await loaded();
+            expect(shelfStyle(element)).not.toContain('--ks-view');
+            expect((await press(element, 'ArrowRight')).defaultPrevented).toBe(true);
+            expect(shelfStyle(element)).toContain('--ks-view-w:504px;');
+            await press(element, 'ArrowDown');
+            expect(shelfStyle(element)).toContain('--ks-view-h:312px;');
+            expect(shelfStyle(element)).toContain('--ks-height:504px;');
+            expect(element.shadowRoot.querySelector('.kilim-main').className).toContain('kilim-sized');
+        });
+
+        it('follows the pointer while it is held, and stays inside its limits', async () => {
+            const element = await loaded();
+            pointer(element, 'pointerdown', 100, 100);
+            pointer(element, 'pointermove', 150, 140);
+            pointer(element, 'pointerup', 150, 140);
+            pointer(element, 'pointermove', 400, 400);
+            await flush();
+            expect(shelfStyle(element)).toContain('--ks-view-w:530px;--ks-view-h:328px;');
+            pointer(element, 'pointerdown', 0, 0);
+            pointer(element, 'pointermove', -2000, -2000);
+            pointer(element, 'pointerup', -2000, -2000);
+            await flush();
+            expect(shelfStyle(element)).toContain('--ks-view-w:240px;--ks-view-h:96px;');
+        });
+
+        it('remembers the size in this browser until it is reset', async () => {
+            await press(await loaded(), 'ArrowRight');
+            document.body.innerHTML = '';
+            const again = await loaded();
+            expect(shelfStyle(again)).toContain('--ks-view-w:504px;');
+            await press(again, 'Home');
+            expect(shelfStyle(again)).not.toContain('--ks-view');
+            document.body.innerHTML = '';
+            expect(shelfStyle(await loaded())).not.toContain('--ks-view');
+        });
+
+        it('resets on a double click and ignores stored nonsense', async () => {
+            window.localStorage.setItem('kilim-shelf-preview', '{"width":"wide","height":-5}');
+            const element = await loaded();
+            expect(shelfStyle(element)).not.toContain('--ks-view');
+            await press(element, 'ArrowDown');
+            grip(element).dispatchEvent(new MouseEvent('dblclick'));
+            await flush();
+            expect(shelfStyle(element)).not.toContain('--ks-view');
+        });
+
+        it('works when the browser refuses storage', async () => {
+            const read = jest.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+                throw new Error('denied');
+            });
+            const write = jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+                throw new Error('denied');
+            });
+            const element = await loaded();
+            await press(element, 'ArrowRight');
+            expect(shelfStyle(element)).toContain('--ks-view-w:504px;');
+            read.mockRestore();
+            write.mockRestore();
+        });
     });
 });

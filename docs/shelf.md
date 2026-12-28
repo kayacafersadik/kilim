@@ -17,7 +17,7 @@ Deleting a folder moves its files and subfolders up one level. The shelf never d
 
 ## Look
 
-Three record page properties: `size` is `short`, `standard` (default) or `tall`, the height of the file area (360, 480 or 640 px; the files scroll inside it, and the arrow keys move between them). `theme` is `light` (default) or `dark`, and `accentColor` is a hex value such as `#b04a33` or `#0a7`. Text and line colours are derived so that text stays readable; an empty or invalid value uses the default. The shelf does not follow the org theme.
+Three record page properties: `size` is `short`, `standard` (default) or `tall`, the height of the file area (360, 480 or 640 px; the files scroll inside it, and the arrow keys move between them). Users can drag the corner of the preview to widen and heighten it (or focus it and use the arrow keys; double-click or Home resets); the choice is remembered in that browser. `theme` is `light` (default) or `dark`, and `accentColor` is a hex value such as `#b04a33` or `#0a7`. Text and line colours are derived so that text stays readable; an empty or invalid value uses the default. The shelf does not follow the org theme.
 
 Images, PDFs and office documents show Salesforce's own preview. Text, audio, video and other files show a placeholder with the extension, and so does any preview that fails to load.
 

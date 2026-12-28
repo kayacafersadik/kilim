@@ -156,6 +156,31 @@ ul {
     font-weight: 700;
     overflow-wrap: anywhere;
 }
+.kilim-view {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    padding-bottom: 6px;
+}
+.kilim-view > .kilim-button {
+    align-self: flex-start;
+}
+/* The corner the preview is dragged by. */
+.kilim-grip {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    cursor: nwse-resize;
+    touch-action: none;
+    background: linear-gradient(135deg, transparent 45%, var(--ks-weak) 45% 52%, transparent 52% 65%, var(--ks-weak) 65% 72%, transparent 72%);
+}
 .kilim-meta {
     color: var(--ks-weak);
 }
@@ -287,6 +312,27 @@ ul {
     }
     .kilim-editing .kilim-large {
         max-height: max(4rem, calc(var(--ks-height, 480px) - 20rem));
+    }
+}
+/* A size the user chose wins over the ones above. */
+.kilim-sized .kilim-detail {
+    --kilim-player-height: var(--ks-view-h);
+    --kilim-player-size: var(--ks-view-h);
+}
+.kilim-sized .kilim-large {
+    height: var(--ks-view-h);
+    max-height: var(--ks-view-h);
+}
+.kilim-sized .kilim-large-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+}
+/* Side by side, the chosen width holds as far as the files keep their room. */
+@container (min-width: 44rem) {
+    .kilim-main.kilim-with-detail.kilim-sized {
+        grid-template-columns: min(var(--ks-view-w), calc(100% - 17rem)) minmax(0, 1fr);
     }
 }
 .kilim-detail > .kilim-button {
