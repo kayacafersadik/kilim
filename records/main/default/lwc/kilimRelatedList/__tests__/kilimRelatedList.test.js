@@ -651,6 +651,83 @@ describe('c-kilim-related-list', () => {
             expect(button(element, 'c.Kilim_ListSave')).toBeUndefined();
         });
 
+        const twoCases = () =>
+            listing({
+                canCreate: true,
+                columns: [...listing().columns, lookup],
+                rows: [{ id: 'c1', LastName: 'Ada' }, { id: 'c2', LastName: 'Bora' }]
+            });
+        const held = () => {
+            let finish;
+            saveRows.mockReturnValue(new Promise((resolve) => (finish = resolve)));
+            return async (results) => {
+                finish(results);
+                await flush();
+                await flush();
+            };
+        };
+        const refusal = [{ id: 'c1', success: false, message: 'No.' }];
+
+        it('keeps a choice whose name arrives during a save that is then refused', async () => {
+            const finish = held();
+            const element = await loaded(withLookup());
+            await search(element);
+            await pick(element, '500B');
+            await save(element);
+            await named('500B', '0002');
+            await finish(refusal);
+            expect(valueOf(element, 'c1', 'CaseId')).toBe('0002');
+            expect(table(element).marks.c1.message).toBe('No.');
+        });
+
+        it('keeps the refusal message when the name arrives after it', async () => {
+            saveRows.mockResolvedValue(refusal);
+            const element = await loaded(withLookup());
+            await search(element);
+            await pick(element, '500B');
+            await save(element);
+            await named('500B', '0002');
+            expect(valueOf(element, 'c1', 'CaseId')).toBe('0002');
+            expect(table(element).marks.c1.message).toBe('No.');
+        });
+
+        it('names both cells when a second record is chosen before the first name arrives', async () => {
+            const element = await loaded(twoCases());
+            await search(element, 'c1');
+            await pick(element, '500B');
+            await search(element, 'c2');
+            await pick(element, '500C');
+            await named('500B', '0002');
+            await named('500C', '0003');
+            expect([valueOf(element, 'c1', 'CaseId'), valueOf(element, 'c2', 'CaseId')]).toEqual(['0002', '0003']);
+            expect(picker(element)).toBeNull();
+        });
+
+        it('names a lookup chosen on a new row while that row is being saved', async () => {
+            const finish = held();
+            const element = await loaded(withLookup(), { allowAdd: true });
+            button(element, 'c.Kilim_ListAdd').click();
+            await flush();
+            await save(element);
+            await search(element, 'new-1');
+            await pick(element, '500B');
+            getList.emit(listing({ columns: withLookup().columns, rows: [{ id: 'c9' }] }));
+            await finish([{ key: 'new-1', id: 'c9', success: true }]);
+            await named('500B', '0002');
+            expect(valueOf(element, 'c9', 'CaseId')).toBe('0002');
+        });
+
+        it('keeps a sent value that was changed away and back while its save is refused', async () => {
+            const finish = held();
+            const element = await loaded();
+            await edit(element, 'c1', 'LastName', 'Lovelace');
+            await save(element);
+            await edit(element, 'c1', 'LastName', 'Ada');
+            await edit(element, 'c1', 'LastName', 'Lovelace');
+            await finish(refusal);
+            expect(valueOf(element, 'c1', 'LastName')).toBe('Lovelace');
+        });
+
         it('closes a search opened during a save for a row the save removes', async () => {
             let finish;
             saveRows.mockReturnValue(new Promise((resolve) => (finish = resolve)));
