@@ -47,6 +47,8 @@ import labelMove from '@salesforce/label/c.Kilim_ShelfMove';
 import labelOpenPreview from '@salesforce/label/c.Kilim_OpenPreview';
 
 const ROOT = '';
+// A rendition is made after the upload; these are the waits before asking for it again.
+const RETRY_DELAYS = [2000, 4000, 8000];
 // Kilim dyes, one per top-level folder, repeating.
 const DYES = ['#3c6390', '#1d7a6c', '#8b5283', '#b06a2c', '#b98a1b'];
 
@@ -58,6 +60,10 @@ export default class KilimShelf extends NavigationMixin(LightningElement) {
     _recordId;
     // Versions whose rendition did not load: drawn placeholders instead.
     failed = new Set();
+    // Files uploaded here, how often each preview was asked again, and the waits still running.
+    uploaded = new Set();
+    retries = new Map();
+    timers = new Map();
     shelf;
     errorMessage;
     wiredShelf;
@@ -116,9 +122,27 @@ export default class KilimShelf extends NavigationMixin(LightningElement) {
         this.folderName = '';
         this.category = '';
         this.tags = '';
-        this.failed = new Set();
+        this.forgetPreviews();
         this.target = undefined;
         this.targetOne = undefined;
+    }
+
+    disconnectedCallback() {
+        this.forgetPreviews();
+    }
+
+    forgetPreviews() {
+        this.timers.forEach(clearTimeout);
+        this.timers = new Map();
+        this.retries = new Map();
+        this.uploaded = new Set();
+        this.failed = new Set();
+    }
+
+    preview(file, size) {
+        const url = this.failed.has(file.versionId) ? '' : previewUrl(file, size);
+        const retry = this.retries.get(file.versionId);
+        return url && retry ? `${url}&retry=${retry}` : url;
     }
 
     @wire(getShelf, { recordId: '$recordId' })
@@ -195,7 +219,7 @@ export default class KilimShelf extends NavigationMixin(LightningElement) {
         return visibleFiles(this.shelf.files, this).map((file) => ({
             ...file,
             extensionLabel: (file.extension || '?').toUpperCase(),
-            preview: this.failed.has(file.versionId) ? '' : previewUrl(file, 'THUMB240BY180'),
+            preview: this.preview(file, 'THUMB240BY180'),
             checked: this.checked.has(file.documentId),
             selectLabel: format(labelSelectFile, file.title),
             current: file.documentId === this.selectedId ? 'true' : 'false',
@@ -222,10 +246,10 @@ export default class KilimShelf extends NavigationMixin(LightningElement) {
     // Images, video and sound belong to the player; documents are shown by their rendition.
     get largePreview() {
         const file = this.selected;
-        if (!file || this.failed.has(file.versionId) || kindOf(file.extension) === 'image') {
+        if (!file || kindOf(file.extension) === 'image') {
             return '';
         }
-        return previewUrl(file);
+        return this.preview(file);
     }
     get showMove() {
         return this.canEdit && this.hasChecked;
@@ -274,7 +298,27 @@ export default class KilimShelf extends NavigationMixin(LightningElement) {
         this.select(event.currentTarget.dataset.id);
     }
     handlePreviewError(event) {
-        this.failed = new Set(this.failed).add(event.target.dataset.version);
+        const { version } = event.target.dataset;
+        this.failed = new Set(this.failed).add(version);
+        this.retryLater(version);
+    }
+    retryLater(version) {
+        const file = this.shelf.files.find((row) => row.versionId === version);
+        const attempt = this.retries.get(version) || 0;
+        if (!this.uploaded.has(file?.documentId) || this.timers.has(version) || attempt >= RETRY_DELAYS.length) {
+            return;
+        }
+        this.timers.set(
+            version,
+            // eslint-disable-next-line @lwc/lwc/no-async-operation
+            setTimeout(() => {
+                this.timers.delete(version);
+                this.retries.set(version, attempt + 1);
+                const failed = new Set(this.failed);
+                failed.delete(version);
+                this.failed = failed;
+            }, RETRY_DELAYS[attempt])
+        );
     }
     handleOpenPreview() {
         this[NavigationMixin.Navigate]({
@@ -379,6 +423,7 @@ export default class KilimShelf extends NavigationMixin(LightningElement) {
     handleUploadFinished(event) {
         const documentIds = event.detail.files.map((file) => file.documentId);
         const folderId = this.folderId;
+        this.uploaded = new Set([...this.uploaded, ...documentIds]);
         this.failed = new Set();
         // A new upload lands in the folder that is open.
         return this.save(async () => {

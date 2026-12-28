@@ -56,6 +56,7 @@ function type(element, selector, value) {
 
 describe('c-kilim-shelf', () => {
     afterEach(() => {
+        jest.useRealTimers();
         document.body.innerHTML = '';
         jest.clearAllMocks();
     });
@@ -278,5 +279,48 @@ describe('c-kilim-shelf', () => {
             category: '',
             tags: ''
         });
+    });
+
+    // A rendition is made after the upload, so the first request for it can fail.
+    async function uploaded(documentIds) {
+        const element = mount();
+        getShelf.emit(shelf());
+        await flush();
+        element.shadowRoot
+            .querySelector('lightning-file-upload')
+            .dispatchEvent(new CustomEvent('uploadfinished', { detail: { files: documentIds.map((documentId) => ({ documentId })) } }));
+        await flush();
+        jest.useFakeTimers();
+        return element;
+    }
+    const tileImage = (element) => element.shadowRoot.querySelector('li[data-id="D1"] img');
+    const placeholder = (element) => element.shadowRoot.querySelector('li[data-id="D1"] .kilim-placeholder')?.textContent;
+    const fail = async (element) => {
+        tileImage(element).dispatchEvent(new CustomEvent('error'));
+        await Promise.resolve();
+    };
+    const wait = async (ms) => {
+        jest.advanceTimersByTime(ms);
+        await Promise.resolve();
+    };
+
+    it('asks again for the preview of a just uploaded file, then keeps the placeholder', async () => {
+        const element = await uploaded(['D1']);
+        for (const [attempt, delay] of [[1, 2000], [2, 4000], [3, 8000]]) {
+            await fail(element);
+            expect(tileImage(element)).toBeNull();
+            await wait(delay);
+            expect(tileImage(element).getAttribute('src')).toContain(`versionId=V1&retry=${attempt}`);
+        }
+        await fail(element);
+        await wait(60000);
+        expect(placeholder(element)).toBe('PDF');
+    });
+
+    it('does not ask again for a file that was not just uploaded', async () => {
+        const element = await uploaded(['D2']);
+        await fail(element);
+        await wait(60000);
+        expect(placeholder(element)).toBe('PDF');
     });
 });
