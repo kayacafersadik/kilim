@@ -1,93 +1,238 @@
-/* Colours come from SLDS 2 global hooks, so the org theme and dark themes apply. */
-.kilim-body {
+/* The shelf has its own look. Its colours come from shelfLook.js (theme and accent properties). */
+:host {
+    display: block;
+    container-type: inline-size;
+}
+.kilim-shelf {
     position: relative;
-    padding: 0 var(--slds-g-spacing-4, 1rem);
+    background: var(--ks-surface);
+    color: var(--ks-text);
+    border: 1px solid var(--ks-line);
+    border-radius: 14px;
+    padding: 16px;
 }
-.kilim-toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--slds-g-spacing-2, 0.5rem);
-    align-items: flex-end;
-    margin-bottom: var(--slds-g-spacing-3, 0.75rem);
+h2,
+h3,
+p {
+    margin: 0;
 }
-.kilim-toolbar lightning-input {
-    flex: 1 1 12rem;
-}
-ul {
-    list-style: none;
-    margin: 0 0 var(--slds-g-spacing-3, 0.75rem);
-    padding: 0;
-}
-button.kilim-folder,
-button.kilim-title {
-    background: none;
-    border: 0;
-    color: inherit;
-    font: inherit;
-    cursor: pointer;
-    text-align: left;
-}
-button.kilim-folder {
-    display: flex;
-    justify-content: space-between;
-    width: 100%;
-    padding: var(--slds-g-spacing-1, 0.25rem) var(--slds-g-spacing-2, 0.5rem);
-    border-radius: var(--slds-g-radius-border-1, 0.125rem);
-}
-button.kilim-folder[aria-current='true'] {
-    background: var(--slds-g-color-surface-container-2, #f3f3f3);
-    font-weight: 700;
-}
-button.kilim-depth-2 {
-    padding-left: var(--slds-g-spacing-5, 1.5rem);
-}
-button.kilim-depth-3 {
-    padding-left: var(--slds-g-spacing-7, 2.5rem);
-}
-.kilim-row {
+.kilim-head,
+.kilim-tools,
+.kilim-folders,
+.kilim-tags {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--slds-g-spacing-2, 0.5rem);
-    padding: var(--slds-g-spacing-2, 0.5rem);
-    border-bottom: 1px solid var(--slds-g-color-border-1, #e5e5e5);
+    gap: 8px;
 }
-.kilim-row.kilim-selected {
-    background: var(--slds-g-color-surface-container-2, #f3f3f3);
+h2 {
+    font-size: 1.25rem;
+    font-weight: 700;
 }
-button.kilim-title {
+.kilim-total {
+    color: var(--ks-weak);
+    margin-right: auto;
+}
+.kilim-control,
+.kilim-button {
+    font: inherit;
+    color: var(--ks-text);
+    min-height: 34px;
+    border-radius: 8px;
+    border: 1px solid var(--ks-line);
+    padding: 4px 12px;
+}
+.kilim-control {
+    background: var(--ks-sunk);
+    min-width: 0;
+}
+.kilim-button {
+    background: var(--ks-surface);
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+}
+.kilim-button.kilim-primary {
+    background: var(--ks-accent);
+    border-color: var(--ks-accent);
+    color: var(--ks-on-accent);
     font-weight: 600;
+}
+.kilim-button.kilim-danger {
+    color: var(--ks-accent-ink);
+}
+.kilim-search {
+    flex: 0 1 18rem;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+    outline: 2px solid var(--ks-accent-ink);
+    outline-offset: 2px;
+}
+ul {
+    list-style: none;
+    margin: 0;
     padding: 0;
 }
-.kilim-meta {
-    margin-left: auto;
-    font-size: var(--slds-g-font-scale-neg-2, 0.75rem);
+.kilim-folders {
+    margin: 14px 0 10px;
 }
-.kilim-badge {
+.kilim-folder {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font: inherit;
+    color: var(--ks-text);
+    background: var(--ks-sunk);
+    border: 1px solid transparent;
     border-radius: 999px;
-    padding: 0 var(--slds-g-spacing-2, 0.5rem);
-    font-size: var(--slds-g-font-scale-neg-2, 0.75rem);
-    border: 1px solid var(--slds-g-color-border-1, #e5e5e5);
+    padding: 6px 14px;
+    cursor: pointer;
 }
-.kilim-badge.kilim-type {
-    background: var(--slds-g-color-accent-container-1, #0176d3);
-    color: var(--slds-g-color-on-accent-1, #fff);
-    border-color: transparent;
-    min-width: 2.5rem;
-    text-align: center;
+.kilim-folder[aria-current='true'] {
+    background: var(--ks-accent-soft);
+    border-color: var(--ks-accent-ink);
+    font-weight: 700;
 }
-.kilim-badge.kilim-category {
-    background: var(--slds-g-color-success-container-1, #2e844a);
-    color: var(--slds-g-color-on-success-1, #fff);
-    border-color: transparent;
+.kilim-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    background: var(--ks-accent);
 }
-.kilim-error {
-    color: var(--slds-g-color-error-1, #ba0517);
+.kilim-count {
+    color: var(--ks-weak);
+    font-weight: 400;
 }
-.kilim-empty {
-    padding: var(--slds-g-spacing-4, 1rem) 0;
-    text-align: center;
+.kilim-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    margin-top: 14px;
+}
+.kilim-detail,
+.kilim-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: stretch;
+    min-width: 0;
 }
 .kilim-detail {
-    margin-bottom: var(--slds-g-spacing-4, 1rem);
+    align-self: start;
+}
+.kilim-large {
+    width: 100%;
+    max-height: 26rem;
+    object-fit: contain;
+    background: var(--ks-sunk);
+    border-radius: 10px;
+}
+.kilim-detail h3 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+.kilim-meta {
+    color: var(--ks-weak);
+}
+.kilim-chip {
+    border: 1px solid var(--ks-line);
+    border-radius: 999px;
+    padding: 1px 10px;
+    font-size: 0.8rem;
+}
+.kilim-chip.kilim-category {
+    background: var(--ks-accent-soft);
+    border-color: transparent;
+}
+.kilim-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+    gap: 10px;
+}
+.kilim-tile {
+    position: relative;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 160px;
+}
+.kilim-title {
+    display: grid;
+    gap: 4px;
+    width: 100%;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    background: none;
+    border: 2px solid transparent;
+    border-radius: 12px;
+    padding: 4px;
+    cursor: pointer;
+}
+.kilim-selected .kilim-title {
+    border-color: var(--ks-accent-ink);
+    background: var(--ks-accent-soft);
+}
+.kilim-thumb {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: 8px;
+    background: var(--ks-sunk);
+}
+.kilim-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+}
+.kilim-placeholder {
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--ks-accent-ink);
+}
+.kilim-name {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-weight: 600;
+}
+.kilim-ext {
+    font-size: 0.7rem;
+    color: var(--ks-weak);
+}
+.kilim-check {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    width: 18px;
+    height: 18px;
+    z-index: 1;
+}
+.kilim-empty,
+.kilim-saving,
+.kilim-error {
+    padding: 16px 0;
+    text-align: center;
+}
+.kilim-saving {
+    color: var(--ks-weak);
+}
+.kilim-error {
+    color: var(--ks-accent-ink);
+    font-weight: 600;
+}
+/* Wide regions: the large preview beside the grid. Measured on the component, not the screen. */
+@container (min-width: 44rem) {
+    .kilim-main {
+        grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    }
+}
+.kilim-detail > .kilim-button {
+    align-self: flex-start;
 }

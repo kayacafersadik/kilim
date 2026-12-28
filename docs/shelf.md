@@ -14,3 +14,9 @@ Deleting a folder moves its files and subfolders up one level. The shelf never d
 - Every Apex call first checks the caller's access to the record (`UserRecordAccess`); changes need edit access.
 - Files are read in user mode, so a user sees only files they may see. Changes accept only files linked to the record.
 - The two objects are private and the permission set grants nothing on them. Their rows are read and written in system mode by one inner class, after the access check, so users cannot reach them through the API or reports. Users with "View All Data" still can.
+
+## Look
+
+Two record page properties: `theme` is `light` (default) or `dark`, and `accentColor` is a hex value such as `#b04a33` or `#0a7`. Text and line colours are derived so that text stays readable; an empty or invalid value uses the default. The shelf does not follow the org theme.
+
+Images, PDFs and office documents show Salesforce's own preview. Text, audio, video and other files show a placeholder with the extension, and so does any preview that fails to load.

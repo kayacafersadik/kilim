@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Kilim Shelf redesign: preview tiles, the selected file shown large, coloured folder pills, single-file move and download, `theme` (light or dark) and `accentColor` record page properties. The first listed file is selected by default; nested folders show as "Parent / Child".
+- A logo in `docs/brand`.
 - New parts: `kilimAlert` (a message inside the page) and `kilimSkeleton` (content still loading).
 - Layout classes (`kilimLayout`: `kilim-grid`, `kilim-split`, `kilim-stack`, `kilim-row`) and a card class (`kilimCard`).
 

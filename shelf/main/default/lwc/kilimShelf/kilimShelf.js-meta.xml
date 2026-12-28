@@ -7,4 +7,10 @@
     <targets>
         <target>lightning__RecordPage</target>
     </targets>
+    <targetConfigs>
+        <targetConfig targets="lightning__RecordPage">
+            <property name="theme" type="String" datasource="light,dark" default="light" label="Theme" />
+            <property name="accentColor" type="String" label="Accent colour" description="Hex value such as #b04a33. Empty or invalid uses the default." />
+        </targetConfig>
+    </targetConfigs>
 </LightningComponentBundle>
