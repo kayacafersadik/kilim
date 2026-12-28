@@ -1,3 +1,5 @@
+<p><img src="docs/brand/kilim-logo.svg" alt="Kilim" height="56"></p>
+
 # Kilim
 
 Small Salesforce Lightning Web Components: players and folders for the files of a record, and parts for building your own record screens. Pieces install separately; together they make a kit.
