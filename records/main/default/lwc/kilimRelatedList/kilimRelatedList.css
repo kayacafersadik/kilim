@@ -45,21 +45,54 @@ p {
     color: var(--slds-g-color-on-error-1, #b60554);
     border-radius: var(--kilim-radius);
 }
-/* Stays in view below a long list. */
-.kilim-savebar {
+/* The trail: what Save will write. Each band grows with its count; stays in view over a long list. */
+.kilim-trail {
     position: sticky;
-    bottom: 0;
+    top: 0;
     z-index: 1;
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    justify-content: flex-end;
-    gap: var(--kilim-space-2);
-    padding: var(--kilim-space-2) var(--kilim-space-3);
-    background: var(--kilim-surface);
+    align-items: stretch;
+    min-height: 3.5rem;
+    background: var(--kilim-sunk);
     border: 1px solid var(--kilim-border);
     border-radius: var(--kilim-radius-panel);
+    overflow: hidden;
 }
-.kilim-savebar span {
-    margin-right: auto;
+.kilim-segments {
+    display: flex;
+    flex: 1 1 16rem;
+}
+.kilim-clean {
+    align-self: center;
+    padding: 0 var(--kilim-space-3);
+    color: var(--kilim-text-weak);
+}
+.kilim-seg {
+    display: flex;
+    flex-basis: 0;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 6rem;
+    padding: var(--kilim-space-2) var(--kilim-space-3);
+    background: repeating-linear-gradient(135deg, transparent 0 9px, rgb(255 255 255 / 0.55) 9px 12px), var(--kilim-tone);
+    color: var(--kilim-on-tone);
+    transition: flex-grow 0.25s;
+}
+.kilim-seg b {
+    font-size: var(--kilim-font-value);
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+}
+.kilim-acts {
+    display: flex;
+    align-items: center;
+    gap: var(--kilim-space-2);
+    margin-left: auto;
+    padding: var(--kilim-space-2) var(--kilim-space-3);
+}
+@media (prefers-reduced-motion: reduce) {
+    .kilim-seg {
+        transition: none;
+    }
 }

@@ -209,6 +209,24 @@ tbody tr.kilim-extra > td {
     color: var(--kilim-text-weak);
     font-size: var(--kilim-font-small);
 }
+.kilim-cell {
+    display: block;
+    width: 100%;
+    min-height: 1.75rem;
+    padding: 0 var(--kilim-space-2);
+    border: 1px solid transparent;
+}
+.kilim-number .kilim-cell {
+    text-align: right;
+}
+.kilim-cell:hover {
+    border-color: var(--kilim-border);
+}
+.kilim-dirty .kilim-cell {
+    background: var(--kilim-saffron-soft);
+    color: var(--kilim-saffron-ink);
+    font-weight: 600;
+}
 .kilim-was {
     display: block;
     color: var(--kilim-text-weak);

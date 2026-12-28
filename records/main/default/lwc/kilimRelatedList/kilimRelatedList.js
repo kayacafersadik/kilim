@@ -8,7 +8,10 @@ import labelLoading from '@salesforce/label/c.Kilim_ListLoading';
 import labelLoadFailed from '@salesforce/label/c.Kilim_ListLoadFailed';
 import labelNoEdit from '@salesforce/label/c.Kilim_ListNoEdit';
 import labelTruncated from '@salesforce/label/c.Kilim_ListTruncated';
-import labelChanged from '@salesforce/label/c.Kilim_ListChanged';
+import labelChanged from '@salesforce/label/c.Kilim_ListChangedCount';
+import labelAdded from '@salesforce/label/c.Kilim_ListAddedCount';
+import labelDeleted from '@salesforce/label/c.Kilim_ListDeletedCount';
+import labelNoChanges from '@salesforce/label/c.Kilim_ListNoChanges';
 import labelSave from '@salesforce/label/c.Kilim_ListSave';
 import labelCancel from '@salesforce/label/c.Kilim_ListCancel';
 import labelSaving from '@salesforce/label/c.Kilim_ListSaving';
@@ -28,7 +31,7 @@ const same = (a, b) => (a ?? '') === (b ?? '');
  * refuses keeps its draft and shows the platform's message.
  */
 export default class KilimRelatedList extends LightningElement {
-    labels = { notSetUp: labelNotSetUp, loading: labelLoading, save: labelSave, cancel: labelCancel, saving: labelSaving, add: labelAdd };
+    labels = { notSetUp: labelNotSetUp, loading: labelLoading, save: labelSave, cancel: labelCancel, saving: labelSaving, add: labelAdd, noChanges: labelNoChanges };
 
     @api title;
     /** API name of the child object, such as Contact */
@@ -142,14 +145,25 @@ export default class KilimRelatedList extends LightningElement {
             ...this.listing.rows.map((row) => ({ ...row, ...this.drafts[row.id] }))
         ];
     }
-    get changedCount() {
-        return new Set([...Object.keys(this.drafts), ...Object.keys(this.deletions)]).size + this.added.length;
+    /** What Save will write, one band per kind. */
+    get trail() {
+        const changed = Object.keys(this.drafts).filter((id) => !this.deletions[id]).length;
+        return [
+            { key: 'changed', count: changed, label: labelChanged, tone: 'saffron' },
+            { key: 'added', count: this.added.length, label: labelAdded, tone: 'green' },
+            { key: 'deleted', count: Object.keys(this.deletions).length, label: labelDeleted, tone: 'madder' }
+        ]
+            .filter(({ count }) => count)
+            .map((kind) => ({ ...kind, className: `kilim-seg kilim-tone-${kind.tone}`, style: `flex-grow: ${kind.count}` }));
     }
     get dirty() {
-        return this.changedCount > 0;
+        return this.trail.length > 0;
     }
-    get changedText() {
-        return fill(labelChanged, this.changedCount);
+    get clean() {
+        return !this.dirty;
+    }
+    get showsTrail() {
+        return this.dirty || this.listing.canEdit || this.offersAdd || Boolean(this.allowDelete && this.listing.canDelete);
     }
     get busy() {
         return Boolean(this.saving);

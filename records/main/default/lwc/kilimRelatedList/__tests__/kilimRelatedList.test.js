@@ -17,7 +17,6 @@ jest.mock('@salesforce/apex/KilimRelatedListController.saveRows', () => ({ defau
 jest.mock('@salesforce/apex', () => ({ refreshApex: jest.fn(() => Promise.resolve()) }), { virtual: true });
 jest.mock('lightning/uiRecordApi', () => ({ notifyRecordUpdateAvailable: jest.fn(() => Promise.resolve()) }), { virtual: true });
 jest.mock('@salesforce/label/c.Kilim_ListAddBlocked', () => ({ default: 'Blocked by {0}' }), { virtual: true });
-jest.mock('@salesforce/label/c.Kilim_ListChanged', () => ({ default: 'Changed rows: {0}' }), { virtual: true });
 jest.mock('@salesforce/label/c.Kilim_ListNoEdit', () => ({ default: 'You cannot edit {0}.' }), { virtual: true });
 jest.mock('@salesforce/label/c.Kilim_ListTruncated', () => ({ default: 'Only {0}.' }), { virtual: true });
 
@@ -60,6 +59,8 @@ const findAll = (element, selector) => [...element.shadowRoot.querySelectorAll(s
 const table = (element) => find(element, 'c-kilim-data-list');
 const button = (element, label) => findAll(element, 'lightning-button').find((node) => node.label === label);
 const text = (element) => element.shadowRoot.textContent;
+const trail = (element) =>
+    findAll(element, '.kilim-seg').map((seg) => `${seg.querySelector('b').textContent} ${seg.querySelector('span').textContent}`);
 const valueOf = (element, id, field) => table(element).rows.find((row) => row.id === id)[field];
 async function edit(element, id, field, value) {
     const row = table(element).rows.find((item) => item.id === id);
@@ -122,7 +123,7 @@ describe('c-kilim-related-list', () => {
         await edit(element, 'c1', 'LastName', 'Lovelace');
         await edit(element, 'c1', 'Email', 'l@example.com');
         expect(valueOf(element, 'c1', 'LastName')).toBe('Lovelace');
-        expect(text(element)).toContain('Changed rows: 1');
+        expect(trail(element)).toEqual(['1 c.Kilim_ListChangedCount']);
 
         await edit(element, 'c1', 'LastName', 'Ada');
         await edit(element, 'c1', 'Email', 'ada@example.com');
@@ -169,7 +170,7 @@ describe('c-kilim-related-list', () => {
 
         expect(table(element).marks.c2.message).toBe('Email: invalid email address');
         expect(valueOf(element, 'c2', 'Email')).toBe('nope');
-        expect(text(element)).toContain('Changed rows: 1');
+        expect(trail(element)).toEqual(['1 c.Kilim_ListChangedCount']);
         expect(refreshApex).toHaveBeenCalledTimes(1);
 
         // Editing the row again takes its message away.
@@ -206,7 +207,7 @@ describe('c-kilim-related-list', () => {
 
         expect(saveRows).toHaveBeenCalledTimes(1);
         expect(valueOf(element, 'c1', 'Email')).toBe('later@example.com');
-        expect(text(element)).toContain('Changed rows: 1');
+        expect(trail(element)).toEqual(['1 c.Kilim_ListChangedCount']);
     });
 
     it('carries no draft or message to another record, even from a save still running', async () => {
@@ -252,7 +253,7 @@ describe('c-kilim-related-list', () => {
             expect(marks(element).c1.state).toBe('deleted');
             expect(marks(element).c1.actions).toEqual([{ name: 'undo', label: 'c.Kilim_ListUndo' }]);
             expect(table(element).rows).toHaveLength(2);
-            expect(text(element)).toContain('Changed rows: 2');
+            expect(trail(element)).toEqual(['2 c.Kilim_ListDeletedCount']);
             expect(saveRows).not.toHaveBeenCalled();
 
             await act(element, 'c1', 'undo');
@@ -346,7 +347,7 @@ describe('c-kilim-related-list', () => {
                 actions: [{ name: 'undo', label: 'c.Kilim_ListUndo' }],
                 extra: creatable().requiredColumns
             });
-            expect(text(element)).toContain('Changed rows: 2');
+            expect(trail(element)).toEqual(['2 c.Kilim_ListAddedCount']);
             table(element).dispatchEvent(new CustomEvent('rowaction', { detail: { key: 'new-2', name: 'undo' } }));
             await flush();
             expect(table(element).rows.map((row) => row.id)).toEqual(['new-1', 'c1', 'c2']);
@@ -398,6 +399,38 @@ describe('c-kilim-related-list', () => {
             getList.emit(creatable());
             await flush();
             expect(table(element).rows).toHaveLength(2);
+        });
+    });
+
+    describe('trail', () => {
+        it('counts each kind of change in its own colour, next to one Save and Cancel', async () => {
+            const element = await loaded(listing({ canCreate: true, canDelete: true }), { allowAdd: true, allowDelete: true });
+            expect(text(element)).toContain('c.Kilim_ListNoChanges');
+            expect(table(element).editMode).toBe('click');
+
+            await edit(element, 'c1', 'LastName', 'Lovelace');
+            table(element).dispatchEvent(new CustomEvent('rowaction', { detail: { key: 'c2', name: 'delete' } }));
+            button(element, 'c.Kilim_ListAdd').click();
+            await flush();
+
+            expect(trail(element)).toEqual([
+                '1 c.Kilim_ListChangedCount',
+                '1 c.Kilim_ListAddedCount',
+                '1 c.Kilim_ListDeletedCount'
+            ]);
+            expect(findAll(element, '.kilim-seg').map((seg) => seg.className)).toEqual([
+                'kilim-seg kilim-tone-saffron',
+                'kilim-seg kilim-tone-green',
+                'kilim-seg kilim-tone-madder'
+            ]);
+            expect(text(element)).not.toContain('c.Kilim_ListNoChanges');
+            expect(button(element, 'c.Kilim_ListSave')).not.toBeUndefined();
+            expect(button(element, 'c.Kilim_ListCancel')).not.toBeUndefined();
+        });
+
+        it('is left out of a list that can only be read', async () => {
+            const element = await loaded(listing({ canEdit: false }));
+            expect(find(element, '.kilim-trail')).toBeNull();
         });
     });
 });

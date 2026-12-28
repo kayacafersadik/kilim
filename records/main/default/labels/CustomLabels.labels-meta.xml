@@ -232,13 +232,6 @@
         <value>Only the newest {0} records are shown.</value>
     </labels>
     <labels>
-        <fullName>Kilim_ListChanged</fullName>
-        <language>en_US</language>
-        <protected>false</protected>
-        <shortDescription>Kilim ListChanged</shortDescription>
-        <value>Changed rows: {0}</value>
-    </labels>
-    <labels>
         <fullName>Kilim_ListSave</fullName>
         <language>en_US</language>
         <protected>false</protected>
@@ -321,5 +314,40 @@
         <protected>false</protected>
         <shortDescription>Kilim ListAddBlocked</shortDescription>
         <value>Rows cannot be added here: {0} is required and cannot be edited in this list.</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ListChangedCount</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ListChangedCount</shortDescription>
+        <value>changed</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ListAddedCount</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ListAddedCount</shortDescription>
+        <value>added</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ListDeletedCount</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ListDeletedCount</shortDescription>
+        <value>to delete</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ListNoChanges</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ListNoChanges</shortDescription>
+        <value>No unsaved changes</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_EditCell</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim EditCell</shortDescription>
+        <value>Edit {0}: {1}</value>
     </labels>
 </CustomLabels>

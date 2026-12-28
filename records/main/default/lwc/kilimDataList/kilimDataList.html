@@ -63,6 +63,8 @@
                                     data-field={cell.key}
                                     data-value={cell.inputValue}
                                     onchange={handleEdit}
+                                    onblur={handleBlur}
+                                    onkeydown={handleKey}
                                 />
                                 <textarea
                                     lwc:elseif={cell.isTextArea}
@@ -74,6 +76,8 @@
                                     data-field={cell.key}
                                     data-value={cell.inputValue}
                                     onchange={handleEdit}
+                                    onblur={handleBlur}
+                                    onkeydown={handleKey}
                                 ></textarea>
                                 <input
                                     lwc:elseif={cell.isCheckbox}
@@ -86,6 +90,8 @@
                                     data-field={cell.key}
                                     data-value={cell.inputValue}
                                     onchange={handleEdit}
+                                    onblur={handleBlur}
+                                    onkeydown={handleKey}
                                 />
                                 <select
                                     lwc:elseif={cell.isSelect}
@@ -96,11 +102,22 @@
                                     data-field={cell.key}
                                     data-value={cell.inputValue}
                                     onchange={handleEdit}
+                                    onblur={handleBlur}
+                                    onkeydown={handleKey}
                                 >
                                     <template for:each={cell.options} for:item="option">
                                         <option key={option.value} value={option.value} selected={option.selected}>{option.label}</option>
                                     </template>
                                 </select>
+                                <button
+                                    lwc:elseif={cell.isClosed}
+                                    type="button"
+                                    class="kilim-cell"
+                                    aria-label={cell.editName}
+                                    data-key={row.key}
+                                    data-field={cell.key}
+                                    onclick={handleOpen}
+                                >{cell.closedText}</button>
                                 <c-kilim-badge lwc:elseif={cell.isBadge} label={cell.text} variant={cell.variant}></c-kilim-badge>
                                 <button lwc:elseif={cell.isBadgeButton} type="button" class="kilim-open">
                                     <c-kilim-badge label={cell.text} variant={cell.variant}></c-kilim-badge>

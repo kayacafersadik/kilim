@@ -425,10 +425,6 @@
         <name>Kilim_ListTruncated</name>
     </customLabels>
     <customLabels>
-        <label>Değişen satır: {0}</label>
-        <name>Kilim_ListChanged</name>
-    </customLabels>
-    <customLabels>
         <label>Kaydet</label>
         <name>Kilim_ListSave</name>
     </customLabels>

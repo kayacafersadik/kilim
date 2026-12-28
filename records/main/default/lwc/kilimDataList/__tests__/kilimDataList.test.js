@@ -3,6 +3,7 @@ import KilimDataList from 'c/kilimDataList';
 
 jest.mock('@salesforce/label/c.Kilim_OpenRow', () => ({ default: 'Open {0}' }), { virtual: true });
 jest.mock('@salesforce/label/c.Kilim_SelectRow', () => ({ default: 'Select {0}' }), { virtual: true });
+jest.mock('@salesforce/label/c.Kilim_EditCell', () => ({ default: 'Edit {0}: {1}' }), { virtual: true });
 jest.mock('@salesforce/label/c.Kilim_UndoCell', () => ({ default: 'Undo {0}, was {1}' }), { virtual: true });
 jest.mock('@salesforce/label/c.Kilim_RowActions', () => ({ default: 'Row actions' }), { virtual: true });
 
@@ -458,6 +459,66 @@ describe('c-kilim-data-list', () => {
             select.value = 'open';
             select.dispatchEvent(new CustomEvent('change'));
             expect(changes).toEqual([{ key: 'new-1', field: 'stage', value: 'open', row: { id: 'new-1' } }]);
+        });
+    });
+
+    describe('click to edit', () => {
+        const columns = [
+            { key: 'name', label: 'Name', editable: true },
+            { key: 'amount', label: 'Amount', type: 'number', editable: true },
+            { key: 'done', label: 'Done', type: 'checkbox', editable: true }
+        ];
+        const cellsOf = (element, key) => find(element, `tbody tr[data-key="${key}"]`).querySelectorAll('td');
+        const press = (node, key) => node.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+        async function open(element) {
+            const button = cellsOf(element, '1')[1].querySelector('button.kilim-cell');
+            button.click();
+            await Promise.resolve();
+            return cellsOf(element, '1')[1].querySelector('input');
+        }
+
+        it('shows the value as a button and opens its control focused', async () => {
+            const element = mount({ columns, editMode: 'click' });
+            const cell = cellsOf(element, '1')[1];
+            expect(cell.querySelector('input')).toBeNull();
+            expect(cell.querySelector('button.kilim-cell').textContent).toBe('900');
+            expect(cell.querySelector('button.kilim-cell').getAttribute('aria-label')).toBe('Edit Amount, INV-10: 900');
+            expect(cellsOf(element, '3')[1].querySelector('button.kilim-cell').textContent).toBe('—');
+            expect(cellsOf(element, '1')[2].querySelector('input[type="checkbox"]')).not.toBeNull();
+
+            const input = await open(element);
+            expect(input.value).toBe('900');
+            expect(element.shadowRoot.activeElement).toBe(input);
+        });
+
+        it.each(['Enter', 'Escape'])('closes on %s and puts the focus back on the cell', async (key) => {
+            const element = mount({ columns, editMode: 'click' });
+            const changes = [];
+            element.addEventListener('cellchange', (event) => changes.push(event.detail.value));
+            const input = await open(element);
+            if (key === 'Enter') {
+                input.value = '950';
+                input.dispatchEvent(new CustomEvent('change'));
+            }
+            press(input, key);
+            await Promise.resolve();
+            const button = cellsOf(element, '1')[1].querySelector('button.kilim-cell');
+            expect(element.shadowRoot.activeElement).toBe(button);
+            expect(changes).toEqual(key === 'Enter' ? [950] : []);
+        });
+
+        it('closes when the focus leaves, and keeps new rows open', async () => {
+            const element = mount({ columns, editMode: 'click', marks: { 2: { state: 'added' } } });
+            expect(cellsOf(element, '2')[1].querySelector('button.kilim-cell')).toBeNull();
+            const input = await open(element);
+            input.dispatchEvent(new CustomEvent('blur'));
+            await Promise.resolve();
+            expect(cellsOf(element, '1')[1].querySelector('input')).toBeNull();
+        });
+
+        it('marks a changed cell', () => {
+            const element = mount({ columns, editMode: 'click', marks: { 1: { state: 'changed', was: { amount: 1 } } } });
+            expect(cellsOf(element, '1')[1].classList).toContain('kilim-dirty');
         });
     });
 });
