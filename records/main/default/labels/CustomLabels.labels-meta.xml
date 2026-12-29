@@ -658,4 +658,53 @@
         <shortDescription>Kilim OpenMatch</shortDescription>
         <value>Open the matching record</value>
     </labels>
+    <labels>
+        <fullName>Kilim_SortBy</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim Sort by</shortDescription>
+        <value>Sort by</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_SortDirection</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim Sort direction</shortDescription>
+        <value>Change sort direction</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_Changed</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim Changed</shortDescription>
+        <value>Changed</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_New</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim New</shortDescription>
+        <value>New</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_NewRecord</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim New record</shortDescription>
+        <value>New record</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ToFix</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim To fix</shortDescription>
+        <value>{0} to fix</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_RecordNotSaved</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim Record not saved</shortDescription>
+        <value>Not saved</value>
+    </labels>
 </CustomLabels>

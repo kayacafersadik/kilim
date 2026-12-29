@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Kilim Related List and data list: where the region is narrow, each record is a card with its first field as the title, the state of an unsaved record beside it, and a **Sort by** choice. The layout follows the width of the component, not of the screen.
+
 ## 0.6.1 — 2026-12-30
 
 Fixes from a test with worst-case made-up data.

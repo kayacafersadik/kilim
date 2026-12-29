@@ -1,6 +1,24 @@
 <template>
     <c-kilim-empty-state lwc:if={isEmpty} title={emptyTitle} text={emptyText}></c-kilim-empty-state>
     <div lwc:else class={frameClass}>
+        <div lwc:if={sorter} class="kilim-sorter">
+            <label>
+                <span>{labels.sortBy}</span>
+                <select class="kilim-sorter-key" data-value={sorter.value} onchange={handleSorter}>
+                    <template for:each={sorter.options} for:item="option">
+                        <option key={option.value} value={option.value} selected={option.selected}>{option.label}</option>
+                    </template>
+                </select>
+            </label>
+            <button
+                type="button"
+                class="kilim-sorter-way"
+                aria-label={labels.sortDirection}
+                title={labels.sortDirection}
+                disabled={sorter.unsorted}
+                onclick={handleDirection}
+            >{sorter.mark}</button>
+        </div>
         <!-- The roles keep it a table for screen readers when the narrow layout changes its display. -->
         <table role="table" aria-label={label} class={tableClass}>
             <thead role="rowgroup">
@@ -12,7 +30,7 @@
                         </label>
                     </th>
                     <template for:each={headers} for:item="header">
-                        <th key={header.key} role="columnheader" aria-sort={header.ariaSort} class={header.headerClass}>
+                        <th key={header.key} role="columnheader" aria-sort={header.ariaSort} class={header.headerClass} data-source={header.hasSource}>
                             <select
                                 lwc:if={header.source}
                                 class="kilim-source"
@@ -157,6 +175,7 @@
                                     data-name="revert"
                                     onclick={handleAction}
                                 ><s>{cell.wasText}</s></button>
+                                <span lwc:if={cell.titleChip} class={cell.titleChip.className}>{cell.titleChip.label}</span>
                                 <div lwc:if={cell.issue} class="kilim-issue">
                                     <span>{cell.issue.message}</span>
                                     <template for:each={cell.issue.actions} for:item="action">
@@ -175,6 +194,10 @@
                             </td>
                         </template>
                         <td lwc:if={hasActions} role="cell" class="kilim-actions" onclick={stop}>
+                            <template lwc:if={row.added}>
+                                <span class="kilim-new-title">{labels.newRecord}</span>
+                                <span lwc:if={row.chip} class={row.chip.className}>{row.chip.label}</span>
+                            </template>
                             <template for:each={row.actions} for:item="action">
                                 <button
                                     key={action.name}
