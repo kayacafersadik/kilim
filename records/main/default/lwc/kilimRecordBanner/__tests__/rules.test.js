@@ -147,6 +147,11 @@ describe('matchRules', () => {
 
         expect(shownFor('ContactId')).toEqual([]);
         expect(shownFor('Buyer__c')).toEqual([]);
+        // Any object's id is recognised: case, campaign, contract and a mixed-case one.
+        ['500000000000001AAA', '701000000000001AAA', '800000000000001AAA', '005hs0000058mhWAAQ'].forEach((id) => {
+            const fields = { ...only, CloneSourceId: field(id) };
+            expect(matchRules({ info: 'Id=006000000000001AAA: [{CloneSourceId}]' }, fields)).toEqual([]);
+        });
         // The record's own id and a text field that is not shaped like an id stay as they are.
         expect(shownFor('Id')).toEqual(['[006000000000001AAA]']);
         expect(shownFor('Code__c')).toEqual(['[ABCDEFGHIJKLMNOPQR]']);

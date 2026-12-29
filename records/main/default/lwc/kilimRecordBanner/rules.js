@@ -4,8 +4,18 @@ const SEVERITIES = ['error', 'warning', 'info'];
 const FIELD_NAME = /^[A-Za-z]\w*$/;
 const PLACEHOLDER = /\{([^{}]*)\}/g;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}(T.*)?$/;
-// The id of a record, standard (0..) or custom (a..), as the UI API writes it.
-const RECORD_ID = /^[0a][A-Za-z0-9]{17}$/;
+const ID_SUFFIX = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ012345';
+
+// An 18 character record id: its last three characters tell which of the first fifteen are capitals.
+function isRecordId(text) {
+    if (!/^[A-Za-z0-9]{18}$/.test(text)) {
+        return false;
+    }
+    const suffix = [0, 5, 10].map((start) =>
+        ID_SUFFIX.charAt([...text.slice(start, start + 5)].reduce((bits, char, at) => bits + (/[A-Z]/.test(char) << at), 0))
+    );
+    return text.slice(15) === suffix.join('');
+}
 
 const placeholdersOf = (message) => [...message.matchAll(PLACEHOLDER)].map((match) => match[1].trim());
 
@@ -85,7 +95,7 @@ function placeholder(name, get) {
     const related = get(relationship);
     if (!related) {
         // Some lookups have no relationship to ask for, so their name cannot be read.
-        return RECORD_ID.test(stored(field)) ? undefined : shown(field);
+        return isRecordId(stored(field)) ? undefined : shown(field);
     }
     return related.displayValue ?? related.value?.fields?.Name?.value ?? undefined;
 }
