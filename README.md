@@ -8,7 +8,7 @@ A kilim is a woven rug: separate threads, one piece.
 
 **Site:** <https://kayacafersadik.github.io/kilim/>
 
-**Version 0.6.1.** Tried in a Developer Edition org and a scratch org, with made-up demo data.
+**Version 0.7.0.** Tried in a Developer Edition org and a scratch org, with made-up demo data.
 
 ## Shelf
 
