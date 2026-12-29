@@ -8,7 +8,24 @@
         <template lwc:else>
             <div class="kilim-head">
                 <h2>{heading}</h2>
-                <lightning-button lwc:if={offersAdd} class="kilim-add" label={labels.add} disabled={addDisabled} onclick={handleAdd}></lightning-button>
+                <div lwc:if={offersAdd} class="kilim-head-acts">
+                    <lightning-button class="kilim-import-open" label={labels.importOpen} disabled={addDisabled} onclick={openImport}></lightning-button>
+                    <lightning-button class="kilim-add" label={labels.add} disabled={addDisabled} onclick={handleAdd}></lightning-button>
+                </div>
+            </div>
+            <div lwc:if={importing} class="kilim-import" ondragover={handleDragOver} ondrop={handleDrop}>
+                <label class="kilim-field">
+                    <span>{labels.importPaste}</span>
+                    <textarea class="kilim-paste" rows="3" onpaste={handlePaste} onchange={handlePasteChange}></textarea>
+                </label>
+                <div class="kilim-import-acts">
+                    <label class="kilim-field">
+                        <span>{labels.importFile}</span>
+                        <input type="file" accept=".csv,.tsv,.txt,text/csv" onchange={handleFile} />
+                    </label>
+                    <lightning-button label={labels.close} onclick={closeImport}></lightning-button>
+                </div>
+                <p lwc:if={importing.problem} class="kilim-problem" role="alert">{importing.problem}</p>
             </div>
             <template for:each={notices} for:item="notice">
                 <p key={notice} class="kilim-notice">{notice}</p>

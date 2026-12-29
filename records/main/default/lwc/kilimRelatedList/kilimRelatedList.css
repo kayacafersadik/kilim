@@ -45,6 +45,43 @@ p {
     color: var(--slds-g-color-on-error-1, #b60554);
     border-radius: var(--kilim-radius);
 }
+.kilim-head-acts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--kilim-space-2);
+}
+/* Where rows are pasted or a file is dropped. */
+.kilim-import {
+    display: flex;
+    flex-direction: column;
+    gap: var(--kilim-space-2);
+    padding: var(--kilim-space-3);
+    background: var(--kilim-sunk);
+    border: 2px dashed var(--kilim-border);
+    border-radius: var(--kilim-radius-panel);
+}
+.kilim-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--kilim-space-1);
+}
+.kilim-paste {
+    box-sizing: border-box;
+    width: 100%;
+    padding: var(--kilim-space-2);
+    background: var(--kilim-surface);
+    color: inherit;
+    font: inherit;
+    border: 1px solid var(--kilim-border);
+    border-radius: var(--kilim-radius);
+}
+.kilim-import-acts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--kilim-space-2);
+}
 /* The record search stands outside the table, so its list is not clipped by the table's frame. */
 .kilim-panel {
     display: flex;

@@ -1,6 +1,8 @@
 import { LightningElement, api, wire } from 'lwc';
 import { refreshApex } from '@salesforce/apex';
 import { parseColourRules } from './colourRules';
+import { MOST_ROWS, buildRow, importText } from './importParser';
+import LOCALE from '@salesforce/i18n/locale';
 import { getRecord, notifyRecordUpdateAvailable } from 'lightning/uiRecordApi';
 import getList from '@salesforce/apex/KilimRelatedListController.getList';
 import saveRows from '@salesforce/apex/KilimRelatedListController.saveRows';
@@ -25,6 +27,13 @@ import labelPickFailed from '@salesforce/label/c.Kilim_ListPickFailed';
 import labelAdd from '@salesforce/label/c.Kilim_ListAdd';
 import labelAddBlocked from '@salesforce/label/c.Kilim_ListAddBlocked';
 import labelTooMany from '@salesforce/label/c.Kilim_ListTooMany';
+import labelImportOpen from '@salesforce/label/c.Kilim_ImportOpen';
+import labelImportPaste from '@salesforce/label/c.Kilim_ImportPaste';
+import labelImportFile from '@salesforce/label/c.Kilim_ImportFile';
+import labelImportTooMany from '@salesforce/label/c.Kilim_ImportTooMany';
+import labelImportNoRows from '@salesforce/label/c.Kilim_ImportNoRows';
+import labelImportNoMatch from '@salesforce/label/c.Kilim_ImportNoMatch';
+import labelImportUnreadable from '@salesforce/label/c.Kilim_ImportUnreadable';
 
 const fill = (label, value) => label.replace('{0}', () => value);
 const without = (object, key) => Object.fromEntries(Object.entries(object).filter(([name]) => name !== key));
@@ -40,6 +49,23 @@ const toValues = (draft) =>
             .filter(([field]) => !Object.hasOwn(draft, field + ID))
             .map(([field, value]) => [field.endsWith(ID) ? field.slice(0, -ID.length) : field, value])
     );
+// Why nothing was added, by the parser's code.
+const IMPORT_PROBLEMS = {
+    noRows: labelImportNoRows,
+    noMatch: labelImportNoMatch,
+    unreadable: labelImportUnreadable,
+    tooMany: fill(labelImportTooMany, MOST_ROWS)
+};
+const TEXT_FILE = /\.(csv|tsv|txt)$/i;
+// Far more than the row limit needs; a bigger file is not read at all.
+const MOST_BYTES = 2000000;
+const readFile = (file) =>
+    new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error);
+        reader.readAsText(file);
+    });
 const searched = (column) => (column.type === 'reference' ? { ...column, picker: true } : column);
 
 /**
@@ -47,7 +73,8 @@ const searched = (column) => (column.type === 'reference' ? { ...column, picker:
  * refuses keeps its draft and shows the platform's message.
  */
 export default class KilimRelatedList extends LightningElement {
-    labels = { notSetUp: labelNotSetUp, loading: labelLoading, save: labelSave, cancel: labelCancel, saving: labelSaving, add: labelAdd, noChanges: labelNoChanges, close: labelClose };
+    labels = { notSetUp: labelNotSetUp, loading: labelLoading, save: labelSave, cancel: labelCancel, saving: labelSaving, add: labelAdd, noChanges: labelNoChanges, close: labelClose,
+        importOpen: labelImportOpen, importPaste: labelImportPaste, importFile: labelImportFile };
 
     @api title;
     /** API name of the child object, such as Contact */
@@ -74,7 +101,7 @@ export default class KilimRelatedList extends LightningElement {
     drafts = {};
     /** { rowId: true }: rows to delete on Save */
     deletions = {};
-    /** [{ key, values }]: rows to create on Save, the newest first */
+    /** [{ key, values, source }]: rows to create on Save, the newest first; "source" only on imported rows */
     added = [];
     addedCount = 0;
     /** { rowId or new row key: message } */
@@ -93,6 +120,8 @@ export default class KilimRelatedList extends LightningElement {
     pickError;
     /** Set while a save runs; another record forgets it. */
     saving;
+    /** { problem }: the open drop area for paste or import */
+    importing;
 
     @api
     get recordId() {
@@ -176,7 +205,7 @@ export default class KilimRelatedList extends LightningElement {
                 Object.entries(values).map(([field, value]) => [field, values[field + ID] === id ? name : value])
             );
         this.drafts = Object.fromEntries(Object.entries(this.drafts).map(([row, draft]) => [row, named(draft)]));
-        this.added = this.added.map(({ key, values }) => ({ key, values: named(values) }));
+        this.added = this.added.map((row) => ({ ...row, values: named(row.values) }));
         this.held = this.held.map(named);
     }
 
@@ -247,6 +276,10 @@ export default class KilimRelatedList extends LightningElement {
             this.focusPicker = false;
             this.focusSearch();
         }
+        if (this.focusPaste) {
+            this.focusPaste = false;
+            this.template.querySelector('textarea.kilim-paste')?.focus();
+        }
         if (this.focusAdd) {
             this.focusAdd = false;
             this.template.querySelector('lightning-button.kilim-add')?.focus?.();
@@ -291,6 +324,10 @@ export default class KilimRelatedList extends LightningElement {
     get addDisabled() {
         return this.busy || !this.listing.canCreate;
     }
+    /** New, changed and deleted rows: what the next Save carries. */
+    get pending() {
+        return this.added.length + new Set([...Object.keys(this.drafts), ...Object.keys(this.deletions)]).size;
+    }
     get rows() {
         return [
             ...this.added.map(({ key, values }) => ({ id: key, ...values })),
@@ -310,8 +347,7 @@ export default class KilimRelatedList extends LightningElement {
     }
     /** Shown only while there is still too much to save. */
     get limitMessage() {
-        const changes = this.added.length + new Set([...Object.keys(this.drafts), ...Object.keys(this.deletions)]).size;
-        return this.overLimit && changes > MOST_CHANGES ? fill(labelTooMany, MOST_CHANGES) : undefined;
+        return this.overLimit && this.pending > MOST_CHANGES ? fill(labelTooMany, MOST_CHANGES) : undefined;
     }
     get dirty() {
         return this.trail.length > 0;
@@ -365,6 +401,99 @@ export default class KilimRelatedList extends LightningElement {
         this.added = [{ key: `new-${this.addedCount}`, values: {} }, ...this.added];
     }
 
+    openImport() {
+        this.importing = {};
+        this.focusPaste = true;
+    }
+
+    closeImport() {
+        this.importing = undefined;
+    }
+
+    handlePaste(event) {
+        const text = event.clipboardData?.getData('text/plain');
+        // Without the text the paste lands in the box, and its change brings it here.
+        if (text) {
+            event.preventDefault();
+            this.addImported(text);
+        }
+    }
+
+    handlePasteChange(event) {
+        const { value } = event.target;
+        event.target.value = '';
+        if (value.trim()) {
+            this.addImported(value);
+        }
+    }
+
+    handleDragOver(event) {
+        event.preventDefault();
+    }
+
+    handleDrop(event) {
+        event.preventDefault();
+        const [file] = event.dataTransfer.files;
+        if (file) {
+            this.importFile(file);
+            return;
+        }
+        const text = event.dataTransfer.getData('text/plain');
+        if (text) {
+            this.addImported(text);
+        }
+    }
+
+    handleFile(event) {
+        const [file] = event.target.files;
+        // The same file may be chosen again.
+        event.target.value = '';
+        if (file) {
+            this.importFile(file);
+        }
+    }
+
+    async importFile(file) {
+        const area = this.importing;
+        let text;
+        if (TEXT_FILE.test(file.name) && file.size <= MOST_BYTES) {
+            try {
+                text = await readFile(file);
+            } catch {
+                text = undefined;
+            }
+        }
+        // Another record, Cancel or Close while the file was read: what was read belongs nowhere.
+        if (this.importing !== area) {
+            return;
+        }
+        if (text === undefined) {
+            this.importing = { problem: IMPORT_PROBLEMS.unreadable };
+            return;
+        }
+        this.addImported(text);
+    }
+
+    /** One new row for each line of the text, or none and the reason. Nothing is written. */
+    addImported(text) {
+        if (this.busy || !this.importing) {
+            return;
+        }
+        const columns = [...this.listing.columns, ...(this.listing.requiredColumns || [])];
+        const { error, headings, lines, feeds } = importText(text, { columns, locale: LOCALE, pending: this.pending });
+        if (error) {
+            this.importing = { problem: IMPORT_PROBLEMS[error] };
+            return;
+        }
+        const rows = lines.map((line) => {
+            const { values, issues } = buildRow(line, columns, feeds, LOCALE);
+            this.addedCount += 1;
+            return { key: `new-${this.addedCount}`, values, source: { headings, line, feeds, issues } };
+        });
+        this.added = [...rows, ...this.added];
+        this.importing = undefined;
+    }
+
     handleRowAction(event) {
         const { key, name, field } = event.detail;
         if (this.busy) {
@@ -399,7 +528,7 @@ export default class KilimRelatedList extends LightningElement {
     change(key, values) {
         this.failures = without(this.failures, key);
         if (this.added.some((row) => row.key === key)) {
-            this.added = this.added.map((row) => (row.key === key ? { key, values: { ...row.values, ...values } } : row));
+            this.added = this.added.map((row) => (row.key === key ? { ...row, values: { ...row.values, ...values } } : row));
             return;
         }
         const original = this.listedRows.find((row) => row.id === key);
@@ -457,6 +586,7 @@ export default class KilimRelatedList extends LightningElement {
         this.drafts = {};
         this.deletions = {};
         this.added = [];
+        this.importing = undefined;
         this.failures = {};
         this.saveError = undefined;
         this.overLimit = false;
