@@ -136,6 +136,22 @@ describe('matchRules', () => {
         expect(shownFor('CaseId')).toEqual([]);
     });
 
+    it('never shows a record id for a lookup the answer gives no relationship for', () => {
+        const only = {
+            Id: field('006000000000001AAA'),
+            ContactId: field('003000000000001AAA'),
+            Buyer__c: field('a01000000000001AAA'),
+            Code__c: field('ABCDEFGHIJKLMNOPQR')
+        };
+        const shownFor = (name) => matchRules({ info: `Id=006000000000001AAA: [{${name}}]` }, only).map((match) => match.message);
+
+        expect(shownFor('ContactId')).toEqual([]);
+        expect(shownFor('Buyer__c')).toEqual([]);
+        // The record's own id and a text field that is not shaped like an id stay as they are.
+        expect(shownFor('Id')).toEqual(['[006000000000001AAA]']);
+        expect(shownFor('Code__c')).toEqual(['[ABCDEFGHIJKLMNOPQR]']);
+    });
+
     it('shows nothing for no rules or no record fields', () => {
         expect(matchRules({}, FIELDS)).toEqual([]);
         expect(matchRules({ error: 'Phone=: x' }, undefined)).toEqual([]);

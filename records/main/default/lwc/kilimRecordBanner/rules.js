@@ -4,6 +4,8 @@ const SEVERITIES = ['error', 'warning', 'info'];
 const FIELD_NAME = /^[A-Za-z]\w*$/;
 const PLACEHOLDER = /\{([^{}]*)\}/g;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}(T.*)?$/;
+// The id of a record, standard (0..) or custom (a..), as the UI API writes it.
+const RECORD_ID = /^[0a][A-Za-z0-9]{17}$/;
 
 const placeholdersOf = (message) => [...message.matchAll(PLACEHOLDER)].map((match) => match[1].trim());
 
@@ -77,9 +79,13 @@ function shown(field) {
 function placeholder(name, get) {
     const field = get(name);
     const relationship = relationshipOf(name);
-    const related = relationship && get(relationship);
-    if (!related || stored(field) === '') {
+    if (!relationship || stored(field) === '') {
         return shown(field);
+    }
+    const related = get(relationship);
+    if (!related) {
+        // Some lookups have no relationship to ask for, so their name cannot be read.
+        return RECORD_ID.test(stored(field)) ? undefined : shown(field);
     }
     return related.displayValue ?? related.value?.fields?.Name?.value ?? undefined;
 }

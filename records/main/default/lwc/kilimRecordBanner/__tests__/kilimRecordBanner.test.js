@@ -185,6 +185,17 @@ describe('c-kilim-record-banner', () => {
         expect(lead(element).getAttribute('role')).toBe('alert');
     });
 
+    it('keeps the same status element when a warning turns into information', async () => {
+        const element = await mount();
+        await emit(record({ Overdue__c: field(false) }));
+        const status = lead(element);
+
+        await emit(record({ Overdue__c: field(false), Phone: field('555') }));
+
+        expect(message(element)).toBe('Sold through a partner');
+        expect(lead(element)).toBe(status);
+    });
+
     it('follows the record when it is saved', async () => {
         const element = await mount();
         await emit(record());

@@ -9,7 +9,7 @@
             <div class="kilim-body">
                 <div class="kilim-top">
                     <template for:each={view.leads} for:item="lead">
-                        <div key={lead.variant} class="kilim-lead" role={view.role}>
+                        <div key={view.role} class="kilim-lead" role={view.role}>
                             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                                 <path d={lead.icon}></path>
                             </svg>

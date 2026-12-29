@@ -67,7 +67,7 @@ export default class KilimRecordBanner extends LightningElement {
                 lead,
                 rest,
                 all: [lead, ...rest],
-                // A list of one, keyed by severity: an error that replaces a warning is a new element, so it is announced.
+                // A list of one, keyed by role: an error that replaces a warning is a new element, so it is announced.
                 leads: [lead],
                 bandClass: `kilim-band ${lead.toneClass}`,
                 role: lead.variant === 'error' ? 'alert' : 'status',

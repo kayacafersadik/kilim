@@ -11,7 +11,7 @@ describe('record banner agent recipe', () => {
 
     it('has one row for every record page property of the component, and no other', () => {
         const meta = read('records/main/default/lwc/kilimRecordBanner/kilimRecordBanner.js-meta.xml');
-        const properties = all(meta, /<property\b[^>]*?\sname="(\w+)"/g);
+        const properties = all(meta, /<property\b[^>]*?\sname=["'](\w+)["']/g);
         const section = recipe().split('## Properties')[1]?.split('\n## ')[0] || '';
         expect(properties.length).toBeGreaterThan(0);
         expect(all(section, /^\| `(\w+)` \|/gm).sort()).toEqual([...properties].sort());
