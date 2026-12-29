@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Kilim Record Banner**: a record page warning banner driven by `errorRules`, `warningRules` and `infoRules`, with a recipe: `docs/record-banner-recipe.md`.
 - Kilim Shelf: drag the corner of the preview to widen and heighten it; the size is remembered in the browser.
 - Kilim Shelf and Kilim Player (record page): the file area no longer grows with the number of files; a `size` property (`short`, `standard`, `tall`) sets its height and it scrolls inside. On the shelf, move, category and tags sit behind **Edit details**, the arrow keys move through the grid, and narrow regions show a small preview.
 - **Kilim Related List**: add and delete rows (`allowAdd`, `allowDelete`, off by default), lookups to one object edited with a record search, `colourRules` to fill cells by value, and a change trail: old and new values side by side, counts of changed, added and to-delete rows, undo per item, one Save.
