@@ -709,4 +709,29 @@ private class KilimRelatedListControllerTest {
             }
         }
     }
+
+    @IsTest
+    static void tellsTheLengthOfTextColumnsOnly() {
+        Map<String, KilimRelatedListController.Column> columns = columnsOf(contacts(CONTACT_FIELDS, 10));
+
+        Assert.areEqual(80, columns.get('LastName').length);
+        Assert.areEqual(80, columns.get('Email').length);
+        Assert.isNull(columns.get('Birthdate').length);
+        Assert.isNull(columns.get('LeadSource').length);
+    }
+
+    @IsTest
+    static void namesTheRecordADuplicateRuleMatched() {
+        Map<String, Object> first = new Map<String, Object>{ 'LastName' => 'Twin', 'Email' => 'twin@example.com' };
+        Assert.isTrue(save(new List<Map<String, Object>>{ new Map<String, Object>{ 'key' => 'new-1', 'values' => first } })[0].success);
+
+        KilimRelatedListController.Result again = save(
+            new List<Map<String, Object>>{ new Map<String, Object>{ 'key' => 'new-2', 'values' => first } }
+        )[0];
+
+        // Whether a rule blocks this is the org's setting; where one does, the match has to be named.
+        if (!again.success) {
+            Assert.areEqual(contactNamed('Twin').Id, again.matchId);
+        }
+    }
 }

@@ -3,8 +3,8 @@
 .kilim-files { margin-top: var(--lwc-spacingSmall, 0.75rem); }
 .kilim-row { display: flex; gap: 0.5rem; align-items: center; padding: 0.35rem 0; border-bottom: 1px solid var(--lwc-colorBorder, #e5e5e5); }
 .kilim-row.kilim-selected { background: var(--lwc-colorBackgroundRowSelected, #f3f3f3); }
-.kilim-type { font-size: 0.7rem; font-weight: 700; min-width: 3rem; }
-.kilim-title { border: 0; background: none; padding: 0; cursor: pointer; text-align: left; color: inherit; }
-.kilim-meta { margin-left: auto; font-size: 0.75rem; color: var(--lwc-colorTextWeak, #747474); }
+.kilim-type { flex: none; font-size: 0.7rem; font-weight: 700; min-width: 3rem; }
+.kilim-title { border: 0; background: none; padding: 0; cursor: pointer; text-align: left; color: inherit; min-width: 0; overflow-wrap: anywhere; }
+.kilim-meta { flex: none; white-space: nowrap; margin-left: auto; font-size: 0.75rem; color: var(--lwc-colorTextWeak, #747474); }
 .kilim-note { padding: 0.5rem 0; color: var(--lwc-colorTextWeak, #747474); }
 .kilim-error { color: var(--lwc-colorTextError, #ba0517); }

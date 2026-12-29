@@ -122,7 +122,7 @@
                                 <template lwc:if={canEdit}>
                                     <input type="checkbox" class="kilim-check" tabindex={file.tabIndex} aria-label={file.selectLabel} data-id={file.documentId} checked={file.checked} onchange={handleCheck} />
                                 </template>
-                                <button type="button" class="kilim-title" data-id={file.documentId} aria-current={file.current} tabindex={file.tabIndex} onclick={handleSelect} onkeydown={handleGridKey}>
+                                <button type="button" class="kilim-title" data-id={file.documentId} aria-current={file.current} title={file.title} tabindex={file.tabIndex} onclick={handleSelect} onkeydown={handleGridKey}>
                                     <span class="kilim-thumb">
                                         <template lwc:if={file.preview}>
                                             <img src={file.preview} alt="" loading="lazy" draggable="false" data-version={file.versionId} onerror={handlePreviewError} />

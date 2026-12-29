@@ -1,4 +1,5 @@
 import { LightningElement, api, wire } from 'lwc';
+import { NavigationMixin } from 'lightning/navigation';
 import { refreshApex } from '@salesforce/apex';
 import { parseColourRules } from './colourRules';
 import { MOST_ROWS, buildRow, columnNames, fillable, importText, matchColumns, readValue, sameEmail } from './importParser';
@@ -45,6 +46,9 @@ import labelImportBadDate from '@salesforce/label/c.Kilim_ImportBadDate';
 import labelImportBadCheckbox from '@salesforce/label/c.Kilim_ImportBadCheckbox';
 import labelImportBadPicklist from '@salesforce/label/c.Kilim_ImportBadPicklist';
 import labelImportRequired from '@salesforce/label/c.Kilim_ImportRequired';
+import labelImportTooLong from '@salesforce/label/c.Kilim_ImportTooLong';
+import labelDuplicateBlocked from '@salesforce/label/c.Kilim_DuplicateBlocked';
+import labelOpenMatch from '@salesforce/label/c.Kilim_OpenMatch';
 import labelImportUse from '@salesforce/label/c.Kilim_ImportUse';
 import labelImportReady from '@salesforce/label/c.Kilim_ImportReady';
 import labelImportToFix from '@salesforce/label/c.Kilim_ImportToFix';
@@ -91,6 +95,7 @@ const VALUE_PROBLEMS = {
     checkbox: labelImportBadCheckbox,
     picklist: labelImportBadPicklist,
     required: labelImportRequired,
+    tooLong: labelImportTooLong,
     existing: labelImportDuplicateHere,
     repeat: labelImportDuplicateRow
 };
@@ -114,7 +119,7 @@ const searched = (column) => (column.type === 'reference' ? { ...column, picker:
  * The child records of a record, edited in place. Changes are kept as drafts until Save; a row the platform
  * refuses keeps its draft and shows the platform's message.
  */
-export default class KilimRelatedList extends LightningElement {
+export default class KilimRelatedList extends NavigationMixin(LightningElement) {
     labels = { notSetUp: labelNotSetUp, loading: labelLoading, save: labelSave, cancel: labelCancel, saving: labelSaving, add: labelAdd, noChanges: labelNoChanges, close: labelClose,
         importOpen: labelImportOpen, importPaste: labelImportPaste, importFile: labelImportFile, checkFailed: labelImportCheckFailed };
 
@@ -148,6 +153,8 @@ export default class KilimRelatedList extends LightningElement {
     addedCount = 0;
     /** { rowId or new row key: message } */
     failures = {};
+    /** By row, the record a duplicate rule matched the refused row with. */
+    matches = {};
     saveError;
     /** Set when Save was pressed with more changes than one call takes. */
     overLimit = false;
@@ -391,14 +398,18 @@ export default class KilimRelatedList extends LightningElement {
         const missing = this.newRowColumns
             .filter((column) => column.required && column.createable && column.type !== 'checkbox' && blank(values[column.key]))
             .map((column) => [column.key, { reason: 'required' }]);
+        const long = this.newRowColumns
+            .filter((column) => column.length && String(values[column.key] ?? '').length > column.length)
+            .map((column) => [column.key, { reason: 'tooLong' }]);
         const duplicate = duplicates[key] ? { [this.emailColumn.key]: { reason: duplicates[key] } } : {};
-        return { ...source.issues, ...Object.fromEntries(missing), ...duplicate };
+        return { ...source.issues, ...Object.fromEntries([...missing, ...long]), ...duplicate };
     }
     /** As the table shows them: the reason in words, and the correction where one is offered. */
     shownIssues(row, duplicates) {
         return Object.fromEntries(
             Object.entries(this.issuesOf(row, duplicates)).map(([field, { reason, suggestion }]) => {
-                const issue = { message: fill(VALUE_PROBLEMS[reason], String(row.values[field])) };
+                const limit = reason === 'tooLong' && this.newRowColumns.find((column) => column.key === field).length;
+                const issue = { message: fill(VALUE_PROBLEMS[reason], String(limit || row.values[field])) };
                 if (reason !== 'required') {
                     // Only its own words fit a number or date input; what was typed stays in a text input.
                     issue.asTyped = reason === 'number' || reason === 'date';
@@ -602,6 +613,18 @@ export default class KilimRelatedList extends LightningElement {
     get showsTrail() {
         return this.dirty || this.listing.canEdit || this.offersAdd || Boolean(this.allowDelete && this.listing.canDelete);
     }
+    /** Says on the row why the org refused it, and offers the record a duplicate rule matched it with. */
+    markRefused(mark, key) {
+        if (!this.failures[key]) {
+            return;
+        }
+        mark.message = this.failures[key];
+        if (this.matches[key]) {
+            mark.message = fill(labelDuplicateBlocked, this.failures[key]);
+            mark.actions = [...(mark.actions || []), { name: 'openMatch', label: labelOpenMatch }];
+        }
+    }
+
     get busy() {
         return Boolean(this.saving);
     }
@@ -617,13 +640,11 @@ export default class KilimRelatedList extends LightningElement {
             if (this.listing.requiredColumns?.length) {
                 mark.extra = this.listing.requiredColumns.map(searched);
             }
-            if (this.failures[key]) {
-                mark.message = this.failures[key];
-            }
+            this.markRefused(mark, key);
             return [key, mark];
         });
         const listed = this.listedRows.map((row) => {
-                const mark = { message: this.failures[row.id] };
+                const mark = {};
                 const draft = this.drafts[row.id];
                 if (this.deletions[row.id]) {
                     mark.state = 'deleted';
@@ -640,6 +661,7 @@ export default class KilimRelatedList extends LightningElement {
                 } else if (offersDelete) {
                     mark.actions = [{ name: 'delete', label: labelDelete }];
                 }
+                this.markRefused(mark, row.id);
                 return [row.id, Object.fromEntries(Object.entries(mark).filter(([, value]) => value !== undefined))];
         });
         return Object.fromEntries([...added, ...listed]);
@@ -752,6 +774,12 @@ export default class KilimRelatedList extends LightningElement {
     handleRowAction(event) {
         const { key, name, field } = event.detail;
         if (this.busy) {
+            return;
+        }
+        if (name === 'openMatch') {
+            // A new tab: leaving the page would lose the rows that are not saved yet.
+            const page = { type: 'standard__recordPage', attributes: { recordId: this.matches[key], actionName: 'view' } };
+            this[NavigationMixin.GenerateUrl](page).then((url) => window.open(url, '_blank', 'noopener'));
             return;
         }
         if (this.picking?.key === key) {
@@ -974,6 +1002,7 @@ export default class KilimRelatedList extends LightningElement {
             }
             const refused = results.filter((row) => !row.success);
             this.failures = Object.fromEntries(refused.map((row) => [row.key || row.id, row.message]));
+            this.matches = Object.fromEntries(refused.map((row) => [row.key || row.id, row.matchId]));
             const succeeded = results.filter((row) => row.success);
             const saved = succeeded.filter((row) => !row.key).map((row) => row.id);
             if (succeeded.length) {
