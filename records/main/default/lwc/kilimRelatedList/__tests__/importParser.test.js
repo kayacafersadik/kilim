@@ -40,6 +40,15 @@ describe('readTable', () => {
         expect(readTable('"x;y",b,c\n1,2,3').headings).toEqual(['x;y', 'b', 'c']);
     });
 
+    it.each([
+        ['Amount\n1,5\n20,75', ['1,5', '20,75']],
+        ['Description\nHello, world', ['Hello, world']],
+        ['Last Name\nSmith; John\n"Kara, Jr."', ['Smith; John', 'Kara, Jr.']],
+        ['Email\nada@example,com', ['ada@example,com']]
+    ])('keeps one column whole when the heading line has no delimiter: %j', (text, values) => {
+        expect(readTable(text).lines).toEqual(values.map((value) => [value]));
+    });
+
     it('keeps delimiters, quotes and line breaks inside quoted values', () => {
         expect(readTable('a,b\n"Kara, Mert","said ""hi""\nthen left"').lines).toEqual([['Kara, Mert', 'said "hi"\nthen left']]);
     });

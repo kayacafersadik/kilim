@@ -55,7 +55,10 @@ function split(text, delimiter) {
     return lines;
 }
 
-/** The delimiter of the heading line: a tab if it has one, else the more frequent of comma and semicolon. */
+/**
+ * The delimiter of the heading line: a tab if it has one, else the more frequent of comma and semicolon. A heading
+ * line with none of them is one column, and null keeps its values whole.
+ */
 function delimiterOf(text) {
     const counts = { '\t': 0, ',': 0, ';': 0 };
     let quoted = false;
@@ -70,6 +73,9 @@ function delimiterOf(text) {
     }
     if (counts['\t']) {
         return '\t';
+    }
+    if (!counts[';'] && !counts[',']) {
+        return null;
     }
     return counts[';'] > counts[','] ? ';' : ',';
 }
