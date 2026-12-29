@@ -56,9 +56,15 @@ Limits:
 
 Full setup, for an agent or a person: [the related list recipe](docs/related-list-recipe.md).
 
+## Warning banner
+
+What is urgent on a record, on its record page: the most severe matching condition large, with the record's own values, and the others one click away. Drag **Kilim Record Banner** onto the page and write rules such as `Phone=: No phone number` under Error rules, Warning rules or Info rules. No Apex and no permission set. It warns; it does not block a save.
+
+Full setup, for an agent or a person: [the record banner recipe](docs/record-banner-recipe.md).
+
 ## Building parts
 
-Fifteen components to use inside your own Lightning Web Components. They only show what you pass in and fire events; they read and write no records. (The related list above, also in `records/`, does.)
+Fifteen components to use inside your own Lightning Web Components. They only show what you pass in and fire events; they read and write no records. (The related list and the record banner above, also in `records/`, do read records.)
 
 | Folder | Components | Needs |
 |---|---|---|
@@ -76,7 +82,7 @@ sf org assign permset --name Kilim_Showcase --target-org <alias>
 
 Then open the **Kilim Showcase** tab. Leave out `demo/` if you only want the parts.
 
-**Not in App Builder:** the fifteen components and the helper modules are not exposed (`isExposed` is false), so you cannot drag them onto a page (the related list above is exposed). Use them from your own component, for example `<c-kilim-badge label="Paid" variant="success"></c-kilim-badge>`; the properties and events are described in each component's script, and the demo shows them together. Of these, only the showcase appears in App Builder.
+**Not in App Builder:** the fifteen components and the helper modules are not exposed (`isExposed` is false), so you cannot drag them onto a page (the related list and the record banner above are exposed). Use them from your own component, for example `<c-kilim-badge label="Paid" variant="success"></c-kilim-badge>`; the properties and events are described in each component's script, and the demo shows them together. Of these, only the showcase appears in App Builder.
 
 Good to know:
 
