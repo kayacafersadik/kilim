@@ -392,4 +392,207 @@
         <shortDescription>Kilim ListPickFailed</shortDescription>
         <value>This lookup cannot be searched here.</value>
     </labels>
+    <labels>
+        <fullName>Kilim_ImportOpen</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ImportOpen</shortDescription>
+        <value>Paste or import</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ImportPaste</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ImportPaste</shortDescription>
+        <value>Paste rows from a spreadsheet, with the headings in the first line</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ImportFile</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ImportFile</shortDescription>
+        <value>Or drop or choose a .csv file</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ImportTooMany</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ImportTooMany</shortDescription>
+        <value>Nothing was added: at most {0} rows can be waiting to be saved.</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ImportNoRows</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ImportNoRows</shortDescription>
+        <value>Nothing was added: a heading line and at least one row are needed.</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ImportNoMatch</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ImportNoMatch</shortDescription>
+        <value>Nothing was added: no heading matches a column of this list.</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ImportUnreadable</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ImportUnreadable</shortDescription>
+        <value>Nothing was added: this could not be read as a text table.</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ImportBadEmail</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ImportBadEmail</shortDescription>
+        <value>Not an email address</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ImportBadNumber</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ImportBadNumber</shortDescription>
+        <value>Not a number</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ImportBadDate</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ImportBadDate</shortDescription>
+        <value>Not a date</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ImportBadCheckbox</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ImportBadCheckbox</shortDescription>
+        <value>Not yes or no: {0}</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ImportBadPicklist</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ImportBadPicklist</shortDescription>
+        <value>Not one of the choices</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ImportRequired</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ImportRequired</shortDescription>
+        <value>A value is required</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ImportUse</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ImportUse</shortDescription>
+        <value>Use {0}</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ImportReady</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ImportReady</shortDescription>
+        <value>{0} ready</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ImportToFix</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ImportToFix</shortDescription>
+        <value>{0} to fix</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ImportDuplicates</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ImportDuplicates</shortDescription>
+        <value>{0} duplicate</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ImportThread</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ImportThread</shortDescription>
+        <value>Row {0}: {1}</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ImportStateReady</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ImportStateReady</shortDescription>
+        <value>ready</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ImportStateFix</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ImportStateFix</shortDescription>
+        <value>needs a fix</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ImportStateDuplicate</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ImportStateDuplicate</shortDescription>
+        <value>duplicate</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ImportUnused</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ImportUnused</shortDescription>
+        <value>Not imported: {0}</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ImportSourceFor</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ImportSourceFor</shortDescription>
+        <value>Pasted column for {0}</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ImportSkipColumn</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ImportSkipColumn</shortDescription>
+        <value>Do not import</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ImportDuplicateHere</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ImportDuplicateHere</shortDescription>
+        <value>Already on this record</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ImportDuplicateRow</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ImportDuplicateRow</shortDescription>
+        <value>Same as an earlier row</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ImportSkip</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ImportSkip</shortDescription>
+        <value>Skip this row</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ImportKeep</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ImportKeep</shortDescription>
+        <value>Add anyway</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_ImportCheckFailed</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ImportCheckFailed</shortDescription>
+        <value>Could not check for duplicates. You can still save.</value>
+    </labels>
 </CustomLabels>

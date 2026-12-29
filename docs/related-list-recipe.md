@@ -7,9 +7,12 @@ For an agent or an admin adding the editable related list to a record page.
 - Users correct several child records of a record (contacts, cases, order lines) and should see what will change before one Save.
 - Rows are added or removed there too, without leaving the record.
 
+- Users add many rows at once from a spreadsheet or a CSV file (see [Paste or import](#paste-or-import)).
+
 ## Do not use it when
 
 - The page is not a Lightning record page (the only supported target).
+- Existing records must be updated or deleted from a file, or lookups filled from one: import only adds rows.
 - Users need more than the 200 newest children, or their own sorting and filtering on the server.
 - A new record needs a record type chosen, or picklist values filtered by record type.
 - A lookup's field filter must limit the search: the search does not apply lookup filters (the org still refuses a wrong choice on Save).
@@ -53,6 +56,20 @@ StageName: Closed Won=green, Closed Lost=madder; IsActive__c: false=stone
 - A value cannot contain `,` `;` or `=`.
 - A rule or pair that cannot be read, or names an unlisted field or an unknown tone, is ignored.
 - Colour is decoration: the value stays readable in the cell.
+
+## Paste or import
+
+Where the list offers **Add row** it also offers **Paste or import**. It opens a box: paste rows copied from a spreadsheet, or drop or choose a `.csv`, `.tsv` or `.txt` file. The first line holds the headings; values are separated by tabs, commas or semicolons and may be quoted. The rows appear in the list as new rows, and nothing is written until **Save**.
+
+- Headings are matched to the columns a new row can fill, by field label or API name, ignoring case. Above each listed column the user can pick another pasted column or **Do not import**. A required field that is not listed is filled by a matching heading and shown under its row; it cannot be re-matched.
+- A lookup column is not filled from the paste; choose it in the row with the record search.
+- Dates are read as `YYYY-MM-DD` or as the user's locale writes them, with a four-digit year; numbers with the locale's separators, without currency or percent signs; checkboxes as `true`/`false`, `yes`/`no` or `1`/`0`; picklists by value or label.
+- A value that cannot be read, or a required value that is missing, is marked in its cell. An email address typed with `(at)`, `[at]`, a space beside `@` or a dot, or a comma for a dot, offers the corrected address.
+- With an email column listed, a row whose address a child of the record already has (shown or not), or an earlier pasted row has, is marked a duplicate: **Skip this row** removes it, **Add anyway** accepts it. Only records the user can read are compared, on the first listed email column. Without a listed email column there is no duplicate warning.
+- One thread per imported row shows ready, needs a fix or duplicate, and moves to its row.
+- **Save** writes the ready rows only; the others stay in the list. **Cancel**, or leaving the record, discards them.
+- At most 200 rows. More than that, or more than 200 unsaved changes in all, adds nothing and says so. So does a text without headings and a row, without a matching heading, or that is not readable text (save a CSV file as UTF-8).
+- Excel (`.xlsx`) files are not read, and no record type can be chosen.
 
 ## Limits
 

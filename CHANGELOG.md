@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Kilim Related List**: **Paste or import** adds up to 200 rows from a spreadsheet or a CSV file, with column matching in the headings, fixes in the cells, a duplicate-email warning and a thread per row; nothing is written until Save. Data list, opt-in: column `source` with the `sourcechange` event, mark `issues`, `focusRow`.
 - Kilim Shelf: drag the corner of the preview to widen and heighten it; the size is remembered in the browser.
 - Kilim Shelf and Kilim Player (record page): the file area no longer grows with the number of files; a `size` property (`short`, `standard`, `tall`) sets its height and it scrolls inside. On the shelf, move, category and tags sit behind **Edit details**, the arrow keys move through the grid, and narrow regions show a small preview.
 - **Kilim Related List**: add and delete rows (`allowAdd`, `allowDelete`, off by default), lookups to one object edited with a record search, `colourRules` to fill cells by value, and a change trail: old and new values side by side, counts of changed, added and to-delete rows, undo per item, one Save.

@@ -29,6 +29,24 @@ describe('related list agent recipe', () => {
         tones.forEach((tone) => expect(recipe()).toContain(`\`${tone}\``));
     });
 
+    it('describes paste or import with the limits the parser applies', () => {
+        const module = read('records/main/default/lwc/kilimRelatedList/importParser.js');
+        const [, most] = module.match(/MOST_ROWS = (\d+)/);
+        const section = recipe().split('## Paste or import')[1]?.split('\n## ')[0] || '';
+        [`${most} rows`, 'Paste or import', '.csv', 'headings', 'lookup', 'duplicate', 'Skip this row', 'Add anyway', 'Save'].forEach(
+            (word) => expect(section).toContain(word)
+        );
+    });
+
+    it('has a label for every text of the component, and no spare import label', () => {
+        const used = ['kilimRelatedList', 'kilimDataList'].flatMap((name) =>
+            all(read(`records/main/default/lwc/${name}/${name}.js`), /@salesforce\/label\/c\.(\w+)/g)
+        );
+        const defined = all(read('records/main/default/labels/CustomLabels.labels-meta.xml'), /<fullName>(\w+)/g);
+        expect(used.filter((name) => !defined.includes(name))).toEqual([]);
+        expect(defined.filter((name) => name.startsWith('Kilim_Import') && !used.includes(name))).toEqual([]);
+    });
+
     it('names a permission set and source folders that exist, with what Turkish needs first', () => {
         expect(fs.existsSync(path.join(root, 'records/main/default/permissionsets/Kilim_Related_List.permissionset-meta.xml'))).toBe(true);
         expect(recipe()).toContain('--name Kilim_Related_List');
