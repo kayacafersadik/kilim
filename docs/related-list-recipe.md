@@ -68,6 +68,7 @@ Where the list offers **Add row** it also offers **Paste or import**. It opens a
 - With an email column listed, a row whose address a child of the record already has (shown or not), or an earlier pasted row has, is marked a duplicate: **Skip this row** removes it, **Add anyway** accepts it. Only records the user can read are compared, on the first listed email column. Without a listed email column there is no duplicate warning.
 - One thread per imported row shows ready, needs a fix or duplicate, and moves to its row.
 - **Save** writes the ready rows only; the others stay in the list. **Cancel**, or leaving the record, discards them.
+- A file of at most 2 MB; a larger one is not read, and the message says the limit.
 - At most 200 rows. More than that, or more than 200 unsaved changes in all, adds nothing and says so. So does a text without headings and a row, without a matching heading, or that is not readable text (save a CSV file as UTF-8). A row with more values than there are headings adds nothing either, and the message says which row; a text whose heading line has no tab, comma or semicolon is one column, and its values are kept whole.
 - Excel (`.xlsx`) files are not read, and no record type can be chosen.
 

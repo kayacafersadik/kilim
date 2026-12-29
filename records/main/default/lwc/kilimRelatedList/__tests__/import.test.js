@@ -29,6 +29,7 @@ jest.mock('@salesforce/i18n/locale', () => ({ default: 'en-US' }), { virtual: tr
 jest.mock('@salesforce/label/c.Kilim_ImportTooMany', () => ({ default: 'No more than {0} rows.' }), { virtual: true });
 jest.mock('@salesforce/label/c.Kilim_ImportExtraValues', () => ({ default: 'Row {0} has too many values.' }), { virtual: true });
 jest.mock('@salesforce/label/c.Kilim_ImportColumn', () => ({ default: 'Column {0}' }), { virtual: true });
+jest.mock('@salesforce/label/c.Kilim_ImportTooBig', () => ({ default: 'The file is over {0} MB.' }), { virtual: true });
 jest.mock('@salesforce/label/c.Kilim_ImportUse', () => ({ default: 'Use {0}' }), { virtual: true });
 jest.mock('@salesforce/label/c.Kilim_ImportBadCheckbox', () => ({ default: 'Not yes or no: {0}' }), { virtual: true });
 jest.mock('@salesforce/label/c.Kilim_ImportReady', () => ({ default: '{0} ready' }), { virtual: true });
@@ -213,6 +214,14 @@ describe('c-kilim-related-list: paste or import', () => {
         await open(element);
         await drop(element, [new File([TWO], 'people.xlsx')]);
         expect(problem(element)).toBe('c.Kilim_ImportUnreadable');
+        expect(newRows(element)).toHaveLength(0);
+    });
+
+    it('says the size limit for a file over it, without reading it', async () => {
+        const element = await loaded();
+        await open(element);
+        await drop(element, [new File(['Last Name\n' + 'x'.repeat(2000000)], 'people.csv')]);
+        expect(problem(element)).toBe('The file is over 2 MB.');
         expect(newRows(element)).toHaveLength(0);
     });
 

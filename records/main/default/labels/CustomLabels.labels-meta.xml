@@ -616,4 +616,11 @@
         <shortDescription>Kilim ImportLeaveUnchecked</shortDescription>
         <value>Leave unchecked</value>
     </labels>
+    <labels>
+        <fullName>Kilim_ImportTooBig</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ImportTooBig</shortDescription>
+        <value>Nothing was added: the file is larger than {0} MB.</value>
+    </labels>
 </CustomLabels>

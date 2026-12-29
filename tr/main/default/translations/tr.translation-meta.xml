@@ -581,6 +581,10 @@
         <name>Kilim_ImportColumn</name>
     </customLabels>
     <customLabels>
+        <label>Hiçbir satır eklenmedi: dosya {0} MB sınırından büyük.</label>
+        <name>Kilim_ImportTooBig</name>
+    </customLabels>
+    <customLabels>
         <label>İşaretsiz bırak</label>
         <name>Kilim_ImportLeaveUnchecked</name>
     </customLabels>

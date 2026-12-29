@@ -38,6 +38,12 @@ describe('related list agent recipe', () => {
         );
     });
 
+    it('states the file size the component refuses', () => {
+        const component = read('records/main/default/lwc/kilimRelatedList/kilimRelatedList.js');
+        const [, bytes] = component.match(/MOST_BYTES = (\d+)/);
+        expect(recipe().split('## Paste or import')[1].split('\n## ')[0]).toContain(`${bytes / 1000000} MB`);
+    });
+
     it('has a label for every text of the component, and no spare import label', () => {
         const used = ['kilimRelatedList', 'kilimDataList'].flatMap((name) =>
             all(read(`records/main/default/lwc/${name}/${name}.js`), /@salesforce\/label\/c\.(\w+)/g)

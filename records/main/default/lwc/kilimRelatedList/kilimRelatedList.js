@@ -37,6 +37,7 @@ import labelImportNoMatch from '@salesforce/label/c.Kilim_ImportNoMatch';
 import labelImportUnreadable from '@salesforce/label/c.Kilim_ImportUnreadable';
 import labelImportExtraValues from '@salesforce/label/c.Kilim_ImportExtraValues';
 import labelImportColumn from '@salesforce/label/c.Kilim_ImportColumn';
+import labelImportTooBig from '@salesforce/label/c.Kilim_ImportTooBig';
 import labelImportLeaveUnchecked from '@salesforce/label/c.Kilim_ImportLeaveUnchecked';
 import labelImportBadEmail from '@salesforce/label/c.Kilim_ImportBadEmail';
 import labelImportBadNumber from '@salesforce/label/c.Kilim_ImportBadNumber';
@@ -704,7 +705,11 @@ export default class KilimRelatedList extends LightningElement {
     async importFile(file) {
         const area = this.importing;
         let text;
-        if (TEXT_FILE.test(file.name) && file.size <= MOST_BYTES) {
+        if (TEXT_FILE.test(file.name) && file.size > MOST_BYTES) {
+            this.importing = { problem: fill(labelImportTooBig, MOST_BYTES / 1000000) };
+            return;
+        }
+        if (TEXT_FILE.test(file.name)) {
             try {
                 text = await readFile(file);
             } catch {
