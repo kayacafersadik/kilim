@@ -42,9 +42,26 @@
                 </div>
                 <div lwc:if={dirty} class="kilim-acts">
                     <lightning-button label={labels.cancel} disabled={busy} onclick={discard}></lightning-button>
-                    <lightning-button variant="brand" label={labels.save} disabled={busy} onclick={handleSave}></lightning-button>
+                    <lightning-button variant="brand" label={labels.save} disabled={saveDisabled} onclick={handleSave}></lightning-button>
                 </div>
             </div>
+            <div lwc:if={loom} class="kilim-loom">
+                <p class="kilim-loom-count" role="status">{loom.count}</p>
+                <div class="kilim-threads">
+                    <template for:each={loom.threads} for:item="thread">
+                        <button
+                            key={thread.key}
+                            type="button"
+                            class={thread.className}
+                            title={thread.label}
+                            aria-label={thread.label}
+                            data-key={thread.key}
+                            onclick={handleThread}
+                        ></button>
+                    </template>
+                </div>
+            </div>
+            <p lwc:if={unused} class="kilim-notice kilim-unused">{unused}</p>
             <div class="kilim-body">
                 <c-kilim-data-list
                     columns={columns}
@@ -56,6 +73,7 @@
                     oncellchange={handleCellChange}
                     onrowaction={handleRowAction}
                     oncelledit={handleCellEdit}
+                    onsourcechange={handleSourceChange}
                 ></c-kilim-data-list>
                 <lightning-spinner lwc:if={busy} alternative-text={labels.saving} size="small"></lightning-spinner>
             </div>

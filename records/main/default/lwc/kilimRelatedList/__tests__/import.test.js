@@ -23,6 +23,13 @@ jest.mock(
 );
 jest.mock('@salesforce/i18n/locale', () => ({ default: 'en-US' }), { virtual: true });
 jest.mock('@salesforce/label/c.Kilim_ImportTooMany', () => ({ default: 'No more than {0} rows.' }), { virtual: true });
+jest.mock('@salesforce/label/c.Kilim_ImportUse', () => ({ default: 'Use {0}' }), { virtual: true });
+jest.mock('@salesforce/label/c.Kilim_ImportBadCheckbox', () => ({ default: 'Not yes or no: {0}' }), { virtual: true });
+jest.mock('@salesforce/label/c.Kilim_ImportReady', () => ({ default: '{0} ready' }), { virtual: true });
+jest.mock('@salesforce/label/c.Kilim_ImportToFix', () => ({ default: '{0} to fix' }), { virtual: true });
+jest.mock('@salesforce/label/c.Kilim_ImportThread', () => ({ default: 'Row {0}: {1}' }), { virtual: true });
+jest.mock('@salesforce/label/c.Kilim_ImportUnused', () => ({ default: 'Not imported: {0}' }), { virtual: true });
+jest.mock('@salesforce/label/c.Kilim_ImportSourceFor', () => ({ default: 'Pasted column for {0}' }), { virtual: true });
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 const settle = async () => {
@@ -63,6 +70,8 @@ const find = (element, selector) => element.shadowRoot.querySelector(selector);
 const findAll = (element, selector) => [...element.shadowRoot.querySelectorAll(selector)];
 const table = (element) => find(element, 'c-kilim-data-list');
 const button = (element, label) => findAll(element, 'lightning-button').find((node) => node.label === label);
+const trail = (element) =>
+    findAll(element, '.kilim-seg').map((seg) => `${seg.querySelector('b').textContent} ${seg.querySelector('span').textContent}`);
 const newRows = (element) => table(element).rows.filter((row) => String(row.id).startsWith('new-'));
 const problem = (element) => find(element, '.kilim-import [role="alert"]')?.textContent;
 const area = (element) => find(element, '.kilim-import');
@@ -229,5 +238,175 @@ describe('c-kilim-related-list: paste or import', () => {
         await settle();
         expect(table(element).rows).toEqual([]);
         expect(area(element)).toBeNull();
+    });
+});
+
+const WIDE = [
+    ...COLUMNS,
+    { key: 'Birthdate', label: 'Birthdate', type: 'date', editable: true, createable: true },
+    { key: 'Score__c', label: 'Score', type: 'number', editable: true, createable: true },
+    { key: 'Active__c', label: 'Active', type: 'checkbox', editable: true, createable: true },
+    { key: 'ReportsToId', label: 'Reports To', type: 'reference', editable: true, createable: true },
+    { key: 'Stamp', label: 'Stamp', type: 'datetime', createable: false }
+];
+const wide = () => loaded(listing({ columns: WIDE, requiredColumns: [{ key: 'Code__c', label: 'Code', type: 'text', createable: true, required: true }] }));
+const marksOf = (element, index) => table(element).marks[newRows(element)[index].id];
+const threads = (element) => findAll(element, 'button.kilim-thread');
+const summary = (element) => find(element, '.kilim-loom-count')?.textContent;
+const act = async (element, name, detail) => {
+    table(element).dispatchEvent(new CustomEvent(name, { detail }));
+    await flush();
+};
+const change = (element, index, field, value) =>
+    act(element, 'cellchange', { key: newRows(element)[index].id, field, value, row: {} });
+const save = async (element) => {
+    button(element, 'c.Kilim_ListSave').click();
+    await settle();
+};
+const MIXED =
+    'Last Name\tEmail\tBirthdate\tScore\tActive\tCode\tNote\n' +
+    'Kara\tmert.kara@example.com\t3/5/2026\t1,200\tyes\tA\tfair\n' +
+    '\tkaan.demir(at)example.com\tsoon\tten\tmaybe\t\tcall';
+
+describe('c-kilim-related-list: rows in review', () => {
+    beforeEach(() => saveRows.mockImplementation(({ changesJson }) =>
+        Promise.resolve(JSON.parse(changesJson).map(({ key, id }) => ({ key, id: id || `id-${key}`, success: true })))
+    ));
+    afterEach(() => {
+        document.body.innerHTML = '';
+        jest.clearAllMocks();
+    });
+
+    it('marks each value it cannot read, and each required one that is missing, in its cell', async () => {
+        const element = await wide();
+        await paste(element, MIXED);
+        expect(marksOf(element, 0).issues).toEqual({});
+        expect(marksOf(element, 1).issues).toEqual({
+            LastName: { message: 'c.Kilim_ImportRequired' },
+            Email: { message: 'c.Kilim_ImportBadEmail', asTyped: false, actions: [{ name: 'use', label: 'Use kaan.demir@example.com' }] },
+            Birthdate: { message: 'c.Kilim_ImportBadDate', asTyped: true },
+            Score__c: { message: 'c.Kilim_ImportBadNumber', asTyped: true },
+            Active__c: { message: 'Not yes or no: maybe', asTyped: false },
+            Code__c: { message: 'c.Kilim_ImportRequired' }
+        });
+        expect(newRows(element)[0]).toMatchObject({ Birthdate: '2026-03-05', Score__c: '1200', Active__c: true });
+        expect(newRows(element)[1]).toMatchObject({ Birthdate: 'soon', Score__c: 'ten' });
+    });
+
+    it('does not mark a row that was added by hand', async () => {
+        const element = await wide();
+        button(element, 'c.Kilim_ListAdd').click();
+        await flush();
+        expect(marksOf(element, 0).issues).toBeUndefined();
+        expect(find(element, '.kilim-loom')).toBeNull();
+    });
+
+    it('takes the fix made in the cell, read the way the paste was', async () => {
+        const element = await wide();
+        await paste(element, MIXED);
+        await change(element, 1, 'LastName', 'Demir');
+        await change(element, 1, 'Code__c', 'B');
+        await change(element, 1, 'Birthdate', '12/31/2026');
+        await change(element, 1, 'Score__c', '7.5');
+        await change(element, 1, 'Active__c', false);
+        expect(Object.keys(marksOf(element, 1).issues)).toEqual(['Email']);
+        expect(newRows(element)[1]).toMatchObject({ Birthdate: '2026-12-31', Score__c: '7.5', Active__c: false });
+        await change(element, 1, 'Email', 'still wrong');
+        expect(marksOf(element, 1).issues.Email.message).toBe('c.Kilim_ImportBadEmail');
+        await change(element, 1, 'Email', null);
+        expect(marksOf(element, 1).issues).toEqual({});
+    });
+
+    it('takes the offered address in one press', async () => {
+        const element = await wide();
+        await paste(element, MIXED);
+        await act(element, 'rowaction', { key: newRows(element)[1].id, name: 'use', field: 'Email' });
+        expect(newRows(element)[1].Email).toBe('kaan.demir@example.com');
+        expect(marksOf(element, 1).issues.Email).toBeUndefined();
+    });
+
+    it('shows one thread for each pasted row, which moves to its row', async () => {
+        const element = await wide();
+        await paste(element, MIXED);
+        expect(summary(element)).toContain('1 ready');
+        expect(summary(element)).toContain('1 to fix');
+        expect(threads(element).map((node) => node.getAttribute('aria-label'))).toEqual([
+            'Row 1: c.Kilim_ImportStateReady',
+            'Row 2: c.Kilim_ImportStateFix'
+        ]);
+        expect(threads(element)[1].classList).toContain('kilim-thread-fix');
+        const focused = jest.fn();
+        table(element).focusRow = focused;
+        threads(element)[1].click();
+        expect(focused).toHaveBeenCalledWith(newRows(element)[1].id);
+    });
+
+    it('names the pasted columns that go nowhere', async () => {
+        const element = await wide();
+        await paste(element, MIXED);
+        expect(find(element, '.kilim-unused').textContent).toBe('Not imported: Note');
+    });
+
+    it('offers in each heading the pasted columns, only where a new row can take one', async () => {
+        const element = await wide();
+        expect(table(element).columns.some((column) => column.source)).toBe(false);
+        await paste(element, 'Last Name\tNote\nKara\tfair');
+        const sources = Object.fromEntries(table(element).columns.map((column) => [column.key, column.source]));
+        expect(sources.LastName).toEqual({
+            label: 'Pasted column for Last Name',
+            value: 'Last Name',
+            options: [
+                { label: 'c.Kilim_ImportSkipColumn', value: '' },
+                { label: 'Last Name', value: 'Last Name' },
+                { label: 'Note', value: 'Note' }
+            ]
+        });
+        expect(sources.Email.value).toBe('');
+        expect(sources.ReportsToId).toBeUndefined();
+        expect(sources.Stamp).toBeUndefined();
+    });
+
+    it('feeds a column from another pasted column, and excludes one', async () => {
+        const element = await wide();
+        await paste(element, 'Last Name\tNote\nKara\tk(at)x.com');
+        await act(element, 'sourcechange', { key: 'Email', value: 'Note' });
+        expect(newRows(element)[0].Email).toBe('k(at)x.com');
+        expect(marksOf(element, 0).issues.Email.actions[0].label).toBe('Use k@x.com');
+        // One pasted column feeds one field: moving it leaves the old one empty.
+        await act(element, 'sourcechange', { key: 'LastName', value: 'Note' });
+        expect(newRows(element)[0].Email).toBeUndefined();
+        expect(newRows(element)[0].LastName).toBe('k(at)x.com');
+        expect(marksOf(element, 0).issues.Email).toBeUndefined();
+        await act(element, 'sourcechange', { key: 'LastName', value: '' });
+        expect(newRows(element)[0].LastName).toBeUndefined();
+        expect(marksOf(element, 0).issues.LastName.message).toBe('c.Kilim_ImportRequired');
+        expect(find(element, '.kilim-unused').textContent).toBe('Not imported: Last Name, Note');
+    });
+
+    it('saves the ready rows only, and keeps the others with their reason', async () => {
+        const element = await wide();
+        await paste(element, MIXED);
+        expect(trail(element)).toEqual(['1 c.Kilim_ListAddedCount']);
+        await save(element);
+        const sent = JSON.parse(saveRows.mock.calls[0][0].changesJson);
+        expect(sent.map((entry) => entry.values.LastName)).toEqual(['Kara']);
+        expect(newRows(element)).toHaveLength(1);
+        expect(marksOf(element, 0).issues.LastName).toBeDefined();
+        expect(button(element, 'c.Kilim_ListCancel')).toBeDefined();
+        expect(button(element, 'c.Kilim_ListSave').disabled).toBe(true);
+        await save(element);
+        expect(saveRows).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps a row the org refuses, with its message, as one to fix', async () => {
+        saveRows.mockImplementation(({ changesJson }) =>
+            Promise.resolve(JSON.parse(changesJson).map(({ key }) => ({ key, success: false, message: 'Refused by a rule' })))
+        );
+        const element = await wide();
+        await paste(element, TWO + '\n');
+        await change(element, 0, 'Code__c', 'A');
+        await save(element);
+        expect(marksOf(element, 0).message).toBe('Refused by a rule');
+        expect(threads(element)[0].classList).toContain('kilim-thread-fix');
     });
 });

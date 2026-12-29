@@ -82,6 +82,52 @@ p {
     justify-content: space-between;
     gap: var(--kilim-space-2);
 }
+/* The weave: one thread for each pasted row, coloured by what it still needs. */
+.kilim-loom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--kilim-space-3);
+    padding: var(--kilim-space-2) var(--kilim-space-3);
+    background: var(--kilim-sunk);
+    border: 1px solid var(--kilim-border);
+    border-radius: var(--kilim-radius-panel);
+}
+.kilim-loom-count {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+.kilim-threads {
+    display: flex;
+    flex: 1 1 16rem;
+    flex-wrap: wrap;
+    gap: 2px;
+}
+.kilim-thread {
+    flex: 1 1 0.5rem;
+    min-width: 0.5rem;
+    max-width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--kilim-radius);
+    background-color: var(--kilim-green-strong);
+    background-image: repeating-linear-gradient(135deg, transparent 0 7px, rgb(255 255 255 / 0.55) 7px 10px);
+    cursor: pointer;
+}
+/* Shorter as well as another colour: the state does not rest on colour alone. */
+.kilim-thread-fix {
+    height: 1.5rem;
+    background-color: var(--kilim-madder-strong);
+}
+.kilim-thread-duplicate {
+    height: 1.75rem;
+    background-color: var(--kilim-saffron-strong);
+}
+.kilim-thread:focus-visible {
+    outline: 2px solid var(--kilim-focus);
+    outline-offset: 1px;
+}
 /* The record search stands outside the table, so its list is not clipped by the table's frame. */
 .kilim-panel {
     display: flex;

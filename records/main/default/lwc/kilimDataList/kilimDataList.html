@@ -13,6 +13,18 @@
                     </th>
                     <template for:each={headers} for:item="header">
                         <th key={header.key} role="columnheader" aria-sort={header.ariaSort} class={header.headerClass}>
+                            <select
+                                lwc:if={header.source}
+                                class="kilim-source"
+                                aria-label={header.source.label}
+                                data-key={header.key}
+                                data-value={header.source.value}
+                                onchange={handleSource}
+                            >
+                                <template for:each={header.source.options} for:item="option">
+                                    <option key={option.value} value={option.value} selected={option.selected}>{option.label}</option>
+                                </template>
+                            </select>
                             <button type="button" class="kilim-sort" data-key={header.key} onclick={handleSort}>
                                 <span>{header.label}</span>
                                 <span class="kilim-mark" aria-hidden="true">{header.mark}</span>
@@ -145,6 +157,21 @@
                                     data-name="revert"
                                     onclick={handleAction}
                                 ><s>{cell.wasText}</s></button>
+                                <div lwc:if={cell.issue} class="kilim-issue">
+                                    <span>{cell.issue.message}</span>
+                                    <template for:each={cell.issue.actions} for:item="action">
+                                        <button
+                                            key={action.name}
+                                            type="button"
+                                            class="kilim-fix"
+                                            aria-label={action.pickName}
+                                            data-key={row.key}
+                                            data-field={cell.key}
+                                            data-name={action.name}
+                                            onclick={handleAction}
+                                        >{action.label}</button>
+                                    </template>
+                                </div>
                             </td>
                         </template>
                         <td lwc:if={hasActions} role="cell" class="kilim-actions" onclick={stop}>
@@ -165,7 +192,8 @@
                         <td role="cell" colspan={columnCount}>
                             <div class="kilim-extras">
                                 <template for:each={row.extras} for:item="cell">
-                                    <label key={cell.key} class="kilim-field">
+                                    <div key={cell.key} class="kilim-extra-field">
+                                    <label class="kilim-field">
                                         <span>{cell.label}</span>
                                         <input
                                             lwc:if={cell.isInput}
@@ -215,6 +243,22 @@
                                             onclick={handleSearch}
                                         >{cell.searchText}</button>
                                     </label>
+                                    <div lwc:if={cell.issue} class="kilim-issue">
+                                        <span>{cell.issue.message}</span>
+                                        <template for:each={cell.issue.actions} for:item="action">
+                                            <button
+                                                key={action.name}
+                                                type="button"
+                                                class="kilim-fix"
+                                                aria-label={action.pickName}
+                                                data-key={row.key}
+                                                data-field={cell.key}
+                                                data-name={action.name}
+                                                onclick={handleAction}
+                                            >{action.label}</button>
+                                        </template>
+                                    </div>
+                                    </div>
                                 </template>
                             </div>
                         </td>
