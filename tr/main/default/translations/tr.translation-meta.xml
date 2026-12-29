@@ -696,4 +696,32 @@
         <label>Daha az göster</label>
         <name>Kilim_BannerLess</name>
     </customLabels>
+    <customLabels>
+        <label>Sırala</label>
+        <name>Kilim_SortBy</name>
+    </customLabels>
+    <customLabels>
+        <label>Sıralama yönünü değiştir</label>
+        <name>Kilim_SortDirection</name>
+    </customLabels>
+    <customLabels>
+        <label>Değişti</label>
+        <name>Kilim_Changed</name>
+    </customLabels>
+    <customLabels>
+        <label>Yeni</label>
+        <name>Kilim_New</name>
+    </customLabels>
+    <customLabels>
+        <label>Yeni kayıt</label>
+        <name>Kilim_NewRecord</name>
+    </customLabels>
+    <customLabels>
+        <label>{0} düzeltme gerekli</label>
+        <name>Kilim_ToFix</name>
+    </customLabels>
+    <customLabels>
+        <label>Kaydedilmedi</label>
+        <name>Kilim_RecordNotSaved</name>
+    </customLabels>
 </Translations>

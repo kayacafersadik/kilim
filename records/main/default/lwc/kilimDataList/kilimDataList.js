@@ -11,6 +11,13 @@ import labelUndoCell from '@salesforce/label/c.Kilim_UndoCell';
 import labelRowActions from '@salesforce/label/c.Kilim_RowActions';
 import labelChecked from '@salesforce/label/c.Kilim_Checked';
 import labelUnchecked from '@salesforce/label/c.Kilim_Unchecked';
+import labelSortBy from '@salesforce/label/c.Kilim_SortBy';
+import labelSortDirection from '@salesforce/label/c.Kilim_SortDirection';
+import labelChanged from '@salesforce/label/c.Kilim_Changed';
+import labelNew from '@salesforce/label/c.Kilim_New';
+import labelNewRecord from '@salesforce/label/c.Kilim_NewRecord';
+import labelToFix from '@salesforce/label/c.Kilim_ToFix';
+import labelRecordNotSaved from '@salesforce/label/c.Kilim_RecordNotSaved';
 
 const isBlank = (value) => value === undefined || value === null || value === '';
 
@@ -47,7 +54,8 @@ function format(value, type) {
 }
 
 /**
- * A dense, sortable table. On a narrow screen each row becomes a block.
+ * A dense, sortable table. Where its own width is narrow, each row becomes a card: the first column is its title,
+ * with the state of a marked row beside it, and a choice takes the place of the sort buttons in the headings.
  * A badge column with "fill" colours the whole cell; with "options" too it is a picker that fires a cancelable
  * "cellchange" { key, field, value, row }. The rows are not changed here: pass new "rows".
  * A column with "editable" (not a badge) has a control in each cell that fires the same "cellchange"; an empty control
@@ -76,7 +84,13 @@ function format(value, type) {
  * A caller that passes "selected-keys" back must pass "keptKeys", or the hidden ones are forgotten.
  */
 export default class KilimDataList extends LightningElement {
-    labels = { selectAll: labelSelectAll, rowActions: labelRowActions };
+    labels = {
+        selectAll: labelSelectAll,
+        rowActions: labelRowActions,
+        sortBy: labelSortBy,
+        sortDirection: labelSortDirection,
+        newRecord: labelNewRecord
+    };
 
     /**
      * [{ key, label, type: text|number|date|datetime|checkbox|picklist|badge, variants: { value: badgeVariant }, bar, fill,
@@ -242,12 +256,51 @@ export default class KilimDataList extends LightningElement {
                     ...column.source,
                     options: column.source.options.map((option) => ({ ...option, selected: option.value === column.source.value }))
                 },
+                hasSource: column.source ? 'true' : null,
                 headerClass: column.type === 'number' ? 'kilim-number' : '',
                 ariaSort: sorted ? (ascending ? 'ascending' : 'descending') : 'none',
                 mark: sorted ? (ascending ? '▲' : '▼') : ''
             };
         });
     }
+    /** The sort choice of the card layout, which hides the headings. */
+    get sorter() {
+        if (this._rows.length < 2) {
+            return undefined;
+        }
+        const value = this.sortKey === undefined ? '' : String(this.sortKey);
+        const options = [{ key: '', label: '—' }, ...(this.columns || [])].map((column) => ({
+            value: String(column.key),
+            label: column.label,
+            selected: String(column.key) === value
+        }));
+        return { value, options, unsorted: value === '', mark: this.sortDirection === 'asc' ? '▲' : '▼' };
+    }
+    handleSorter(event) {
+        event.stopPropagation();
+        const { value } = event.target;
+        this.sortKey = this.columns.find((column) => String(column.key) === value)?.key;
+        this.sortDirection = 'asc';
+    }
+    handleDirection() {
+        this.sortDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
+    }
+
+    /** What a card says beside its title about what is not saved. */
+    chipOf(mark) {
+        const toFix = Object.keys(mark.issues || {}).length;
+        if (toFix) {
+            return { label: labelToFix.replace('{0}', () => toFix), className: 'kilim-chip kilim-tone-madder' };
+        }
+        if (mark.message) {
+            return { label: labelRecordNotSaved, className: 'kilim-chip kilim-tone-madder' };
+        }
+        if (mark.state === 'added') {
+            return { label: labelNew, className: 'kilim-chip kilim-tone-green' };
+        }
+        return mark.state === 'changed' ? { label: labelChanged, className: 'kilim-chip kilim-tone-saffron' } : undefined;
+    }
+
     /** New rows stay on top, in the order they came. */
     get sortedRows() {
         const isAdded = (item) => this.marks?.[item.key]?.state === 'added';
@@ -313,11 +366,21 @@ export default class KilimDataList extends LightningElement {
                     searchName: control.isSearch ? this.editName(column, name, this.textOf(column, row[column.key])) : null
                 };
             });
+            const chip = this.chipOf(mark);
+            // The first cell titles the card; a new record has a line of its own for that, as its first cell is a field.
             return {
                 key,
                 selected,
+                chip,
+                added,
                 selectName: labelSelectRow.replace('{0}', () => name),
-                rowClass: [selected && 'kilim-selected', mark.state && `kilim-${mark.state}`].filter(Boolean).join(' '),
+                rowClass: [
+                    selected && 'kilim-selected',
+                    mark.state && `kilim-${mark.state}`,
+                    (extras.length || mark.message) && 'kilim-joined'
+                ]
+                    .filter(Boolean)
+                    .join(' '),
                 actions: (mark.actions || []).map((action) => ({ ...action, pickName: `${action.label}, ${name}` })),
                 message: mark.message,
                 messageKey: `${key}-message`,
@@ -376,7 +439,9 @@ export default class KilimDataList extends LightningElement {
                         isTextButton: isButton && !isBadge,
                         variant: column.variants?.[row[column.key]],
                         barStyle: hasControl ? null : barOf(column, row[column.key]),
+                        titleChip: index === 0 && !added ? chip : undefined,
                         cellClass: [
+                            index === 0 && !added && 'kilim-title',
                             column.type === 'number' ? 'kilim-number' : isFill ? 'kilim-fill' : '',
                             hasWas && 'kilim-dirty',
                             tone && `kilim-toned kilim-tone-${toneOf(tone)}`,

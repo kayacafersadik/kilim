@@ -6,6 +6,13 @@ jest.mock('@salesforce/label/c.Kilim_SelectRow', () => ({ default: 'Select {0}' 
 jest.mock('@salesforce/label/c.Kilim_EditCell', () => ({ default: 'Edit {0}: {1}' }), { virtual: true });
 jest.mock('@salesforce/label/c.Kilim_UndoCell', () => ({ default: 'Undo {0}, was {1}' }), { virtual: true });
 jest.mock('@salesforce/label/c.Kilim_RowActions', () => ({ default: 'Row actions' }), { virtual: true });
+jest.mock('@salesforce/label/c.Kilim_SortBy', () => ({ default: 'Sort by' }), { virtual: true });
+jest.mock('@salesforce/label/c.Kilim_SortDirection', () => ({ default: 'Change sort direction' }), { virtual: true });
+jest.mock('@salesforce/label/c.Kilim_Changed', () => ({ default: 'Changed' }), { virtual: true });
+jest.mock('@salesforce/label/c.Kilim_New', () => ({ default: 'New' }), { virtual: true });
+jest.mock('@salesforce/label/c.Kilim_NewRecord', () => ({ default: 'New record' }), { virtual: true });
+jest.mock('@salesforce/label/c.Kilim_ToFix', () => ({ default: '{0} to fix' }), { virtual: true });
+jest.mock('@salesforce/label/c.Kilim_RecordNotSaved', () => ({ default: 'Not saved' }), { virtual: true });
 
 const COLUMNS = [
     { key: 'name', label: 'Name' },
@@ -213,7 +220,7 @@ describe('c-kilim-data-list', () => {
         const opened = jest.fn();
         element.addEventListener('cellchange', (event) => changes.push(event.detail));
         element.addEventListener('rowclick', opened);
-        const select = findAll(element, 'select')[1];
+        const select = findAll(element, 'tbody select')[1];
         expect(select.value).toBe('Open');
         select.click();
         select.value = 'Paid';
@@ -225,7 +232,7 @@ describe('c-kilim-data-list', () => {
     it('puts the choice back when the change is refused', () => {
         const element = mount({ columns: [COLUMNS[0], STATE] });
         element.addEventListener('cellchange', (event) => event.preventDefault());
-        const select = findAll(element, 'select')[1];
+        const select = findAll(element, 'tbody select')[1];
         select.value = 'Paid';
         select.dispatchEvent(new CustomEvent('change'));
         expect(select.value).toBe('Open');
@@ -759,5 +766,67 @@ describe('c-kilim-data-list: imported values', () => {
         element.focusRow('new-2');
         expect(row.scrollIntoView).toHaveBeenCalledWith({ block: 'center' });
         expect(element.shadowRoot.activeElement).toBe(row.querySelector('input'));
+    });
+});
+
+describe('c-kilim-data-list cards', () => {
+    afterEach(() => {
+        document.body.innerHTML = '';
+    });
+    const rowOf = (element, key) => find(element, `tbody tr[data-key="${key}"]`);
+    const chip = (element, key) => rowOf(element, key).querySelector('.kilim-chip')?.textContent;
+
+    it('sorts from the choice and its direction button, for where the headings are not shown', async () => {
+        const element = mount();
+        const choice = find(element, 'select.kilim-sorter-key');
+        expect([...choice.options].map((option) => option.textContent)).toEqual(['—', 'Name', 'Amount', 'Due', 'Status']);
+        expect(find(element, 'button.kilim-sorter-way').disabled).toBe(true);
+        choice.value = 'amount';
+        choice.dispatchEvent(new CustomEvent('change'));
+        await Promise.resolve();
+        expect(order(element)).toEqual(['1', '2', '3']);
+        find(element, 'button.kilim-sorter-way').click();
+        await Promise.resolve();
+        expect(order(element)).toEqual(['2', '1', '3']);
+        expect(choice.value).toBe('amount');
+    });
+
+    it('has no sort choice for a single row', () => {
+        expect(find(mount({ rows: [ROWS[0]] }), 'select.kilim-sorter-key')).toBeNull();
+    });
+
+    it('says the state of a record beside its title', () => {
+        const element = mount({
+            marks: {
+                1: { state: 'changed' },
+                2: { state: 'deleted', actions: [{ name: 'undo', label: 'Undo' }] }
+            }
+        });
+        expect(chip(element, 1)).toBe('Changed');
+        expect(rowOf(element, 1).querySelector('td .kilim-chip').closest('td').classList).toContain('kilim-title');
+        expect(chip(element, 2)).toBeUndefined();
+        expect(chip(element, 3)).toBeUndefined();
+    });
+
+    it('counts what is to fix, before saying a record was not saved', () => {
+        const element = mount({
+            marks: {
+                1: { state: 'changed', message: 'Refused', issues: { name: { message: 'Bad' }, amount: { message: 'Bad' } } },
+                2: { state: 'changed', message: 'Refused' }
+            }
+        });
+        expect(chip(element, 1)).toBe('2 to fix');
+        expect(chip(element, 2)).toBe('Not saved');
+        expect(rowOf(element, 2).classList).toContain('kilim-joined');
+        expect(rowOf(element, 3).classList).not.toContain('kilim-joined');
+    });
+
+    it('heads a new record with its own line, holding the state and its actions', () => {
+        const element = mount({ marks: { 3: { state: 'added', actions: [{ name: 'undo', label: 'Undo' }] } } });
+        const head = rowOf(element, 3).querySelector('td.kilim-actions');
+        expect(head.querySelector('.kilim-new-title').textContent).toBe('New record');
+        expect(head.querySelector('.kilim-chip').textContent).toBe('New');
+        expect(rowOf(element, 3).querySelector('td.kilim-title')).toBeNull();
+        expect(rowOf(element, 1).querySelector('td.kilim-actions .kilim-new-title')).toBeNull();
     });
 });

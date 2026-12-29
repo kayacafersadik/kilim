@@ -1,7 +1,10 @@
 @import 'c/kilimTokens';
 
+/* The layout follows the width the list is given, not the screen's: it may stand in a narrow region of a wide page. */
 :host {
     display: block;
+    width: 100%;
+    container-type: inline-size;
 }
 .kilim-frame {
     overflow-x: auto;
@@ -180,11 +183,15 @@ button {
 button:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
-select.kilim-input:focus-visible {
+select.kilim-input:focus-visible,
+.kilim-sorter select:focus-visible {
     outline: 2px solid var(--kilim-focus);
     outline-offset: 1px;
 }
-.kilim-cell-label {
+.kilim-cell-label,
+.kilim-sorter,
+.kilim-chip,
+.kilim-new-title {
     display: none;
 }
 
@@ -300,8 +307,42 @@ tr.kilim-message td {
     text-decoration: underline;
 }
 
-/* Narrow: the headers become a row of sort buttons and each record a block of named values. */
-@media (max-width: 40rem) {
+/* Narrow: each record a card, its first column the title, and a choice to sort by. */
+@container (max-width: 40rem) {
+    .kilim-frame {
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+    }
+    .kilim-frame.kilim-striped {
+        border-left: 6px solid var(--kilim-tone-strong);
+        padding-left: var(--kilim-space-2);
+    }
+    .kilim-sorter {
+        display: flex;
+        align-items: center;
+        gap: var(--kilim-space-2);
+        margin-bottom: var(--kilim-space-2);
+        color: var(--kilim-text-weak);
+        font-size: var(--kilim-font-small);
+    }
+    .kilim-sorter select,
+    .kilim-sorter-way {
+        min-height: 1.75rem;
+        padding: 0 var(--kilim-space-2);
+        background: var(--kilim-surface);
+        color: var(--kilim-text);
+        border: 1px solid var(--kilim-border);
+        border-radius: var(--kilim-radius);
+        font: inherit;
+    }
+    .kilim-sorter select {
+        margin-left: var(--kilim-space-1);
+    }
+    .kilim-sorter-way:disabled {
+        opacity: 0.45;
+        cursor: default;
+    }
     table,
     thead,
     tbody,
@@ -314,82 +355,210 @@ tr.kilim-message td {
         flex-wrap: wrap;
         align-items: center;
         column-gap: var(--kilim-space-3);
-        padding: var(--kilim-space-1) var(--kilim-space-2);
+        padding: 0 var(--kilim-space-2);
     }
-    th,
-    td {
-        display: block;
-    }
+    /* The choice above sorts; a heading stays only for what else it holds. */
     th {
-        padding: 0;
+        display: none;
+        padding: 0 0 var(--kilim-space-2);
         text-align: left;
         white-space: nowrap;
     }
-    th.kilim-pick {
+    th.kilim-pick,
+    th[data-source] {
+        display: block;
         width: auto;
-    }
-    .kilim-mark:empty {
-        display: none;
     }
     tbody tr {
-        position: relative;
-        display: block;
-        padding: var(--kilim-space-1) 0;
-    }
-    tbody td {
         display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: var(--kilim-space-3);
-        min-width: 0;
-        text-align: right;
-        overflow-wrap: anywhere;
-    }
-    /* The checkbox stands beside its record, not on a line of its own. */
-    tbody td.kilim-pick {
-        position: absolute;
-        top: var(--kilim-space-1);
-        left: var(--kilim-space-1);
-        width: auto;
-        padding: var(--kilim-space-1) 0;
-    }
-    tbody td.kilim-pick ~ td {
-        padding-left: 2.5rem;
-    }
-    .kilim-bar {
-        display: none;
-    }
-    tbody td.kilim-issue-cell {
         flex-wrap: wrap;
+        align-items: stretch;
+        margin-bottom: var(--kilim-space-2);
+        overflow: hidden;
+        background: var(--kilim-surface);
+        border: 1px solid var(--kilim-border);
+        border-radius: var(--kilim-radius-panel);
     }
-    .kilim-issue {
-        flex-basis: 100%;
+    /* The fields asked of a new record, and a row's message, belong to the card above them. */
+    tbody tr.kilim-joined,
+    tbody tr.kilim-extra:has(+ .kilim-message) {
+        margin-bottom: 0;
+        border-bottom: 0;
+        border-bottom-left-radius: 0;
+        border-bottom-right-radius: 0;
     }
-    tbody td input.kilim-input,
-    tbody td .kilim-input {
-        flex: 1;
-        min-width: 0;
+    tbody tr.kilim-extra,
+    tbody tr.kilim-message {
+        border-top: 0;
+        border-top-left-radius: 0;
+        border-top-right-radius: 0;
     }
     th + th,
     td + td {
         border-left: 0;
     }
+    /* A field: its name, then what stands for its value. */
+    tbody td {
+        display: grid;
+        grid-template-columns: 6rem minmax(0, 1fr);
+        align-content: center;
+        align-items: center;
+        column-gap: var(--kilim-space-2);
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
+        padding: var(--kilim-space-1) var(--kilim-space-3);
+        text-align: left;
+        overflow-wrap: anywhere;
+    }
+    tbody td > * {
+        grid-column: 2;
+        min-width: 0;
+    }
+    tbody td > .kilim-cell-label {
+        display: block;
+        grid-column: 1;
+        grid-row: 1;
+        color: var(--kilim-text-weak);
+        font-size: var(--kilim-font-small);
+    }
+    /* The head of a card: the checkbox, the title and the row's actions on one line. */
+    tbody td.kilim-pick,
+    tbody td.kilim-title,
+    tbody td.kilim-actions {
+        order: -1;
+        width: auto;
+        background: var(--kilim-sunk);
+        border-bottom: 1px solid var(--kilim-border);
+    }
+    tbody td.kilim-pick {
+        display: flex;
+        order: -2;
+        align-items: center;
+        padding-right: 0;
+    }
+    tbody td.kilim-title {
+        display: flex;
+        flex: 1 1 0;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--kilim-space-2);
+        font-weight: 600;
+    }
+    tbody td.kilim-title > :not(.kilim-cell-label, .kilim-chip, .kilim-was, .kilim-issue) {
+        flex: 1 1 0;
+    }
+    tbody td.kilim-title > .kilim-cell-label {
+        display: none;
+    }
+    tbody td.kilim-title > .kilim-was,
+    tbody td.kilim-title > .kilim-issue {
+        flex-basis: 100%;
+    }
+    tbody td.kilim-title .kilim-cell {
+        padding: 0;
+        font-weight: 600;
+    }
+    tbody td.kilim-title .kilim-bar,
+    .kilim-bar {
+        display: none;
+    }
+    tbody td.kilim-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: var(--kilim-space-2);
+    }
+    /* The state colour of the card's head wins over the plain head. */
+    tbody tr.kilim-deleted td {
+        background: var(--kilim-madder-soft);
+    }
+    tbody tr.kilim-added td.kilim-actions {
+        order: -2;
+        width: 100%;
+    }
+    /* The state stripe runs down the whole card, not down one of its cells. */
+    tbody tr.kilim-changed > td:first-child,
+    tbody tr.kilim-deleted > td:first-child,
+    tbody tr.kilim-added > td:first-child,
+    tbody tr.kilim-extra > td {
+        box-shadow: none;
+    }
+    tbody tr.kilim-changed,
+    tbody tr.kilim-changed + .kilim-message {
+        border-left: 4px solid var(--kilim-saffron-strong);
+    }
+    tbody tr.kilim-deleted,
+    tbody tr.kilim-deleted + .kilim-message {
+        border-left: 4px solid var(--kilim-madder-strong);
+    }
+    tbody tr.kilim-added,
+    tbody tr.kilim-extra,
+    tbody tr.kilim-added + .kilim-message,
+    tbody tr.kilim-extra + .kilim-message {
+        border-left: 4px solid var(--kilim-green-strong);
+    }
+    /* Names and values line up on the left, numbers too. */
+    tbody td.kilim-number,
+    tbody td.kilim-number .kilim-cell,
+    tbody td.kilim-number .kilim-input {
+        text-align: left;
+    }
+    .kilim-new-title {
+        display: block;
+        flex: 1;
+        font-weight: 600;
+        text-align: left;
+    }
+    .kilim-chip {
+        display: inline-block;
+        flex: none;
+        padding: 0 var(--kilim-space-2);
+        background: var(--kilim-tone);
+        color: var(--kilim-on-tone);
+        border-radius: var(--kilim-radius-pill);
+        font-size: var(--kilim-font-small);
+        font-weight: 600;
+        white-space: nowrap;
+    }
+    tbody td .kilim-input {
+        width: 100%;
+        min-width: 0;
+    }
+    tbody td input.kilim-check {
+        justify-self: start;
+    }
     tbody td.kilim-fill {
         height: auto;
-        padding-left: var(--kilim-space-3);
+        padding: var(--kilim-space-1) var(--kilim-space-3);
     }
     .kilim-fill .kilim-status {
-        flex: 1;
+        border-radius: var(--kilim-radius);
+    }
+    /* The extra fields and a message take the whole line of their row. */
+    tbody tr.kilim-extra > td,
+    tbody tr.kilim-message > td {
+        display: block;
+    }
+    .kilim-extras {
+        display: block;
+    }
+    .kilim-extra-field {
+        padding: var(--kilim-space-1) 0;
+    }
+    .kilim-field {
+        display: grid;
+        grid-template-columns: 6rem minmax(0, 1fr);
+        align-items: center;
+        column-gap: var(--kilim-space-2);
+    }
+    .kilim-extra-field > .kilim-issue {
+        margin-left: calc(6rem + var(--kilim-space-2));
     }
     tfoot td:empty {
         display: none;
     }
-    .kilim-cell-label {
-        display: inline;
-        flex: none;
-        max-width: 40%;
-        color: var(--kilim-text-weak);
-        font-size: var(--kilim-font-small);
-        text-align: left;
+    tfoot td {
+        display: block;
     }
 }
