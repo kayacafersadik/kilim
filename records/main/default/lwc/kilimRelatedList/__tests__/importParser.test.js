@@ -101,6 +101,17 @@ describe('readValue', () => {
     });
 
     it.each([
+        ['ko-KR', '2026. 3. 5.'],
+        ['hu-HU', '2026. 03. 05.'],
+        ['hr-HR', '05. 03. 2026.'],
+        ['lv-LV', '5.03.2026.'],
+        ['bg-BG', '5.03.2026 г.'],
+        ['bg-BG', '5.03.2026']
+    ])('reads a date the way %s writes it, with what it puts after it: %s', (locale, text) => {
+        expect(read('Birthdate', text, locale)).toEqual({ value: '2026-03-05' });
+    });
+
+    it.each([
         ['en-US', '31/12/2026'],
         ['en-US', '2/30/2026'],
         ['en-US', '3/5/26'],

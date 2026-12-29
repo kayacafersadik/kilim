@@ -148,8 +148,14 @@ function readDate(text, locale) {
         timeZone: 'UTC'
     }).formatToParts(new Date(Date.UTC(2000, 10, 22)));
     const order = parts.filter((part) => ['year', 'month', 'day'].includes(part.type)).map((part) => part.type);
-    const separator = parts.find((part) => part.type === 'literal')?.value.replace(/[\s\u200E\u200F]/g, '');
-    const values = separator ? text.split(separator).map((value) => value.trim()) : [];
+    const bare = (literal) => literal.value.replace(/[\s\u200E\u200F]/g, '');
+    const literals = parts.filter((part) => part.type === 'literal');
+    const separator = literals.length ? bare(literals[0]) : '';
+    // Some locales end a date with a dot or a word ("2026. 3. 5.", "5.03.2026 г."); it may be left out.
+    const last = parts.at(-1);
+    const tail = last.type === 'literal' ? bare(last) : '';
+    const body = tail && text.endsWith(tail) ? text.slice(0, -tail.length) : text;
+    const values = separator ? body.split(separator).map((value) => value.trim()) : [];
     if (values.length !== order.length || !values.every((value, index) => (order[index] === 'year' ? /^\d{4}$/ : /^\d{1,2}$/).test(value))) {
         return undefined;
     }
