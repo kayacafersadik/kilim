@@ -390,6 +390,20 @@ describe('c-kilim-related-list: rows in review', () => {
         expect(find(element, '.kilim-unused').textContent).toBe('Not imported: Last Name, Note');
     });
 
+    it('gives an unlisted required field its pasted column back when the heading that took it lets it go', async () => {
+        const element = await wide();
+        await paste(element, 'Last Name\tCode\nKara\tA\nDemir\tB');
+        const codes = () => newRows(element).map((row) => row.Code__c);
+        await act(element, 'sourcechange', { key: 'Email', value: 'Code' });
+        expect(codes()).toEqual([undefined, undefined]);
+        await change(element, 1, 'Code__c', 'Z');
+        await act(element, 'sourcechange', { key: 'Email', value: '' });
+        // What was typed meanwhile stays.
+        expect(codes()).toEqual(['A', 'Z']);
+        expect(marksOf(element, 0).issues).toEqual({});
+        expect(find(element, '.kilim-unused')).toBeNull();
+    });
+
     it('saves the ready rows only, and keeps the others with their reason', async () => {
         const element = await wide();
         await paste(element, MIXED);

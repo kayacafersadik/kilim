@@ -1,7 +1,7 @@
 import { LightningElement, api, wire } from 'lwc';
 import { refreshApex } from '@salesforce/apex';
 import { parseColourRules } from './colourRules';
-import { MOST_ROWS, buildRow, fillable, importText, readValue, sameEmail } from './importParser';
+import { MOST_ROWS, buildRow, fillable, importText, matchColumns, readValue, sameEmail } from './importParser';
 import LOCALE from '@salesforce/i18n/locale';
 import { getRecord, notifyRecordUpdateAvailable } from 'lightning/uiRecordApi';
 import getList from '@salesforce/apex/KilimRelatedListController.getList';
@@ -849,6 +849,19 @@ export default class KilimRelatedList extends LightningElement {
                 Object.assign(values, read.values);
                 Object.assign(issues, read.issues);
             }
+            // An unlisted required field has no heading of its own: its column comes back when it is free again.
+            const required = this.listing.requiredColumns || [];
+            Object.entries(matchColumns(row.source.headings, required, LOCALE)).forEach(([field, at]) => {
+                if (Object.hasOwn(feeds, field) || Object.values(feeds).includes(at)) {
+                    return;
+                }
+                feeds[field] = at;
+                if (blank(values[field])) {
+                    const read = buildRow(row.source.line, required, { [field]: at }, LOCALE);
+                    Object.assign(values, read.values);
+                    Object.assign(issues, read.issues);
+                }
+            });
             return { ...row, values, source: { ...row.source, feeds, issues } };
         });
         this.failures = without(this.failures, ...this.importedRows.map((row) => row.key));

@@ -61,7 +61,7 @@ StageName: Closed Won=green, Closed Lost=madder; IsActive__c: false=stone
 
 Where the list offers **Add row** it also offers **Paste or import**. It opens a box: paste rows copied from a spreadsheet, or drop or choose a `.csv`, `.tsv` or `.txt` file. The first line holds the headings; values are separated by tabs, commas or semicolons and may be quoted. The rows appear in the list as new rows, and nothing is written until **Save**.
 
-- Headings are matched to the columns a new row can fill, by field label or API name, ignoring case. Above each listed column the user can pick another pasted column or **Do not import**. A required field that is not listed is filled by a matching heading and shown under its row; it cannot be re-matched.
+- Headings are matched to the columns a new row can fill, by field label or API name, ignoring case. Above each listed column the user can pick another pasted column or **Do not import**. A required field that is not listed is filled by a matching heading and shown under its row; it cannot be re-matched, and takes its matching pasted column back when a heading that took it lets it go.
 - A lookup column is not filled from the paste; choose it in the row with the record search.
 - Dates are read as `YYYY-MM-DD` or as the user's locale writes them, with a four-digit year; numbers with the locale's separators, without currency or percent signs; checkboxes as `true`/`false`, `yes`/`no` or `1`/`0`; picklists by value or label.
 - A value that cannot be read, or a required value that is missing, is marked in its cell. An email address typed with `(at)`, `[at]`, spaces, or a comma for a dot, offers the corrected address.
