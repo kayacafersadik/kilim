@@ -59,7 +59,7 @@ infoRules:    Type=Customer - Channel: Sold through a partner
 - A rule that cannot be read is left out without a message, and so is a rule naming a field that does not exist or that the user cannot read, whether in its condition or its message. Users with different field access can therefore see different banners.
 - A rules property of over 4,000 characters deploys through the Metadata API. The limit of the App Builder editor itself was not measured.
 - Compound fields such as `BillingAddress` cannot be used; name their parts (`BillingStreet`, `BillingCity`).
-- A placeholder on a lookup to a record that has no name field (a case, for example) or that the user cannot see leaves its rule out.
+- A placeholder on a lookup whose name cannot be read (a case has no name field, some standard lookups give no name, or the user cannot see the record) leaves its rule out.
 - The banner warns; it does not enforce anything.
 
 ## Permissions
