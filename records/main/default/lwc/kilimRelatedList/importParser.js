@@ -62,7 +62,8 @@ function split(text, delimiter) {
 function delimiterOf(text) {
     const counts = { '\t': 0, ',': 0, ';': 0 };
     let quoted = false;
-    for (const char of text) {
+    // Empty lines before the headings say nothing about the delimiter.
+    for (const char of text.replace(/^\s*\n/, '')) {
         if (char === '"') {
             quoted = !quoted;
         } else if (!quoted && char === '\n') {

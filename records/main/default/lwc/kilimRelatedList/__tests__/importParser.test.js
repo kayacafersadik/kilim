@@ -40,6 +40,13 @@ describe('readTable', () => {
         expect(readTable('"x;y",b,c\n1,2,3').headings).toEqual(['x;y', 'b', 'c']);
     });
 
+    it.each(['\nLast Name,Email\nKara,k@x.com', '\r\n  \r\nLast Name;Email\r\nKara;k@x.com', '\n\nLast Name\tEmail\nKara\tk@x.com'])(
+        'finds the delimiter of the heading line after empty lines: %j',
+        (text) => {
+            expect(readTable(text)).toEqual({ headings: ['Last Name', 'Email'], lines: [['Kara', 'k@x.com']] });
+        }
+    );
+
     it.each([
         ['Amount\n1,5\n20,75', ['1,5', '20,75']],
         ['Description\nHello, world', ['Hello, world']],
