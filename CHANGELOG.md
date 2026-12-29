@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.6.0 (not released yet)
+## 0.6.0 — 2026-12-29
 
 - **Kilim Related List**: **Paste or import** adds up to 200 rows from a spreadsheet or a CSV file, with column matching in the headings, fixes in the cells, a duplicate-email warning and a thread per row; nothing is written until Save. Data list, opt-in: column `source` with the `sourcechange` event, mark `issues`, `focusRow`.
 - **Kilim Record Banner**: a record page warning banner driven by `errorRules`, `warningRules` and `infoRules`, with a recipe: `docs/record-banner-recipe.md`.
