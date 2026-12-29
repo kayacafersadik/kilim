@@ -203,13 +203,20 @@ function readNumber(text, locale) {
     return `${sign}${digits}${fraction === undefined ? '' : `.${fraction}`}`;
 }
 
+/** Whether a space follows what already reads as an address: what comes after is other words, not the rest of it. */
+function wordsAfterAddress(text) {
+    const parts = text.trim().split(/\s+/);
+    return parts.some((part, at) => at > 0 && !part.startsWith('.') && EMAIL.test(parts.slice(0, at).join('').replace(/\.+$/, '')));
+}
+
 /** The address that was probably meant, when a usual typing slip is all that is wrong. */
 function correctedEmail(text) {
-    const fixed = text
-        .replace(/\(at\)|\[at\]/gi, '@')
-        .replace(/,/g, '.')
-        // Two addresses keep their two @ and get no offer. The offer shows the whole address before it is taken.
-        .replace(/\s/g, '');
+    const spaced = text.replace(/\(at\)|\[at\]/gi, '@').replace(/,/g, '.');
+    if (wordsAfterAddress(spaced)) {
+        return undefined;
+    }
+    // Two addresses keep their two @ and get no offer. The offer shows the whole address before it is taken.
+    const fixed = spaced.replace(/\s/g, '');
     return fixed !== text && EMAIL.test(fixed) ? fixed : undefined;
 }
 

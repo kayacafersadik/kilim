@@ -199,6 +199,19 @@ describe('readValue', () => {
         );
     });
 
+    it.each(['ada@x.com thanks', 'ada@x.com. Thanks', 'ada@x.com, thanks', 'ada (at) x.com thanks', 'ada @ x.com thanks', 'ada@x.co uk team'])(
+        'offers nothing when words follow an address that is already complete: %s',
+        (text) => {
+            expect(read('Email', text)).toEqual({ value: text, reason: 'email' });
+        }
+    );
+
+    it('still joins what a space split off before a dot or after it inside an address', () => {
+        expect(read('Email', 'ada@example .com').suggestion).toBe('ada@example.com');
+        expect(read('Email', 'ada@example. com').suggestion).toBe('ada@example.com');
+        expect(read('Email', 'ada@mail.example .com').suggestion).toBe('ada@mail.example.com');
+    });
+
     it('compares addresses without regard to case', () => {
         expect(sameEmail('Ada@Example.com ')).toBe('ada@example.com');
         expect(sameEmail(undefined)).toBe('');
