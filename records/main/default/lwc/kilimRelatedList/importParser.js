@@ -188,10 +188,10 @@ function readNumber(text, locale) {
 /** The address that was probably meant, when a usual typing slip is all that is wrong. */
 function correctedEmail(text) {
     const fixed = text
-        .replace(/\s*(\(at\)|\[at\])\s*/gi, '@')
+        .replace(/\(at\)|\[at\]/gi, '@')
         .replace(/,/g, '.')
-        // Only the spaces beside @ and dot: removing all of them would glue a sentence into a wrong address.
-        .replace(/\s*([@.])\s*/g, '$1');
+        // Two addresses keep their two @ and get no offer. The offer shows the whole address before it is taken.
+        .replace(/\s/g, '');
     return fixed !== text && EMAIL.test(fixed) ? fixed : undefined;
 }
 

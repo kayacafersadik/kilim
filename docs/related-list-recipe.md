@@ -64,7 +64,7 @@ Where the list offers **Add row** it also offers **Paste or import**. It opens a
 - Headings are matched to the columns a new row can fill, by field label or API name, ignoring case. Above each listed column the user can pick another pasted column or **Do not import**. A required field that is not listed is filled by a matching heading and shown under its row; it cannot be re-matched.
 - A lookup column is not filled from the paste; choose it in the row with the record search.
 - Dates are read as `YYYY-MM-DD` or as the user's locale writes them, with a four-digit year; numbers with the locale's separators, without currency or percent signs; checkboxes as `true`/`false`, `yes`/`no` or `1`/`0`; picklists by value or label.
-- A value that cannot be read, or a required value that is missing, is marked in its cell. An email address typed with `(at)`, `[at]`, a space beside `@` or a dot, or a comma for a dot, offers the corrected address.
+- A value that cannot be read, or a required value that is missing, is marked in its cell. An email address typed with `(at)`, `[at]`, spaces, or a comma for a dot, offers the corrected address.
 - With an email column listed, a row whose address a child of the record already has (shown or not), or an earlier pasted row has, is marked a duplicate: **Skip this row** removes it, **Add anyway** accepts it. Only records the user can read are compared, on the first listed email column. Without a listed email column there is no duplicate warning.
 - One thread per imported row shows ready, needs a fix or duplicate, and moves to its row.
 - **Save** writes the ready rows only; the others stay in the list. **Cancel**, or leaving the record, discards them.

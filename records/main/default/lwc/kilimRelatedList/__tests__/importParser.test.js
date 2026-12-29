@@ -164,14 +164,17 @@ describe('readValue', () => {
         ['kaan.demir(at)example.com', 'kaan.demir@example.com'],
         ['kaan.demir [AT] example.com', 'kaan.demir@example.com'],
         ['kaan @example.com', 'kaan@example.com'],
-        ['kaan@example,com', 'kaan@example.com']
+        ['kaan@example,com', 'kaan@example.com'],
+        ['kaan.demir@exam ple.com', 'kaan.demir@example.com'],
+        ['kaan demir (at) example . com', 'kaandemir@example.com'],
+        ['kaan@example.c om', 'kaan@example.com']
     ])('offers a corrected address for %s', (text, suggestion) => {
         expect(read('Email', text)).toEqual({ value: text, reason: 'email', suggestion });
     });
 
     it('accepts an address, and offers nothing when it cannot tell what was meant', () => {
         expect(read('Email', 'a.b+c@mail.example.co')).toEqual({ value: 'a.b+c@mail.example.co' });
-        ['kaan', 'kaan at example.com', 'a@x.com, b@y.com', 'a@b', 'a..b@x.com'].forEach((text) =>
+        ['kaan', 'kaan at example.com', 'a@x.com, b@y.com', 'a@x.com b@y.com', 'a@b', 'a..b@x.com'].forEach((text) =>
             expect(read('Email', text)).toEqual({ value: text, reason: 'email' })
         );
     });
