@@ -11,6 +11,10 @@ public with sharing class KilimRelatedListController {
         Schema.DisplayType.URL, Schema.DisplayType.INTEGER, Schema.DisplayType.DOUBLE, Schema.DisplayType.CURRENCY,
         Schema.DisplayType.PERCENT, Schema.DisplayType.DATE, Schema.DisplayType.BOOLEAN, Schema.DisplayType.PICKLIST
     };
+    private static final Set<Schema.DisplayType> TEXTS = new Set<Schema.DisplayType>{
+        Schema.DisplayType.STRING, Schema.DisplayType.TEXTAREA, Schema.DisplayType.EMAIL, Schema.DisplayType.PHONE,
+        Schema.DisplayType.URL
+    };
     private static final Set<Schema.DisplayType> NUMBERS = new Set<Schema.DisplayType>{
         Schema.DisplayType.INTEGER, Schema.DisplayType.LONG, Schema.DisplayType.DOUBLE,
         Schema.DisplayType.CURRENCY, Schema.DisplayType.PERCENT
@@ -44,6 +48,8 @@ public with sharing class KilimRelatedListController {
         @AuraEnabled public Boolean required = false;
         /** An email field; its type stays "text". */
         @AuraEnabled public Boolean email = false;
+        /** The most characters a text field takes; empty for other types. */
+        @AuraEnabled public Integer length;
         /** For a lookup that can be searched: the object it points to and the field that names its records. */
         @AuraEnabled public String target;
         @AuraEnabled public String targetNameField;
@@ -61,6 +67,8 @@ public with sharing class KilimRelatedListController {
         @AuraEnabled public String key;
         @AuraEnabled public Boolean success = false;
         @AuraEnabled public String message;
+        /** The record a duplicate rule matched a refused row with, when the user may see it. */
+        @AuraEnabled public String matchId;
     }
 
     private class BadValueException extends Exception {
@@ -292,8 +300,20 @@ public with sharing class KilimRelatedListController {
         List<String> messages = new List<String>();
         for (Database.Error problem : problems) {
             messages.add(problem.getMessage());
+            if (problem instanceof Database.DuplicateError) {
+                result.matchId = firstMatch(((Database.DuplicateError) problem).getDuplicateResult());
+            }
         }
         result.message = String.join(messages, '; ');
+    }
+
+    private static String firstMatch(Datacloud.DuplicateResult duplicate) {
+        for (Datacloud.MatchResult match : duplicate.getMatchResults()) {
+            for (Datacloud.MatchRecord found : match.getMatchRecords()) {
+                return found.getRecord().Id;
+            }
+        }
+        return null;
     }
 
     private static Schema.DescribeSObjectResult objectNamed(String name) {
@@ -407,6 +427,9 @@ public with sharing class KilimRelatedListController {
         column.createable = field.isCreateable() && hasEditor(field) && field.getName() != lookup;
         column.required = isRequired(field, lookup);
         column.email = field.getType() == Schema.DisplayType.EMAIL;
+        if (TEXTS.contains(field.getType())) {
+            column.length = field.getLength();
+        }
         if (field.getType() == Schema.DisplayType.REFERENCE && canSearch(field)) {
             column.target = field.getReferenceTo()[0].getDescribe().getName();
             column.targetNameField = relatedNameField(field);

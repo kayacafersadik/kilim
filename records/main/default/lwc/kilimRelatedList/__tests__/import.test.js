@@ -30,6 +30,8 @@ jest.mock('@salesforce/label/c.Kilim_ImportTooMany', () => ({ default: 'No more 
 jest.mock('@salesforce/label/c.Kilim_ImportExtraValues', () => ({ default: 'Row {0} has too many values.' }), { virtual: true });
 jest.mock('@salesforce/label/c.Kilim_ImportColumn', () => ({ default: 'Column {0}' }), { virtual: true });
 jest.mock('@salesforce/label/c.Kilim_ImportTooBig', () => ({ default: 'The file is over {0} MB.' }), { virtual: true });
+jest.mock('@salesforce/label/c.Kilim_ImportTooLong', () => ({ default: 'Too long: at most {0} characters' }), { virtual: true });
+jest.mock('@salesforce/label/c.Kilim_DuplicateBlocked', () => ({ default: '{0}: a matching record already exists' }), { virtual: true });
 jest.mock('@salesforce/label/c.Kilim_ImportUse', () => ({ default: 'Use {0}' }), { virtual: true });
 jest.mock('@salesforce/label/c.Kilim_ImportBadCheckbox', () => ({ default: 'Not yes or no: {0}' }), { virtual: true });
 jest.mock('@salesforce/label/c.Kilim_ImportReady', () => ({ default: '{0} ready' }), { virtual: true });
@@ -604,5 +606,40 @@ describe('c-kilim-related-list: duplicates', () => {
         await paste(element, TWO);
         expect(existingEmails).toHaveBeenCalledTimes(2);
         expect(emailIssue(element, 0)).toBeUndefined();
+    });
+});
+
+describe('c-kilim-related-list: limits the org will enforce', () => {
+    afterEach(() => {
+        document.body.innerHTML = '';
+        jest.clearAllMocks();
+    });
+    const SHORT = [{ ...COLUMNS[0], length: 5 }, COLUMNS[1]];
+    const markOf = (element) => table(element).marks[newRows(element)[0].id];
+
+    it('marks a value longer than its field before anything is saved, and lets the fix clear it', async () => {
+        const element = await loaded(listing({ columns: SHORT }));
+        await paste(element, 'Last Name\tEmail\nKaradeniz\tk@example.com');
+        expect(markOf(element).issues.LastName.message).toBe('Too long: at most 5 characters');
+
+        const { id } = newRows(element)[0];
+        table(element).dispatchEvent(new CustomEvent('cellchange', { detail: { key: id, field: 'LastName', value: 'Kara' } }));
+        await flush();
+        expect(markOf(element).issues.LastName).toBeUndefined();
+    });
+
+    it('says what a duplicate rule blocked and offers the matching record', async () => {
+        saveRows.mockImplementation(({ changesJson }) =>
+            Promise.resolve(
+                JSON.parse(changesJson).map(({ key }) => ({ key, success: false, message: 'Duplicate Alert', matchId: '003000000000009' }))
+            )
+        );
+        const element = await loaded();
+        await paste(element, 'Last Name\tEmail\nKara\tk@example.com');
+        button(element, 'c.Kilim_ListSave').click();
+        await settle();
+        const mark = markOf(element);
+        expect(mark.message).toBe('Duplicate Alert: a matching record already exists');
+        expect(mark.actions.map((action) => action.name)).toEqual(['undo', 'openMatch']);
     });
 });

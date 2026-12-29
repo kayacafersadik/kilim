@@ -637,4 +637,25 @@
         <shortDescription>Kilim BannerLess</shortDescription>
         <value>Show less</value>
     </labels>
+    <labels>
+        <fullName>Kilim_ImportTooLong</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ImportTooLong</shortDescription>
+        <value>Too long: at most {0} characters</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_DuplicateBlocked</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim DuplicateBlocked</shortDescription>
+        <value>{0}: a matching record already exists</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_OpenMatch</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim OpenMatch</shortDescription>
+        <value>Open the matching record</value>
+    </labels>
 </CustomLabels>

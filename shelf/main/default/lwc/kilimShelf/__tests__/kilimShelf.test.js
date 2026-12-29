@@ -76,6 +76,7 @@ describe('c-kilim-shelf', () => {
         all(element, 'button.kilim-folder')[1].click();
         await flush();
         expect(titles(element)).toEqual(['Scan']);
+        expect(all(element, 'button.kilim-title').map((n) => n.title)).toEqual(['Scan']);
     });
 
     it('keeps one listed file large, and none when the list is empty', async () => {

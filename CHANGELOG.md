@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+Fixes from a test with worst-case made-up data.
+
+- Kilim Player (record page): a long file name without spaces wraps instead of pushing the size out of a narrow list.
+- Kilim Related List, paste or import: a value longer than its field is marked before Save.
+- Kilim Related List: a row a duplicate rule refuses says so and offers **Open the matching record**.
+- Kilim Shelf: pointing at a tile shows the whole file name.
+
 ## 0.6.0 — 2026-12-29
 
 - **Kilim Related List**: **Paste or import** adds up to 200 rows from a spreadsheet or a CSV file, with column matching in the headings, fixes in the cells, a duplicate-email warning and a thread per row; nothing is written until Save. Data list, opt-in: column `source` with the `sourcechange` event, mark `issues`, `focusRow`.
