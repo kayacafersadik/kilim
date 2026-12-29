@@ -595,4 +595,11 @@
         <shortDescription>Kilim ImportCheckFailed</shortDescription>
         <value>Could not check for duplicates. You can still save.</value>
     </labels>
+    <labels>
+        <fullName>Kilim_ImportExtraValues</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ImportExtraValues</shortDescription>
+        <value>Nothing was added: row {0} has more values than there are headings. Put a value that holds the separator in quotes.</value>
+    </labels>
 </CustomLabels>

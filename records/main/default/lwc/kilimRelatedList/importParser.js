@@ -81,7 +81,9 @@ function delimiterOf(text) {
 }
 
 /**
- * @returns {{headings: string[], lines: string[][]}|{error: 'noRows'|'unreadable'}}
+ * "extra" is the number of the first row that has a value beyond the last heading; such a row is probably shifted.
+ *
+ * @returns {{headings: string[], lines: string[][], extra?: number}|{error: 'noRows'|'unreadable'}}
  */
 export function readTable(raw) {
     const text = String(raw ?? '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
@@ -96,7 +98,12 @@ export function readTable(raw) {
     if (!lines.length) {
         return { error: 'noRows' };
     }
-    return { headings, lines: lines.map((line) => headings.map((unused, index) => line[index] ?? '')) };
+    const extra = lines.findIndex((line) => line.slice(headings.length).some(Boolean)) + 1;
+    return {
+        headings,
+        lines: lines.map((line) => headings.map((unused, index) => line[index] ?? '')),
+        extra: extra || undefined
+    };
 }
 
 /** A lookup needs a record id, which a spreadsheet does not have. */
@@ -240,7 +247,7 @@ export function buildRow(line, columns, feeds, locale) {
 /**
  * Everything a paste or a file needs before rows are made of it. On an error nothing is to be added.
  *
- * @returns {{headings, lines, feeds}|{error: 'noRows'|'unreadable'|'noMatch'|'tooMany'}}
+ * @returns {{headings, lines, feeds}|{error: 'noRows'|'unreadable'|'noMatch'|'tooMany'|'extraValues', row?: number}}
  */
 export function importText(text, { columns, locale, pending }) {
     const table = readTable(text);
@@ -251,5 +258,8 @@ export function importText(text, { columns, locale, pending }) {
         return { error: 'tooMany' };
     }
     const feeds = matchColumns(table.headings, columns, locale);
-    return Object.keys(feeds).length ? { ...table, feeds } : { error: 'noMatch' };
+    if (!Object.keys(feeds).length) {
+        return { error: 'noMatch' };
+    }
+    return table.extra ? { error: 'extraValues', row: table.extra } : { ...table, feeds };
 }

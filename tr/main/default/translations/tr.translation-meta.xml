@@ -573,6 +573,10 @@
         <name>Kilim_ImportUnreadable</name>
     </customLabels>
     <customLabels>
+        <label>Hiçbir satır eklenmedi: {0}. satırda başlık sayısından fazla değer var. İçinde ayırıcı geçen değeri tırnak içine alın.</label>
+        <name>Kilim_ImportExtraValues</name>
+    </customLabels>
+    <customLabels>
         <label>E-posta adresi değil</label>
         <name>Kilim_ImportBadEmail</name>
     </customLabels>

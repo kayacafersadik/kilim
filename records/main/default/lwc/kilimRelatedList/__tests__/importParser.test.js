@@ -203,6 +203,15 @@ describe('importText', () => {
         expect(importText(table(2), { ...options, pending: 199 })).toEqual({ error: 'tooMany' });
     });
 
+    it('adds nothing when a line has more values than there are headings, and says which', () => {
+        expect(importText('Last Name,Note\nKara,x\nAcme, Inc,a@x.com', options)).toEqual({ error: 'extraValues', row: 2 });
+        expect(importText('Last Name\t\nKara\tx\ty', options)).toEqual({ error: 'extraValues', row: 1 });
+    });
+
+    it('takes empty values beyond the headings as nothing', () => {
+        expect(importText('Last Name,Note\nKara,x,,', options).lines).toEqual([['Kara', 'x']]);
+    });
+
     it('passes on why the text cannot be read', () => {
         expect(importText('Last Name', options)).toEqual({ error: 'noRows' });
     });

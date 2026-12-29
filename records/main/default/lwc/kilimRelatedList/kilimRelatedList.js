@@ -35,6 +35,7 @@ import labelImportTooMany from '@salesforce/label/c.Kilim_ImportTooMany';
 import labelImportNoRows from '@salesforce/label/c.Kilim_ImportNoRows';
 import labelImportNoMatch from '@salesforce/label/c.Kilim_ImportNoMatch';
 import labelImportUnreadable from '@salesforce/label/c.Kilim_ImportUnreadable';
+import labelImportExtraValues from '@salesforce/label/c.Kilim_ImportExtraValues';
 import labelImportBadEmail from '@salesforce/label/c.Kilim_ImportBadEmail';
 import labelImportBadNumber from '@salesforce/label/c.Kilim_ImportBadNumber';
 import labelImportBadDate from '@salesforce/label/c.Kilim_ImportBadDate';
@@ -77,7 +78,8 @@ const IMPORT_PROBLEMS = {
     noRows: labelImportNoRows,
     noMatch: labelImportNoMatch,
     unreadable: labelImportUnreadable,
-    tooMany: fill(labelImportTooMany, MOST_ROWS)
+    tooMany: fill(labelImportTooMany, MOST_ROWS),
+    extraValues: labelImportExtraValues
 };
 const VALUE_PROBLEMS = {
     email: labelImportBadEmail,
@@ -721,9 +723,9 @@ export default class KilimRelatedList extends LightningElement {
             return;
         }
         const columns = [...this.listing.columns, ...(this.listing.requiredColumns || [])];
-        const { error, headings, lines, feeds } = importText(text, { columns, locale: LOCALE, pending: this.pending });
+        const { error, row, headings, lines, feeds } = importText(text, { columns, locale: LOCALE, pending: this.pending });
         if (error) {
-            this.importing = { problem: IMPORT_PROBLEMS[error] };
+            this.importing = { problem: fill(IMPORT_PROBLEMS[error], row) };
             return;
         }
         const rows = lines.map((line) => {

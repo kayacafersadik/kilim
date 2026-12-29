@@ -27,6 +27,7 @@ jest.mock(
 );
 jest.mock('@salesforce/i18n/locale', () => ({ default: 'en-US' }), { virtual: true });
 jest.mock('@salesforce/label/c.Kilim_ImportTooMany', () => ({ default: 'No more than {0} rows.' }), { virtual: true });
+jest.mock('@salesforce/label/c.Kilim_ImportExtraValues', () => ({ default: 'Row {0} has too many values.' }), { virtual: true });
 jest.mock('@salesforce/label/c.Kilim_ImportUse', () => ({ default: 'Use {0}' }), { virtual: true });
 jest.mock('@salesforce/label/c.Kilim_ImportBadCheckbox', () => ({ default: 'Not yes or no: {0}' }), { virtual: true });
 jest.mock('@salesforce/label/c.Kilim_ImportReady', () => ({ default: '{0} ready' }), { virtual: true });
@@ -193,6 +194,7 @@ describe('c-kilim-related-list: paste or import', () => {
         ['Last Name', 'c.Kilim_ImportNoRows'],
         ['Surname\nKara', 'c.Kilim_ImportNoMatch'],
         ['Last Name\n"Kara', 'c.Kilim_ImportUnreadable'],
+        ['Last Name,Email\nKara,k@x.com\nAcme, Inc,a@x.com', 'Row 2 has too many values.'],
         [['Last Name', ...Array(201).fill('x')].join('\n'), 'No more than 200 rows.']
     ])('adds nothing and says why: %s', async (text, reason) => {
         const element = await loaded();
