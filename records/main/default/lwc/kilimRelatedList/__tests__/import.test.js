@@ -294,7 +294,7 @@ describe('c-kilim-related-list: rows in review', () => {
             Email: { message: 'c.Kilim_ImportBadEmail', asTyped: false, actions: [{ name: 'use', label: 'Use kaan.demir@example.com' }] },
             Birthdate: { message: 'c.Kilim_ImportBadDate', asTyped: true },
             Score__c: { message: 'c.Kilim_ImportBadNumber', asTyped: true },
-            Active__c: { message: 'Not yes or no: maybe', asTyped: false },
+            Active__c: { message: 'Not yes or no: maybe', asTyped: false, actions: [{ name: 'no', label: 'c.Kilim_ImportLeaveUnchecked' }] },
             Code__c: { message: 'c.Kilim_ImportRequired' }
         });
         expect(newRows(element)[0]).toMatchObject({ Birthdate: '2026-03-05', Score__c: '1200', Active__c: true });
@@ -323,6 +323,16 @@ describe('c-kilim-related-list: rows in review', () => {
         expect(marksOf(element, 1).issues.Email.message).toBe('c.Kilim_ImportBadEmail');
         await change(element, 1, 'Email', null);
         expect(marksOf(element, 1).issues).toEqual({});
+    });
+
+    it('answers no to a checkbox it could not read in one press', async () => {
+        const element = await wide();
+        await paste(element, MIXED);
+        const row = newRows(element)[1].id;
+        expect(marksOf(element, 1).issues.Active__c.actions).toEqual([{ name: 'no', label: 'c.Kilim_ImportLeaveUnchecked' }]);
+        await act(element, 'rowaction', { key: row, name: 'no', field: 'Active__c' });
+        expect(newRows(element)[1].Active__c).toBe(false);
+        expect(marksOf(element, 1).issues.Active__c).toBeUndefined();
     });
 
     it('takes the offered address in one press', async () => {

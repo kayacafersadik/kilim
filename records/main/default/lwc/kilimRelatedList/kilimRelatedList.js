@@ -37,6 +37,7 @@ import labelImportNoMatch from '@salesforce/label/c.Kilim_ImportNoMatch';
 import labelImportUnreadable from '@salesforce/label/c.Kilim_ImportUnreadable';
 import labelImportExtraValues from '@salesforce/label/c.Kilim_ImportExtraValues';
 import labelImportColumn from '@salesforce/label/c.Kilim_ImportColumn';
+import labelImportLeaveUnchecked from '@salesforce/label/c.Kilim_ImportLeaveUnchecked';
 import labelImportBadEmail from '@salesforce/label/c.Kilim_ImportBadEmail';
 import labelImportBadNumber from '@salesforce/label/c.Kilim_ImportBadNumber';
 import labelImportBadDate from '@salesforce/label/c.Kilim_ImportBadDate';
@@ -403,6 +404,9 @@ export default class KilimRelatedList extends LightningElement {
                 }
                 if (suggestion) {
                     issue.actions = [{ name: 'use', label: fill(labelImportUse, suggestion) }];
+                } else if (reason === 'checkbox') {
+                    // The box already looks unchecked, so pressing it would answer yes.
+                    issue.actions = [{ name: 'no', label: labelImportLeaveUnchecked }];
                 } else if (DUPLICATES.includes(reason)) {
                     issue.actions = [
                         { name: 'skip', label: labelImportSkip },
@@ -761,6 +765,8 @@ export default class KilimRelatedList extends LightningElement {
             if (suggestion) {
                 this.change(key, { [field]: suggestion });
             }
+        } else if (name === 'no') {
+            this.change(key, { [field]: false });
         } else if (name === 'skip') {
             this.added = this.added.filter((row) => row.key !== key);
         } else if (name === 'keep') {

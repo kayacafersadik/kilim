@@ -609,4 +609,11 @@
         <shortDescription>Kilim ImportColumn</shortDescription>
         <value>Column {0}</value>
     </labels>
+    <labels>
+        <fullName>Kilim_ImportLeaveUnchecked</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ImportLeaveUnchecked</shortDescription>
+        <value>Leave unchecked</value>
+    </labels>
 </CustomLabels>
