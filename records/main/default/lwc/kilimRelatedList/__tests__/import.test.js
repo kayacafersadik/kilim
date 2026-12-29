@@ -2,6 +2,7 @@ import { createElement } from 'lwc';
 import KilimRelatedList from 'c/kilimRelatedList';
 import getList from '@salesforce/apex/KilimRelatedListController.getList';
 import saveRows from '@salesforce/apex/KilimRelatedListController.saveRows';
+import existingEmails from '@salesforce/apex/KilimRelatedListController.existingEmails';
 
 jest.mock(
     '@salesforce/apex/KilimRelatedListController.getList',
@@ -12,6 +13,9 @@ jest.mock(
     { virtual: true }
 );
 jest.mock('@salesforce/apex/KilimRelatedListController.saveRows', () => ({ default: jest.fn() }), { virtual: true });
+jest.mock('@salesforce/apex/KilimRelatedListController.existingEmails', () => ({ default: jest.fn(() => Promise.resolve([])) }), {
+    virtual: true
+});
 jest.mock('@salesforce/apex', () => ({ refreshApex: jest.fn(() => Promise.resolve()) }), { virtual: true });
 jest.mock(
     'lightning/uiRecordApi',
@@ -26,6 +30,7 @@ jest.mock('@salesforce/label/c.Kilim_ImportTooMany', () => ({ default: 'No more 
 jest.mock('@salesforce/label/c.Kilim_ImportUse', () => ({ default: 'Use {0}' }), { virtual: true });
 jest.mock('@salesforce/label/c.Kilim_ImportBadCheckbox', () => ({ default: 'Not yes or no: {0}' }), { virtual: true });
 jest.mock('@salesforce/label/c.Kilim_ImportReady', () => ({ default: '{0} ready' }), { virtual: true });
+jest.mock('@salesforce/label/c.Kilim_ImportDuplicates', () => ({ default: '{0} duplicate' }), { virtual: true });
 jest.mock('@salesforce/label/c.Kilim_ImportToFix', () => ({ default: '{0} to fix' }), { virtual: true });
 jest.mock('@salesforce/label/c.Kilim_ImportThread', () => ({ default: 'Row {0}: {1}' }), { virtual: true });
 jest.mock('@salesforce/label/c.Kilim_ImportUnused', () => ({ default: 'Not imported: {0}' }), { virtual: true });
@@ -408,5 +413,147 @@ describe('c-kilim-related-list: rows in review', () => {
         await save(element);
         expect(marksOf(element, 0).message).toBe('Refused by a rule');
         expect(threads(element)[0].classList).toContain('kilim-thread-fix');
+    });
+});
+
+const PEOPLE =
+    'Last Name\tEmail\n' +
+    'Kara\tmert.kara@example.com\n' +
+    'Aydin\tElif.Aydin@Example.com\n' +
+    'Again\tMERT.KARA@example.com\n' +
+    'Nobody\t';
+
+describe('c-kilim-related-list: duplicates', () => {
+    beforeEach(() => {
+        existingEmails.mockImplementation(({ emails }) => Promise.resolve(emails.filter((email) => email === 'elif.aydin@example.com')));
+        saveRows.mockImplementation(({ changesJson }) =>
+            Promise.resolve(JSON.parse(changesJson).map(({ key }) => ({ key, id: `id-${key}`, success: true })))
+        );
+    });
+    afterEach(() => {
+        document.body.innerHTML = '';
+        jest.clearAllMocks();
+    });
+    const names = (element) => newRows(element).map((row) => row.LastName);
+    const emailIssue = (element, index) => marksOf(element, index).issues.Email;
+    const sentNames = (call) => JSON.parse(saveRows.mock.calls[call][0].changesJson).map((entry) => entry.values.LastName);
+
+    it('asks once, in lower case, about the addresses of the imported rows', async () => {
+        const element = await loaded();
+        await paste(element, PEOPLE);
+        expect(existingEmails).toHaveBeenCalledTimes(1);
+        expect(existingEmails.mock.calls[0][0]).toEqual({
+            recordId: '001000000000001',
+            childObject: 'Contact',
+            relationshipField: 'AccountId',
+            emailField: 'Email',
+            emails: ['mert.kara@example.com', 'elif.aydin@example.com']
+        });
+    });
+
+    it('marks an address the record already has, and a repeat of an earlier row', async () => {
+        const element = await loaded();
+        await paste(element, PEOPLE);
+        const actions = [
+            { name: 'skip', label: 'c.Kilim_ImportSkip' },
+            { name: 'keep', label: 'c.Kilim_ImportKeep' }
+        ];
+        expect(emailIssue(element, 0)).toBeUndefined();
+        expect(emailIssue(element, 1)).toEqual({ message: 'c.Kilim_ImportDuplicateHere', asTyped: false, actions });
+        expect(emailIssue(element, 2)).toEqual({ message: 'c.Kilim_ImportDuplicateRow', asTyped: false, actions });
+        expect(emailIssue(element, 3)).toBeUndefined();
+        expect(summary(element)).toContain('2 duplicate');
+        expect(threads(element)[1].classList).toContain('kilim-thread-duplicate');
+        expect(threads(element)[1].getAttribute('aria-label')).toBe('Row 2: c.Kilim_ImportStateDuplicate');
+        expect(trail(element)).toEqual(['2 c.Kilim_ListAddedCount']);
+    });
+
+    it('saves no duplicate until it is decided', async () => {
+        const element = await loaded();
+        await paste(element, PEOPLE);
+        await save(element);
+        expect(sentNames(0)).toEqual(['Kara', 'Nobody']);
+        expect(names(element)).toEqual(['Aydin', 'Again']);
+    });
+
+    it('still marks a repeat once the earlier row has been saved', async () => {
+        const element = await loaded();
+        await paste(element, PEOPLE);
+        existingEmails.mockImplementation(({ emails }) => Promise.resolve(emails));
+        await save(element);
+        expect(emailIssue(element, 1).message).toBe('c.Kilim_ImportDuplicateHere');
+    });
+
+    it('skips a row, or adds it anyway', async () => {
+        const element = await loaded();
+        await paste(element, PEOPLE);
+        await act(element, 'rowaction', { key: newRows(element)[1].id, name: 'skip', field: 'Email' });
+        expect(names(element)).toEqual(['Kara', 'Again', 'Nobody']);
+        await act(element, 'rowaction', { key: newRows(element)[1].id, name: 'keep', field: 'Email' });
+        expect(emailIssue(element, 1)).toBeUndefined();
+        await save(element);
+        expect(sentNames(0)).toEqual(['Kara', 'Again', 'Nobody']);
+    });
+
+    it('asks again about a corrected address, and a decision holds for that address only', async () => {
+        const element = await loaded();
+        await paste(element, 'Last Name\tEmail\nDemir\telif.aydin(at)example.com\nAydin\telif.aydin@example.com');
+        expect(emailIssue(element, 0).message).toBe('c.Kilim_ImportBadEmail');
+        await act(element, 'rowaction', { key: newRows(element)[0].id, name: 'use', field: 'Email' });
+        await settle();
+        expect(emailIssue(element, 0).message).toBe('c.Kilim_ImportDuplicateHere');
+        await act(element, 'rowaction', { key: newRows(element)[0].id, name: 'keep', field: 'Email' });
+        expect(emailIssue(element, 0)).toBeUndefined();
+        await change(element, 0, 'Email', 'other@example.com');
+        await change(element, 0, 'Email', 'mert.kara@example.com');
+        await settle();
+        expect(existingEmails.mock.calls.flatMap(([args]) => args.emails)).toEqual([
+            'elif.aydin@example.com',
+            'other@example.com',
+            'mert.kara@example.com'
+        ]);
+    });
+
+    it('does not ask without a listed email column', async () => {
+        const element = await loaded(listing({ columns: [COLUMNS[0]] }));
+        await paste(element, 'Last Name\nKara\nKara');
+        expect(existingEmails).not.toHaveBeenCalled();
+        expect(marksOf(element, 1).issues).toEqual({});
+    });
+
+    it('waits for the answer before it lets a save through', async () => {
+        let answer;
+        existingEmails.mockImplementation(() => new Promise((resolve) => (answer = resolve)));
+        const element = await loaded();
+        await paste(element, TWO);
+        expect(button(element, 'c.Kilim_ListSave').disabled).toBe(true);
+        await save(element);
+        expect(saveRows).not.toHaveBeenCalled();
+        answer([]);
+        await settle();
+        expect(button(element, 'c.Kilim_ListSave').disabled).toBe(false);
+    });
+
+    it('says when the check failed, and does not block saving', async () => {
+        existingEmails.mockImplementation(() => Promise.reject(new Error('nope')));
+        const element = await loaded();
+        await paste(element, TWO);
+        expect(find(element, '.kilim-unchecked').textContent).toBe('c.Kilim_ImportCheckFailed');
+        await save(element);
+        expect(sentNames(0)).toEqual(['Kara', 'Demir']);
+    });
+
+    it('ignores an answer about another record', async () => {
+        let answer;
+        existingEmails.mockImplementationOnce(() => new Promise((resolve) => (answer = resolve)));
+        const element = await loaded();
+        await paste(element, TWO);
+        element.recordId = '001000000000002';
+        getList.emit(listing({ rows: [] }));
+        await flush();
+        answer(['mert.kara@example.com']);
+        await paste(element, TWO);
+        expect(existingEmails).toHaveBeenCalledTimes(2);
+        expect(emailIssue(element, 0)).toBeUndefined();
     });
 });

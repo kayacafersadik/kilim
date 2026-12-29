@@ -1,11 +1,12 @@
 import { LightningElement, api, wire } from 'lwc';
 import { refreshApex } from '@salesforce/apex';
 import { parseColourRules } from './colourRules';
-import { MOST_ROWS, buildRow, fillable, importText, readValue } from './importParser';
+import { MOST_ROWS, buildRow, fillable, importText, readValue, sameEmail } from './importParser';
 import LOCALE from '@salesforce/i18n/locale';
 import { getRecord, notifyRecordUpdateAvailable } from 'lightning/uiRecordApi';
 import getList from '@salesforce/apex/KilimRelatedListController.getList';
 import saveRows from '@salesforce/apex/KilimRelatedListController.saveRows';
+import existingEmails from '@salesforce/apex/KilimRelatedListController.existingEmails';
 import labelNotSetUp from '@salesforce/label/c.Kilim_ListNotSetUp';
 import labelLoading from '@salesforce/label/c.Kilim_ListLoading';
 import labelLoadFailed from '@salesforce/label/c.Kilim_ListLoadFailed';
@@ -49,6 +50,13 @@ import labelImportStateFix from '@salesforce/label/c.Kilim_ImportStateFix';
 import labelImportUnused from '@salesforce/label/c.Kilim_ImportUnused';
 import labelImportSourceFor from '@salesforce/label/c.Kilim_ImportSourceFor';
 import labelImportSkipColumn from '@salesforce/label/c.Kilim_ImportSkipColumn';
+import labelImportDuplicates from '@salesforce/label/c.Kilim_ImportDuplicates';
+import labelImportStateDuplicate from '@salesforce/label/c.Kilim_ImportStateDuplicate';
+import labelImportDuplicateHere from '@salesforce/label/c.Kilim_ImportDuplicateHere';
+import labelImportDuplicateRow from '@salesforce/label/c.Kilim_ImportDuplicateRow';
+import labelImportSkip from '@salesforce/label/c.Kilim_ImportSkip';
+import labelImportKeep from '@salesforce/label/c.Kilim_ImportKeep';
+import labelImportCheckFailed from '@salesforce/label/c.Kilim_ImportCheckFailed';
 
 const fill = (label, value) => label.replace('{0}', () => value);
 const without = (object, ...keys) => Object.fromEntries(Object.entries(object).filter(([name]) => !keys.includes(name)));
@@ -77,9 +85,13 @@ const VALUE_PROBLEMS = {
     date: labelImportBadDate,
     checkbox: labelImportBadCheckbox,
     picklist: labelImportBadPicklist,
-    required: labelImportRequired
+    required: labelImportRequired,
+    existing: labelImportDuplicateHere,
+    repeat: labelImportDuplicateRow
 };
-const THREAD_STATES = { ready: labelImportStateReady, fix: labelImportStateFix };
+// These wait for the user's decision; every other reason waits for a fix.
+const DUPLICATES = ['existing', 'repeat'];
+const THREAD_STATES = { ready: labelImportStateReady, fix: labelImportStateFix, duplicate: labelImportStateDuplicate };
 const blank = (value) => value === undefined || value === null || value === '';
 const TEXT_FILE = /\.(csv|tsv|txt)$/i;
 // Far more than the row limit needs; a bigger file is not read at all.
@@ -99,7 +111,7 @@ const searched = (column) => (column.type === 'reference' ? { ...column, picker:
  */
 export default class KilimRelatedList extends LightningElement {
     labels = { notSetUp: labelNotSetUp, loading: labelLoading, save: labelSave, cancel: labelCancel, saving: labelSaving, add: labelAdd, noChanges: labelNoChanges, close: labelClose,
-        importOpen: labelImportOpen, importPaste: labelImportPaste, importFile: labelImportFile };
+        importOpen: labelImportOpen, importPaste: labelImportPaste, importFile: labelImportFile, checkFailed: labelImportCheckFailed };
 
     @api title;
     /** API name of the child object, such as Contact */
@@ -147,6 +159,15 @@ export default class KilimRelatedList extends LightningElement {
     saving;
     /** { problem }: the open drop area for paste or import */
     importing;
+    /** { address: true }: addresses, in lower case, that a child of this record already has */
+    known = {};
+    /** { address: true }: addresses the org has been asked about; not shown */
+    asked = {};
+    /** How many duplicate checks are still out; Save waits for them. */
+    checking = 0;
+    checkFailed = false;
+    /** Answers that belong to another record are dropped with this. */
+    checks = {};
 
     @api
     get recordId() {
@@ -274,17 +295,104 @@ export default class KilimRelatedList extends LightningElement {
         return names.length ? fill(labelImportUnused, names.join(', ')) : undefined;
     }
 
-    /** What stands in the way of an imported row: what could not be read, and required values still missing. */
-    issuesOf({ values, source }) {
+    /** The listed email field that duplicates are told by; without one there is no warning. */
+    get emailColumn() {
+        return this.listing.columns.find((column) => column.email && column.createable);
+    }
+    /** The address of an imported row, to compare; none while it cannot be read. */
+    addressOf({ values, source }) {
+        const column = this.emailColumn;
+        return column && !source.issues[column.key] ? sameEmail(values[column.key]) : '';
+    }
+    /** { key: 'existing' | 'repeat' }: imported rows that would make a duplicate and are not yet accepted. */
+    get duplicates() {
+        const found = {};
+        const earlier = new Set();
+        [...this.importedRows]
+            .sort((first, second) => first.source.order - second.source.order)
+            .forEach((row) => {
+                const address = this.addressOf(row);
+                if (!address) {
+                    return;
+                }
+                const reason = (this.known[address] && 'existing') || (earlier.has(address) && 'repeat');
+                earlier.add(address);
+                if (reason && row.source.keep !== address) {
+                    found[row.key] = reason;
+                }
+            });
+        return found;
+    }
+
+    /** Asks the org about the addresses it has not been asked about. Nothing is written. */
+    async checkDuplicates() {
+        const addresses = [
+            ...new Set(this.importedRows.map((row) => this.addressOf(row)).filter((address) => address && !this.asked[address]))
+        ];
+        if (!addresses.length) {
+            return;
+        }
+        addresses.forEach((address) => {
+            this.asked[address] = true;
+        });
+        const run = this.checks;
+        this.checking += 1;
+        this.checkFailed = false;
+        try {
+            const found = await existingEmails({
+                recordId: this.recordId,
+                childObject: this.childObject,
+                relationshipField: this.relationshipField,
+                emailField: this.emailColumn.key,
+                emails: addresses
+            });
+            if (this.checks !== run) {
+                return;
+            }
+            this.known = { ...this.known, ...Object.fromEntries(addresses.map((address) => [address, found.includes(address)])) };
+        } catch {
+            if (this.checks !== run) {
+                return;
+            }
+            // Asked again with the next change.
+            addresses.forEach((address) => delete this.asked[address]);
+            this.checkFailed = true;
+        }
+        this.checking -= 1;
+    }
+
+    forgetAddresses() {
+        this.checks = {};
+        this.known = {};
+        this.asked = {};
+        this.checking = 0;
+        this.checkFailed = false;
+    }
+
+    /** What the save created is on the record now, and what it deleted is not: ask again. */
+    recheck(created) {
+        const saved = created.filter((row) => row.source).map((row) => this.addressOf(row)).filter(Boolean);
+        this.known = { ...this.known, ...Object.fromEntries(saved.map((address) => [address, true])) };
+        this.asked = {};
+        this.checkDuplicates();
+    }
+
+    /**
+     * What stands in the way of an imported row: what could not be read, required values still missing, and a
+     * duplicate not yet decided.
+     */
+    issuesOf(row, duplicates = this.duplicates) {
+        const { key, values, source } = row;
         const missing = this.newRowColumns
             .filter((column) => column.required && column.createable && column.type !== 'checkbox' && blank(values[column.key]))
             .map((column) => [column.key, { reason: 'required' }]);
-        return { ...source.issues, ...Object.fromEntries(missing) };
+        const duplicate = duplicates[key] ? { [this.emailColumn.key]: { reason: duplicates[key] } } : {};
+        return { ...source.issues, ...Object.fromEntries(missing), ...duplicate };
     }
     /** As the table shows them: the reason in words, and the correction where one is offered. */
-    shownIssues(row) {
+    shownIssues(row, duplicates) {
         return Object.fromEntries(
-            Object.entries(this.issuesOf(row)).map(([field, { reason, suggestion }]) => {
+            Object.entries(this.issuesOf(row, duplicates)).map(([field, { reason, suggestion }]) => {
                 const issue = { message: fill(VALUE_PROBLEMS[reason], String(row.values[field])) };
                 if (reason !== 'required') {
                     // Only its own words fit a number or date input; what was typed stays in a text input.
@@ -292,18 +400,31 @@ export default class KilimRelatedList extends LightningElement {
                 }
                 if (suggestion) {
                     issue.actions = [{ name: 'use', label: fill(labelImportUse, suggestion) }];
+                } else if (DUPLICATES.includes(reason)) {
+                    issue.actions = [
+                        { name: 'skip', label: labelImportSkip },
+                        { name: 'keep', label: labelImportKeep }
+                    ];
                 }
                 return [field, issue];
             })
         );
     }
-    /** 'ready' or 'fix' */
-    stateOf(row) {
-        return this.failures[row.key] || Object.keys(this.issuesOf(row)).length ? 'fix' : 'ready';
+    /** 'ready', 'fix' or 'duplicate' */
+    stateOf(row, duplicates) {
+        const reasons = Object.values(this.issuesOf(row, duplicates)).map((issue) => issue.reason);
+        if (this.failures[row.key] || reasons.some((reason) => !DUPLICATES.includes(reason))) {
+            return 'fix';
+        }
+        return reasons.length ? 'duplicate' : 'ready';
     }
     /** A row added by hand is the org's to judge; an imported one waits until nothing is marked in it. */
-    isReady(row) {
-        return !row.source || !Object.keys(this.issuesOf(row)).length;
+    isReady(row, duplicates) {
+        return !row.source || !Object.keys(this.issuesOf(row, duplicates)).length;
+    }
+    get readyRows() {
+        const duplicates = this.duplicates;
+        return this.added.filter((row) => this.isReady(row, duplicates));
     }
 
     /** One thread for each pasted row. */
@@ -312,13 +433,16 @@ export default class KilimRelatedList extends LightningElement {
         if (!rows.length) {
             return undefined;
         }
-        const states = rows.map((row) => this.stateOf(row));
+        const duplicates = this.duplicates;
+        const states = rows.map((row) => this.stateOf(row, duplicates));
         const count = (state, label) => {
             const found = states.filter((item) => item === state).length;
             return found ? fill(label, found) : undefined;
         };
         return {
-            count: [count('ready', labelImportReady), count('fix', labelImportToFix)].filter(Boolean).join(' · '),
+            count: [count('ready', labelImportReady), count('fix', labelImportToFix), count('duplicate', labelImportDuplicates)]
+                .filter(Boolean)
+                .join(' · '),
             threads: rows.map((row, index) => ({
                 key: row.key,
                 className: `kilim-thread kilim-thread-${states[index]}`,
@@ -447,7 +571,7 @@ export default class KilimRelatedList extends LightningElement {
         const changed = Object.keys(this.drafts).filter((id) => !this.deletions[id]).length;
         return [
             { key: 'changed', count: changed, label: labelChanged, tone: 'saffron' },
-            { key: 'added', count: this.added.filter((row) => this.isReady(row)).length, label: labelAdded, tone: 'green' },
+            { key: 'added', count: this.readyRows.length, label: labelAdded, tone: 'green' },
             { key: 'deleted', count: Object.keys(this.deletions).length, label: labelDeleted, tone: 'madder' }
         ]
             .filter(({ count }) => count)
@@ -462,7 +586,7 @@ export default class KilimRelatedList extends LightningElement {
     }
     /** Nothing is ready to be written, though something is unsaved. */
     get saveDisabled() {
-        return this.busy || !this.trail.length;
+        return this.busy || this.checking > 0 || !this.trail.length;
     }
     get clean() {
         return !this.dirty;
@@ -475,11 +599,12 @@ export default class KilimRelatedList extends LightningElement {
     }
     get marks() {
         const offersDelete = this.allowDelete && this.listing.canDelete;
+        const duplicates = this.duplicates;
         const added = this.added.map((row) => {
             const { key } = row;
             const mark = { state: 'added', actions: [{ name: 'undo', label: labelUndo }] };
             if (row.source) {
-                mark.issues = this.shownIssues(row);
+                mark.issues = this.shownIssues(row, duplicates);
             }
             if (this.listing.requiredColumns?.length) {
                 mark.extra = this.listing.requiredColumns.map(searched);
@@ -604,10 +729,11 @@ export default class KilimRelatedList extends LightningElement {
         const rows = lines.map((line) => {
             const { values, issues } = buildRow(line, columns, feeds, LOCALE);
             this.addedCount += 1;
-            return { key: `new-${this.addedCount}`, values, source: { headings, line, feeds, issues } };
+            return { key: `new-${this.addedCount}`, values, source: { order: this.addedCount, headings, line, feeds, issues } };
         });
         this.added = [...rows, ...this.added];
         this.importing = undefined;
+        this.checkDuplicates();
     }
 
     handleRowAction(event) {
@@ -631,6 +757,13 @@ export default class KilimRelatedList extends LightningElement {
             if (suggestion) {
                 this.change(key, { [field]: suggestion });
             }
+        } else if (name === 'skip') {
+            this.added = this.added.filter((row) => row.key !== key);
+        } else if (name === 'keep') {
+            // The decision is about this address; another one is asked about again.
+            this.added = this.added.map((row) =>
+                row.key === key ? { ...row, source: { ...row.source, keep: this.addressOf(row) } } : row
+            );
         } else if (name === 'revert') {
             const draft = { ...this.drafts[key] };
             delete draft[field];
@@ -650,6 +783,7 @@ export default class KilimRelatedList extends LightningElement {
         this.failures = without(this.failures, key);
         if (this.added.some((row) => row.key === key)) {
             this.added = this.added.map((row) => (row.key === key ? this.changedRow(row, values) : row));
+            this.checkDuplicates();
             return;
         }
         const original = this.listedRows.find((row) => row.id === key);
@@ -716,6 +850,7 @@ export default class KilimRelatedList extends LightningElement {
             return { ...row, values, source: { ...row.source, feeds, issues } };
         });
         this.failures = without(this.failures, ...this.importedRows.map((row) => row.key));
+        this.checkDuplicates();
     }
 
     handleThread(event) {
@@ -768,13 +903,14 @@ export default class KilimRelatedList extends LightningElement {
         this.deletions = {};
         this.added = [];
         this.importing = undefined;
+        this.forgetAddresses();
         this.failures = {};
         this.saveError = undefined;
         this.overLimit = false;
     }
 
     async handleSave() {
-        if (this.busy || !this.dirty) {
+        if (this.busy || this.checking || !this.dirty) {
             return;
         }
         this.picking = undefined;
@@ -782,7 +918,7 @@ export default class KilimRelatedList extends LightningElement {
         const sent = this.drafts;
         const removals = this.deletions;
         // Imported rows that still have something marked stay where they are.
-        const created = this.added.filter((row) => this.isReady(row));
+        const created = this.readyRows;
         const filled = (values) => Object.fromEntries(Object.entries(values).filter(([, value]) => (value ?? '') !== ''));
         const changes = [
             ...created.map(({ key, values }) => ({ key, values: filled(toValues(values)) })),
@@ -827,7 +963,9 @@ export default class KilimRelatedList extends LightningElement {
                         this.dropSaved(id, sent[id]);
                     }
                 });
+                const done = new Set(succeeded.map((row) => row.key).filter(Boolean));
                 succeeded.filter((row) => row.key).forEach((row) => this.dropCreated(row, created));
+                this.recheck(created.filter((row) => done.has(row.key)));
                 // A deleted record must not be read again.
                 const changed = succeeded.map((row) => row.id).filter((id) => !removals[id]);
                 notifyRecordUpdateAvailable([...changed, this.recordId].map((recordId) => ({ recordId })));

@@ -62,6 +62,7 @@
                 </div>
             </div>
             <p lwc:if={unused} class="kilim-notice kilim-unused">{unused}</p>
+            <p lwc:if={checkFailed} class="kilim-notice kilim-unchecked" role="status">{labels.checkFailed}</p>
             <div class="kilim-body">
                 <c-kilim-data-list
                     columns={columns}
