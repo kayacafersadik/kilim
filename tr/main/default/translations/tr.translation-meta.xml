@@ -676,4 +676,12 @@
         <label>Mükerrer kontrolü yapılamadı. Yine de kaydedebilirsiniz.</label>
         <name>Kilim_ImportCheckFailed</name>
     </customLabels>
+    <customLabels>
+        <label>+{0} tane daha</label>
+        <name>Kilim_BannerMore</name>
+    </customLabels>
+    <customLabels>
+        <label>Daha az göster</label>
+        <name>Kilim_BannerLess</name>
+    </customLabels>
 </Translations>

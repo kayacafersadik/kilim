@@ -1,0 +1,112 @@
+@import 'c/kilimTokens';
+
+:host {
+    display: block;
+}
+/* The one focal idea: the edge is woven from one thread per matching rule, the lead's the widest. */
+.kilim-band {
+    display: flex;
+    overflow: hidden;
+    border: 1px solid var(--kilim-tone-strong);
+    border-radius: var(--kilim-radius-panel);
+    background: var(--kilim-tone);
+    color: var(--kilim-on-tone);
+}
+.kilim-warp {
+    display: flex;
+    flex: none;
+    gap: 3px;
+    max-width: 5rem;
+    overflow: hidden;
+    padding-right: 3px;
+    background: var(--kilim-surface);
+}
+.kilim-warp i {
+    flex: 0 1 0.5rem;
+    width: 0.5rem;
+    min-width: 2px;
+    background: repeating-linear-gradient(
+        135deg,
+        var(--kilim-tone-strong) 0 7px,
+        color-mix(in srgb, var(--kilim-tone-strong) 70%, #000) 7px 10px
+    );
+}
+.kilim-warp i:first-child {
+    flex: none;
+    width: 1.25rem;
+}
+.kilim-body {
+    flex: 1;
+    min-width: 0;
+}
+/* The button drops under the message when the column is narrow. */
+.kilim-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--kilim-space-3);
+    padding: var(--kilim-space-3) var(--kilim-space-4);
+}
+.kilim-lead {
+    display: flex;
+    flex: 1 1 14rem;
+    align-items: center;
+    gap: var(--kilim-space-3);
+    min-width: 0;
+}
+strong {
+    min-width: 0;
+    font-family: var(--kilim-font-head);
+    font-size: var(--kilim-font-value);
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+svg {
+    flex: none;
+    width: 1.75rem;
+    height: 1.75rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+button {
+    min-height: 2rem;
+    padding: 0 var(--kilim-space-3);
+    border: 1px solid currentColor;
+    border-radius: var(--kilim-radius);
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+}
+button:focus-visible {
+    outline: 2px solid var(--kilim-focus);
+    outline-offset: 2px;
+}
+ul {
+    margin: 0;
+    padding: 0;
+    background: var(--kilim-surface);
+    color: var(--kilim-text);
+    list-style: none;
+}
+ul[hidden] {
+    display: none;
+}
+li {
+    display: flex;
+    align-items: center;
+    gap: var(--kilim-space-2);
+    padding: var(--kilim-space-2) var(--kilim-space-4);
+    border-top: 1px solid var(--kilim-border);
+    overflow-wrap: anywhere;
+}
+li svg {
+    width: 1.125rem;
+    height: 1.125rem;
+    color: var(--kilim-on-tone);
+}

@@ -623,4 +623,18 @@
         <shortDescription>Kilim ImportTooBig</shortDescription>
         <value>Nothing was added: the file is larger than {0} MB.</value>
     </labels>
+    <labels>
+        <fullName>Kilim_BannerMore</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim BannerMore</shortDescription>
+        <value>+{0} more</value>
+    </labels>
+    <labels>
+        <fullName>Kilim_BannerLess</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim BannerLess</shortDescription>
+        <value>Show less</value>
+    </labels>
 </CustomLabels>
