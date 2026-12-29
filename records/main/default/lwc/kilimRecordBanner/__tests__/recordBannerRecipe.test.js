@@ -11,10 +11,15 @@ describe('record banner agent recipe', () => {
 
     it('has one row for every record page property of the component, and no other', () => {
         const meta = read('records/main/default/lwc/kilimRecordBanner/kilimRecordBanner.js-meta.xml');
-        const properties = all(meta, /<property name="(\w+)"/g);
+        const properties = all(meta, /<property\b[^>]*?\sname="(\w+)"/g);
         const section = recipe().split('## Properties')[1]?.split('\n## ')[0] || '';
         expect(properties.length).toBeGreaterThan(0);
         expect(all(section, /^\| `(\w+)` \|/gm).sort()).toEqual([...properties].sort());
+    });
+
+    it('says which fields a rule cannot use and what a lookup shows', () => {
+        const limits = recipe().split('## Limits')[1]?.split('\n## ')[0] || '';
+        ['BillingAddress', 'BillingCity', 'lookup'].forEach((word) => expect(limits).toContain(word));
     });
 
     it('states use, contract, rule syntax, limits, permissions, set up and check', () => {

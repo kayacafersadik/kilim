@@ -23,7 +23,19 @@ describe('fieldNames', () => {
                 warning: 'Phone=: No phone for {Name}',
                 info: 'active__c=false: Off; name=Acme: Us'
             })
-        ).toEqual(['Active__c', 'Days_Overdue__c', 'Phone', 'Name']);
+        ).toEqual(['Active__c', 'Days_Overdue__c', 'Phone', 'Name', 'Days_Overdue__r.Name']);
+    });
+
+    it('also asks for the name behind a placeholder that may be a lookup', () => {
+        expect(fieldNames({ info: 'AccountId=: {OwnerId} {Parent__c} {Name}; ReportsToId=x: y' })).toEqual([
+            'AccountId',
+            'OwnerId',
+            'Parent__c',
+            'Name',
+            'ReportsToId',
+            'Owner.Name',
+            'Parent__r.Name'
+        ]);
     });
 
     it('asks for nothing when a rule cannot be read', () => {
@@ -99,6 +111,29 @@ describe('matchRules', () => {
                 info: 'Name=Acme: still shown'
             })
         ).toEqual(['still shown']);
+    });
+
+    it('shows the name of a looked-up record, not its id', () => {
+        const id = '005000000000001AAA';
+        const related = (displayValue, fields) => ({ displayValue, value: { id, fields } });
+        const lookups = {
+            OwnerId: field(id),
+            Owner: related('Ada Lovelace', {}),
+            Parent__c: field(id),
+            Parent__r: related(null, { Name: field('Acme Group') }),
+            CaseId: field(id),
+            Case: related(null, {}),
+            ParentId: field(null),
+            Parent: field(null),
+            Tax_Id: field('12345')
+        };
+        const shownFor = (name) => matchRules({ info: `Tax_Id=12345: [{${name}}]` }, lookups).map((match) => match.message);
+
+        expect(shownFor('ownerid')).toEqual(['[Ada Lovelace]']);
+        expect(shownFor('Parent__c')).toEqual(['[Acme Group]']);
+        expect(shownFor('ParentId')).toEqual(['[]']);
+        // The related record has no name to show: the rule is left out rather than showing an id.
+        expect(shownFor('CaseId')).toEqual([]);
     });
 
     it('shows nothing for no rules or no record fields', () => {

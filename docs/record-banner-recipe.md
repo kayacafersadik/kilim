@@ -50,7 +50,7 @@ infoRules:    Type=Customer - Channel: Sold through a partner
 - `Field` is the API name of a field of the record's own object. No related fields such as `Owner.Name`. Upper and lower case do not matter.
 - `value` is compared exactly with the **stored** value: `true` or `false` for a checkbox, the API value of a picklist (not its translated label), a plain number without thousands separators, `2027-01-14` for a date.
 - An empty value (`Phone=`) matches a blank field.
-- `message` is plain text. `{Field}` shows that field the way Salesforce formats it; a blank field shows nothing.
+- `message` is plain text. `{Field}` shows that field the way Salesforce formats it; a lookup or owner field (`{OwnerId}`, `{Parent__c}`) shows the name of the record it points to; a checkbox shows `true` or `false`; a blank field shows nothing.
 - A value cannot contain `:` or `;`. A message cannot contain `;`, and `{` `}` are only for field names.
 
 ## Limits
@@ -58,6 +58,8 @@ infoRules:    Type=Customer - Channel: Sold through a partner
 - Only equality. For comparisons, date arithmetic or AND/OR, make a formula field (a checkbox such as `Contract_Ending__c`) and match it.
 - A rule that cannot be read is left out without a message, and so is a rule naming a field that does not exist or that the user cannot read, whether in its condition or its message. Users with different field access can therefore see different banners.
 - A rules property of over 4,000 characters deploys through the Metadata API. The limit of the App Builder editor itself was not measured.
+- Compound fields such as `BillingAddress` cannot be used; name their parts (`BillingStreet`, `BillingCity`).
+- A placeholder on a lookup to a record that has no name field (a case, for example) or that the user cannot see leaves its rule out.
 - The banner warns; it does not enforce anything.
 
 ## Permissions

@@ -62,7 +62,14 @@ describe('c-kilim-record-banner', () => {
 
         expect(getRecord.getLastConfig()).toEqual({
             recordId: '001000000000001',
-            optionalFields: ['Account.Overdue__c', 'Account.Days__c', 'Account.Phone', 'Account.Ending__c', 'Account.Type']
+            optionalFields: [
+                'Account.Overdue__c',
+                'Account.Days__c',
+                'Account.Phone',
+                'Account.Ending__c',
+                'Account.Type',
+                'Account.Days__r.Name'
+            ]
         });
     });
 
@@ -151,6 +158,31 @@ describe('c-kilim-record-banner', () => {
 
         expect(q(element, 'button')).toBeNull();
         expect(q(element, 'ul')).toBeNull();
+    });
+
+    it('forgets the previous record and closes the list when the page changes record', async () => {
+        const element = await mount();
+        await emit(record());
+        q(element, 'button').click();
+        await flush();
+
+        element.recordId = '001000000000002';
+        await flush();
+        expect(q(element, '.kilim-band')).toBeNull();
+
+        await emit(record());
+        expect(q(element, 'button').getAttribute('aria-expanded')).toBe('false');
+    });
+
+    it('announces an error that replaces a warning as a new alert', async () => {
+        const element = await mount();
+        await emit(record({ Overdue__c: field(false) }));
+        const status = lead(element);
+
+        await emit(record());
+
+        expect(lead(element)).not.toBe(status);
+        expect(lead(element).getAttribute('role')).toBe('alert');
     });
 
     it('follows the record when it is saved', async () => {

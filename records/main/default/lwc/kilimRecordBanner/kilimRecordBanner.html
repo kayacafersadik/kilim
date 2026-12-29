@@ -8,13 +8,15 @@
             </div>
             <div class="kilim-body">
                 <div class="kilim-top">
-                    <div class="kilim-lead" role={view.role}>
-                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                            <path d={view.lead.icon}></path>
-                        </svg>
-                        <span class="kilim-sr-only">{view.lead.name}: </span>
-                        <strong>{view.lead.message}</strong>
-                    </div>
+                    <template for:each={view.leads} for:item="lead">
+                        <div key={lead.variant} class="kilim-lead" role={view.role}>
+                            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <path d={lead.icon}></path>
+                            </svg>
+                            <span class="kilim-sr-only">{lead.name}: </span>
+                            <strong>{lead.message}</strong>
+                        </div>
+                    </template>
                     <button
                         lwc:if={view.hasRest}
                         type="button"

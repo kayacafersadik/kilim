@@ -29,16 +29,31 @@ function parseRules(text) {
         });
 }
 
-/** The fields the rules of all three properties name, each once. */
+// The relationship a lookup field may be reached by: OwnerId is Owner, Parent__c is Parent__r.
+function relationshipOf(name) {
+    if (/__c$/i.test(name)) {
+        return `${name.slice(0, -1)}r`;
+    }
+    return /.Id$/i.test(name) ? name.slice(0, -2) : undefined;
+}
+
+/**
+ * The fields the rules of all three properties name, each once, then "Relationship.Name" for every placeholder
+ * that may be a lookup. A field that is not a lookup has no such relationship, and the answer leaves it out.
+ */
 export function fieldNames(texts) {
+    const rules = SEVERITIES.flatMap((severity) => parseRules(texts[severity]));
+    const related = rules
+        .flatMap((rule) => rule.fields.slice(1))
+        .map(relationshipOf)
+        .filter(Boolean)
+        .map((relationship) => `${relationship}.Name`);
     const names = new Map();
-    SEVERITIES.flatMap((severity) => parseRules(texts[severity]))
-        .flatMap((rule) => rule.fields)
-        .forEach((name) => {
-            if (!names.has(name.toLowerCase())) {
-                names.set(name.toLowerCase(), name);
-            }
-        });
+    [...rules.flatMap((rule) => rule.fields), ...related].forEach((name) => {
+        if (!names.has(name.toLowerCase())) {
+            names.set(name.toLowerCase(), name);
+        }
+    });
     return [...names.values()];
 }
 
@@ -57,6 +72,18 @@ function shown(field) {
     return date[1] ? formatDateTime(text) : formatDate(text);
 }
 
+// What a placeholder shows. A lookup shows the name of the record it points to, never its id; undefined when that
+// record has no name the user can see.
+function placeholder(name, get) {
+    const field = get(name);
+    const relationship = relationshipOf(name);
+    const related = relationship && get(relationship);
+    if (!related || stored(field) === '') {
+        return shown(field);
+    }
+    return related.displayValue ?? related.value?.fields?.Name?.value ?? undefined;
+}
+
 /**
  * The rules the record matches, as { variant, message }: errors, then warnings, then info, each in rule order.
  * "fields" is record.data.fields of getRecord. A rule that names a field the answer does not hold is left out,
@@ -65,9 +92,21 @@ function shown(field) {
 export function matchRules(texts, fields) {
     const byName = new Map(Object.entries(fields || {}).map(([name, field]) => [name.toLowerCase(), field]));
     const get = (name) => byName.get(name.toLowerCase());
+    const fill = (message) => {
+        let complete = true;
+        const text = message.replace(PLACEHOLDER, (all, name) => {
+            const value = placeholder(name.trim(), get);
+            complete = complete && value !== undefined;
+            return value;
+        });
+        return complete ? text : undefined;
+    };
     return SEVERITIES.flatMap((variant) =>
         parseRules(texts[variant])
             .filter((rule) => rule.fields.every(get) && stored(get(rule.field)) === rule.value)
-            .map((rule) => ({ variant, message: rule.message.replace(PLACEHOLDER, (all, name) => shown(get(name.trim()))) }))
+            .flatMap((rule) => {
+                const message = fill(rule.message);
+                return message === undefined ? [] : [{ variant, message }];
+            })
     );
 }
