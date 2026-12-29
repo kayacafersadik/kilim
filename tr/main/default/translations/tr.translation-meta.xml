@@ -577,6 +577,10 @@
         <name>Kilim_ImportExtraValues</name>
     </customLabels>
     <customLabels>
+        <label>Sütun {0}</label>
+        <name>Kilim_ImportColumn</name>
+    </customLabels>
+    <customLabels>
         <label>E-posta adresi değil</label>
         <name>Kilim_ImportBadEmail</name>
     </customLabels>

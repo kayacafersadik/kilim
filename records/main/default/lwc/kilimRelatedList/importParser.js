@@ -106,6 +106,23 @@ export function readTable(raw) {
     };
 }
 
+/**
+ * One name for each pasted column to choose it by: a repeated heading is numbered, and a column without a heading
+ * is named by its position. A column with neither a heading nor a value has no name.
+ */
+export function columnNames(headings, lines, unnamed) {
+    const taken = new Set();
+    return headings.map((heading, index) => {
+        const base = heading || (lines.some((line) => line[index]) ? unnamed.replace('{0}', () => index + 1) : '');
+        let name = base;
+        for (let count = 2; name && taken.has(name); count += 1) {
+            name = `${base} (${count})`;
+        }
+        taken.add(name);
+        return name;
+    });
+}
+
 /** A lookup needs a record id, which a spreadsheet does not have. */
 export const fillable = (column) => Boolean(column.createable) && column.type !== 'reference';
 

@@ -1,7 +1,7 @@
 import { LightningElement, api, wire } from 'lwc';
 import { refreshApex } from '@salesforce/apex';
 import { parseColourRules } from './colourRules';
-import { MOST_ROWS, buildRow, fillable, importText, matchColumns, readValue, sameEmail } from './importParser';
+import { MOST_ROWS, buildRow, columnNames, fillable, importText, matchColumns, readValue, sameEmail } from './importParser';
 import LOCALE from '@salesforce/i18n/locale';
 import { getRecord, notifyRecordUpdateAvailable } from 'lightning/uiRecordApi';
 import getList from '@salesforce/apex/KilimRelatedListController.getList';
@@ -36,6 +36,7 @@ import labelImportNoRows from '@salesforce/label/c.Kilim_ImportNoRows';
 import labelImportNoMatch from '@salesforce/label/c.Kilim_ImportNoMatch';
 import labelImportUnreadable from '@salesforce/label/c.Kilim_ImportUnreadable';
 import labelImportExtraValues from '@salesforce/label/c.Kilim_ImportExtraValues';
+import labelImportColumn from '@salesforce/label/c.Kilim_ImportColumn';
 import labelImportBadEmail from '@salesforce/label/c.Kilim_ImportBadEmail';
 import labelImportBadNumber from '@salesforce/label/c.Kilim_ImportBadNumber';
 import labelImportBadDate from '@salesforce/label/c.Kilim_ImportBadDate';
@@ -264,10 +265,10 @@ export default class KilimRelatedList extends LightningElement {
     }
     get columns() {
         const rules = parseColourRules(this.colourRules, this.listing.columns.map((column) => column.key));
-        const headings = this.pastedHeadings;
+        const names = this.pastedNames;
         return this.listing.columns.map((column) => {
             const shown = rules[column.key] ? { ...searched(column), tones: rules[column.key] } : searched(column);
-            return headings.length && fillable(column) ? { ...shown, source: this.sourceOf(column, headings) } : shown;
+            return names.length && fillable(column) ? { ...shown, source: this.sourceOf(column, names) } : shown;
         });
     }
 
@@ -279,20 +280,20 @@ export default class KilimRelatedList extends LightningElement {
     get importedRows() {
         return this.added.filter((row) => row.source);
     }
-    get pastedHeadings() {
-        return [...new Set(this.importedRows.flatMap((row) => row.source.headings).filter(Boolean))];
+    get pastedNames() {
+        return [...new Set(this.importedRows.flatMap((row) => row.source.names).filter(Boolean))];
     }
-    sourceOf(column, headings) {
+    sourceOf(column, names) {
         const fed = this.importedRows.find((row) => Object.hasOwn(row.source.feeds, column.key));
         return {
             label: fill(labelImportSourceFor, column.label),
-            value: fed ? fed.source.headings[fed.source.feeds[column.key]] : '',
-            options: [{ label: labelImportSkipColumn, value: '' }, ...headings.map((name) => ({ label: name, value: name }))]
+            value: fed ? fed.source.names[fed.source.feeds[column.key]] : '',
+            options: [{ label: labelImportSkipColumn, value: '' }, ...names.map((name) => ({ label: name, value: name }))]
         };
     }
     get unused() {
-        const names = this.pastedHeadings.filter(
-            (name) => !this.importedRows.some(({ source }) => Object.values(source.feeds).includes(source.headings.indexOf(name)))
+        const names = this.pastedNames.filter(
+            (name) => !this.importedRows.some(({ source }) => Object.values(source.feeds).includes(source.names.indexOf(name)))
         );
         return names.length ? fill(labelImportUnused, names.join(', ')) : undefined;
     }
@@ -728,10 +729,11 @@ export default class KilimRelatedList extends LightningElement {
             this.importing = { problem: fill(IMPORT_PROBLEMS[error], row) };
             return;
         }
+        const names = columnNames(headings, lines, labelImportColumn);
         const rows = lines.map((line) => {
             const { values, issues } = buildRow(line, columns, feeds, LOCALE);
             this.addedCount += 1;
-            return { key: `new-${this.addedCount}`, values, source: { order: this.addedCount, headings, line, feeds, issues } };
+            return { key: `new-${this.addedCount}`, values, source: { order: this.addedCount, headings, names, line, feeds, issues } };
         });
         this.added = [...rows, ...this.added];
         this.importing = undefined;
@@ -830,7 +832,7 @@ export default class KilimRelatedList extends LightningElement {
             return;
         }
         this.added = this.added.map((row) => {
-            const index = value ? row.source?.headings.indexOf(value) : undefined;
+            const index = value ? row.source?.names.indexOf(value) : undefined;
             if (!row.source || index < 0) {
                 return row;
             }

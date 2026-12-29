@@ -602,4 +602,11 @@
         <shortDescription>Kilim ImportExtraValues</shortDescription>
         <value>Nothing was added: row {0} has more values than there are headings. Put a value that holds the separator in quotes.</value>
     </labels>
+    <labels>
+        <fullName>Kilim_ImportColumn</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Kilim ImportColumn</shortDescription>
+        <value>Column {0}</value>
+    </labels>
 </CustomLabels>

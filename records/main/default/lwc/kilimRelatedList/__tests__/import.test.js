@@ -28,6 +28,7 @@ jest.mock(
 jest.mock('@salesforce/i18n/locale', () => ({ default: 'en-US' }), { virtual: true });
 jest.mock('@salesforce/label/c.Kilim_ImportTooMany', () => ({ default: 'No more than {0} rows.' }), { virtual: true });
 jest.mock('@salesforce/label/c.Kilim_ImportExtraValues', () => ({ default: 'Row {0} has too many values.' }), { virtual: true });
+jest.mock('@salesforce/label/c.Kilim_ImportColumn', () => ({ default: 'Column {0}' }), { virtual: true });
 jest.mock('@salesforce/label/c.Kilim_ImportUse', () => ({ default: 'Use {0}' }), { virtual: true });
 jest.mock('@salesforce/label/c.Kilim_ImportBadCheckbox', () => ({ default: 'Not yes or no: {0}' }), { virtual: true });
 jest.mock('@salesforce/label/c.Kilim_ImportReady', () => ({ default: '{0} ready' }), { virtual: true });
@@ -352,6 +353,19 @@ describe('c-kilim-related-list: rows in review', () => {
         const element = await wide();
         await paste(element, MIXED);
         expect(find(element, '.kilim-unused').textContent).toBe('Not imported: Note');
+    });
+
+    it('tells apart repeated headings and names columns without one, and leaves out empty ones', async () => {
+        const element = await wide();
+        await paste(element, 'Last Name\tEmail\tEmail\t\t\nKara\ta@x.com\tb@x.com\tfair\t');
+        expect(find(element, '.kilim-unused').textContent).toBe('Not imported: Email (2), Column 4');
+        const { source } = table(element).columns.find((column) => column.key === 'Email');
+        expect(source.options.map((option) => option.label)).toEqual(['c.Kilim_ImportSkipColumn', 'Last Name', 'Email', 'Email (2)', 'Column 4']);
+        await act(element, 'sourcechange', { key: 'Email', value: 'Email (2)' });
+        expect(newRows(element)[0].Email).toBe('b@x.com');
+        expect(find(element, '.kilim-unused').textContent).toBe('Not imported: Email, Column 4');
+        await act(element, 'sourcechange', { key: 'LastName', value: 'Column 4' });
+        expect(newRows(element)[0].LastName).toBe('fair');
     });
 
     it('offers in each heading the pasted columns, only where a new row can take one', async () => {

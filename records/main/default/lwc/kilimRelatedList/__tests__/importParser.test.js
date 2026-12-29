@@ -1,4 +1,4 @@
-import { MOST_ROWS, readTable, matchColumns, readValue, buildRow, importText, sameEmail } from '../importParser';
+import { MOST_ROWS, readTable, matchColumns, readValue, buildRow, importText, sameEmail, columnNames } from '../importParser';
 
 const COLUMNS = [
     { key: 'LastName', label: 'Last Name', type: 'text', createable: true, required: true },
@@ -71,6 +71,19 @@ describe('readTable', () => {
         expect(readTable('a,b\n"open,1')).toEqual({ error: 'unreadable' });
         expect(readTable('PK\u0003\u0004\u0000\u0000')).toEqual({ error: 'unreadable' });
         expect(readTable('a,b\nAyd�n,2')).toEqual({ error: 'unreadable' });
+    });
+});
+
+describe('columnNames', () => {
+    it('gives every column that can be chosen a name of its own', () => {
+        const lines = [['1', '2', '3', '', '4']];
+        expect(columnNames(['Phone', 'Phone (2)', 'Phone', '', ''], lines, 'Column {0}')).toEqual([
+            'Phone',
+            'Phone (2)',
+            'Phone (3)',
+            '',
+            'Column 5'
+        ]);
     });
 });
 
