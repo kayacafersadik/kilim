@@ -545,6 +545,138 @@
         <name>Kilim_ListTooMany</name>
     </customLabels>
     <customLabels>
+        <label>Yapıştır veya içe aktar</label>
+        <name>Kilim_ImportOpen</name>
+    </customLabels>
+    <customLabels>
+        <label>Başlıklar ilk satırda olacak şekilde e-tablodan satırları yapıştırın</label>
+        <name>Kilim_ImportPaste</name>
+    </customLabels>
+    <customLabels>
+        <label>Ya da bir .csv dosyası bırakın veya seçin</label>
+        <name>Kilim_ImportFile</name>
+    </customLabels>
+    <customLabels>
+        <label>Hiçbir şey eklenmedi: kaydedilmeyi en fazla {0} satır bekleyebilir.</label>
+        <name>Kilim_ImportTooMany</name>
+    </customLabels>
+    <customLabels>
+        <label>Hiçbir şey eklenmedi: bir başlık satırı ve en az bir satır gerekir.</label>
+        <name>Kilim_ImportNoRows</name>
+    </customLabels>
+    <customLabels>
+        <label>Hiçbir şey eklenmedi: hiçbir başlık bu listenin bir sütunuyla eşleşmiyor.</label>
+        <name>Kilim_ImportNoMatch</name>
+    </customLabels>
+    <customLabels>
+        <label>Hiçbir şey eklenmedi: bu, metin tablosu olarak okunamadı.</label>
+        <name>Kilim_ImportUnreadable</name>
+    </customLabels>
+    <customLabels>
+        <label>Hiçbir satır eklenmedi: {0}. satırda başlık sayısından fazla değer var. İçinde ayırıcı geçen değeri tırnak içine alın.</label>
+        <name>Kilim_ImportExtraValues</name>
+    </customLabels>
+    <customLabels>
+        <label>Sütun {0}</label>
+        <name>Kilim_ImportColumn</name>
+    </customLabels>
+    <customLabels>
+        <label>Hiçbir satır eklenmedi: dosya {0} MB sınırından büyük.</label>
+        <name>Kilim_ImportTooBig</name>
+    </customLabels>
+    <customLabels>
+        <label>İşaretsiz bırak</label>
+        <name>Kilim_ImportLeaveUnchecked</name>
+    </customLabels>
+    <customLabels>
+        <label>E-posta adresi değil</label>
+        <name>Kilim_ImportBadEmail</name>
+    </customLabels>
+    <customLabels>
+        <label>Sayı değil</label>
+        <name>Kilim_ImportBadNumber</name>
+    </customLabels>
+    <customLabels>
+        <label>Tarih değil</label>
+        <name>Kilim_ImportBadDate</name>
+    </customLabels>
+    <customLabels>
+        <label>Evet ya da hayır değil: {0}</label>
+        <name>Kilim_ImportBadCheckbox</name>
+    </customLabels>
+    <customLabels>
+        <label>Seçeneklerden biri değil</label>
+        <name>Kilim_ImportBadPicklist</name>
+    </customLabels>
+    <customLabels>
+        <label>Değer gerekli</label>
+        <name>Kilim_ImportRequired</name>
+    </customLabels>
+    <customLabels>
+        <label>{0} kullan</label>
+        <name>Kilim_ImportUse</name>
+    </customLabels>
+    <customLabels>
+        <label>{0} hazır</label>
+        <name>Kilim_ImportReady</name>
+    </customLabels>
+    <customLabels>
+        <label>{0} düzeltilecek</label>
+        <name>Kilim_ImportToFix</name>
+    </customLabels>
+    <customLabels>
+        <label>{0} mükerrer</label>
+        <name>Kilim_ImportDuplicates</name>
+    </customLabels>
+    <customLabels>
+        <label>Satır {0}: {1}</label>
+        <name>Kilim_ImportThread</name>
+    </customLabels>
+    <customLabels>
+        <label>hazır</label>
+        <name>Kilim_ImportStateReady</name>
+    </customLabels>
+    <customLabels>
+        <label>düzeltilmeli</label>
+        <name>Kilim_ImportStateFix</name>
+    </customLabels>
+    <customLabels>
+        <label>mükerrer</label>
+        <name>Kilim_ImportStateDuplicate</name>
+    </customLabels>
+    <customLabels>
+        <label>İçe aktarılmayan: {0}</label>
+        <name>Kilim_ImportUnused</name>
+    </customLabels>
+    <customLabels>
+        <label>{0} için yapıştırılan sütun</label>
+        <name>Kilim_ImportSourceFor</name>
+    </customLabels>
+    <customLabels>
+        <label>İçe aktarılmasın</label>
+        <name>Kilim_ImportSkipColumn</name>
+    </customLabels>
+    <customLabels>
+        <label>Bu kayıtta zaten var</label>
+        <name>Kilim_ImportDuplicateHere</name>
+    </customLabels>
+    <customLabels>
+        <label>Önceki bir satırla aynı</label>
+        <name>Kilim_ImportDuplicateRow</name>
+    </customLabels>
+    <customLabels>
+        <label>Bu satırı atla</label>
+        <name>Kilim_ImportSkip</name>
+    </customLabels>
+    <customLabels>
+        <label>Yine de ekle</label>
+        <name>Kilim_ImportKeep</name>
+    </customLabels>
+    <customLabels>
+        <label>Mükerrer kontrolü yapılamadı. Yine de kaydedebilirsiniz.</label>
+        <name>Kilim_ImportCheckFailed</name>
+    </customLabels>
+    <customLabels>
         <label>+{0} tane daha</label>
         <name>Kilim_BannerMore</name>
     </customLabels>

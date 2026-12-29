@@ -36,6 +36,8 @@ The children of a record on its record page: edit, add and delete rows, see old 
 | Allow add, Allow delete | off by default |
 | Colour rules | optional, such as `StageName: Closed Won=green, Closed Lost=madder` |
 
+Where rows can be added, **Paste or import** takes up to 200 of them from a spreadsheet or a CSV file: headings are matched to the columns, values that cannot be read are marked in their cells, and an email address already on the record is pointed out before a duplicate is made. Nothing is written until **Save**. Lookups are not imported, and `.xlsx` files are not read.
+
 Changed, new and to-be-deleted rows are kept until **Save** or **Cancel**. A row the org refuses (a validation rule, a required value, no access) stays changed and shows the org's message; the other rows are saved. The list reads and saves as the current user, so object, field and record access apply.
 
 ```bash
@@ -151,7 +153,7 @@ Users whose language is Turkish see the screens and error messages in Turkish.
 
 ## Not tried yet
 
-For the editable related list: Turkish on screen, narrow screens, dark mode, the themes, a keyboard-only walk through, and a user who is not an administrator.
+For the editable related list: Turkish on screen, narrow screens, dark mode, the themes, a keyboard-only walk through, and a user who is not an administrator. Paste or import has only been run in Jest and Apex tests: pasting and dropping a file in a real org have not been tried.
 
 - A user who is not a system administrator, in the user interface (checked in Apex tests with `System.runAs` for a Standard User).
 - Phones and dark mode.

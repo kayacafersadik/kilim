@@ -663,3 +663,101 @@ describe('c-kilim-data-list', () => {
         });
     });
 });
+
+describe('c-kilim-data-list: imported values', () => {
+    afterEach(() => {
+        document.body.innerHTML = '';
+    });
+    const columns = [
+        { key: 'name', label: 'Name', type: 'text', editable: true, createable: true },
+        { key: 'amount', label: 'Amount', type: 'number', editable: true, createable: true },
+        { key: 'due', label: 'Due', type: 'date', editable: true, createable: true }
+    ];
+    const rows = [{ id: 'new-1', name: 'Ada', amount: '1,5x', due: 'soon' }];
+    const marks = {
+        'new-1': {
+            state: 'added',
+            issues: {
+                amount: { message: 'Not a number', asTyped: true },
+                due: { message: 'Not a date', asTyped: true },
+                name: { message: 'Check this', actions: [{ name: 'use', label: 'Use Adam' }] }
+            }
+        }
+    };
+    const settle = () => Promise.resolve();
+    const listen = (element, name) => {
+        const details = [];
+        element.addEventListener(name, (event) => details.push(event.detail));
+        return details;
+    };
+
+    it('shows no heading control and no issue unless it is given them', async () => {
+        const element = mount({ columns: COLUMNS });
+        await settle();
+        expect(find(element, 'thead select')).toBeNull();
+        expect(find(element, '.kilim-issue')).toBeNull();
+    });
+
+    it('offers a choice in a heading that has a source, and says what was chosen', async () => {
+        const source = { label: 'Column for Name', value: 'Surname', options: [{ label: 'None', value: '' }, { label: 'Surname', value: 'Surname' }] };
+        const element = mount({ columns: [{ ...columns[0], source }, columns[1]], rows, marks: {} });
+        await settle();
+        const selects = findAll(element, 'thead select');
+        expect(selects).toHaveLength(1);
+        expect(selects[0].getAttribute('aria-label')).toBe('Column for Name');
+        expect([...selects[0].options].map((option) => [option.value, option.selected])).toEqual([
+            ['', false],
+            ['Surname', true]
+        ]);
+        const chosen = listen(element, 'sourcechange');
+        const sorted = header(element, 'name').closest('th').getAttribute('aria-sort');
+        selects[0].value = '';
+        selects[0].dispatchEvent(new CustomEvent('change', { bubbles: true }));
+        expect(chosen).toEqual([{ key: 'name', value: '' }]);
+        expect(header(element, 'name').closest('th').getAttribute('aria-sort')).toBe(sorted);
+    });
+
+    it('marks a cell with its reason, and keeps what was typed where the control could not hold it', async () => {
+        const element = mount({ columns, rows, marks });
+        await settle();
+        expect(findAll(element, '.kilim-issue span').map((node) => node.textContent)).toEqual(['Check this', 'Not a number', 'Not a date']);
+        const amount = find(element, 'input[data-field="amount"]');
+        expect([amount.type, amount.value]).toEqual(['text', '1,5x']);
+        expect(find(element, 'input[data-field="due"]').type).toBe('text');
+        expect(find(element, 'input[data-field="name"]').closest('td').classList).toContain('kilim-issue-cell');
+
+        const changes = listen(element, 'cellchange');
+        amount.value = '1,5';
+        amount.dispatchEvent(new CustomEvent('change'));
+        expect(changes.map((detail) => detail.value)).toEqual(['1,5']);
+    });
+
+    it('fires the action of an issue with its row and field', async () => {
+        const element = mount({ columns, rows, marks });
+        await settle();
+        const actions = listen(element, 'rowaction');
+        find(element, 'button.kilim-fix').click();
+        expect(actions).toEqual([{ key: 'new-1', name: 'use', field: 'name' }]);
+    });
+
+    it('marks a field asked for under a new row', async () => {
+        const extra = [{ key: 'code', label: 'Code', type: 'text', createable: true }];
+        const element = mount({
+            columns: [columns[0]],
+            rows,
+            marks: { 'new-1': { state: 'added', extra, issues: { code: { message: 'Required' } } } }
+        });
+        await settle();
+        expect(find(element, '.kilim-extras .kilim-issue').textContent).toContain('Required');
+    });
+
+    it('brings a row into view and gives it the focus', async () => {
+        const element = mount({ columns, rows: [...rows, { id: 'new-2', name: 'Bora' }], marks: { 'new-2': { state: 'added' } } });
+        await settle();
+        const row = find(element, 'tr[data-key="new-2"]');
+        row.scrollIntoView = jest.fn();
+        element.focusRow('new-2');
+        expect(row.scrollIntoView).toHaveBeenCalledWith({ block: 'center' });
+        expect(element.shadowRoot.activeElement).toBe(row.querySelector('input'));
+    });
+});

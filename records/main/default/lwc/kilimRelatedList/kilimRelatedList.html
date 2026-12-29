@@ -8,7 +8,24 @@
         <template lwc:else>
             <div class="kilim-head">
                 <h2>{heading}</h2>
-                <lightning-button lwc:if={offersAdd} class="kilim-add" label={labels.add} disabled={addDisabled} onclick={handleAdd}></lightning-button>
+                <div lwc:if={offersAdd} class="kilim-head-acts">
+                    <lightning-button class="kilim-import-open" label={labels.importOpen} disabled={addDisabled} onclick={openImport}></lightning-button>
+                    <lightning-button class="kilim-add" label={labels.add} disabled={addDisabled} onclick={handleAdd}></lightning-button>
+                </div>
+            </div>
+            <div lwc:if={importing} class="kilim-import" ondragover={handleDragOver} ondrop={handleDrop}>
+                <label class="kilim-field">
+                    <span>{labels.importPaste}</span>
+                    <textarea class="kilim-paste" rows="3" onpaste={handlePaste} onchange={handlePasteChange}></textarea>
+                </label>
+                <div class="kilim-import-acts">
+                    <label class="kilim-field">
+                        <span>{labels.importFile}</span>
+                        <input type="file" accept=".csv,.tsv,.txt,text/csv" onchange={handleFile} />
+                    </label>
+                    <lightning-button label={labels.close} onclick={closeImport}></lightning-button>
+                </div>
+                <p lwc:if={importing.problem} class="kilim-problem" role="alert">{importing.problem}</p>
             </div>
             <template for:each={notices} for:item="notice">
                 <p key={notice} class="kilim-notice">{notice}</p>
@@ -25,9 +42,27 @@
                 </div>
                 <div lwc:if={dirty} class="kilim-acts">
                     <lightning-button label={labels.cancel} disabled={busy} onclick={discard}></lightning-button>
-                    <lightning-button variant="brand" label={labels.save} disabled={busy} onclick={handleSave}></lightning-button>
+                    <lightning-button variant="brand" label={labels.save} disabled={saveDisabled} onclick={handleSave}></lightning-button>
                 </div>
             </div>
+            <div lwc:if={loom} class="kilim-loom">
+                <p class="kilim-loom-count" role="status">{loom.count}</p>
+                <div class="kilim-threads">
+                    <template for:each={loom.threads} for:item="thread">
+                        <button
+                            key={thread.key}
+                            type="button"
+                            class={thread.className}
+                            title={thread.label}
+                            aria-label={thread.label}
+                            data-key={thread.key}
+                            onclick={handleThread}
+                        ></button>
+                    </template>
+                </div>
+            </div>
+            <p lwc:if={unused} class="kilim-notice kilim-unused">{unused}</p>
+            <p lwc:if={checkFailed} class="kilim-notice kilim-unchecked" role="status">{labels.checkFailed}</p>
             <div class="kilim-body">
                 <c-kilim-data-list
                     columns={columns}
@@ -39,6 +74,7 @@
                     oncellchange={handleCellChange}
                     onrowaction={handleRowAction}
                     oncelledit={handleCellEdit}
+                    onsourcechange={handleSourceChange}
                 ></c-kilim-data-list>
                 <lightning-spinner lwc:if={busy} alternative-text={labels.saving} size="small"></lightning-spinner>
             </div>

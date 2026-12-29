@@ -35,7 +35,8 @@ function valueOf(control, type) {
     if (control.value === '') {
         return null;
     }
-    return type === 'number' ? Number(control.value) : control.value;
+    // A number that could not be read stands in a text input and stays text.
+    return type === 'number' && control.type !== 'text' ? Number(control.value) : control.value;
 }
 
 function format(value, type) {
@@ -59,6 +60,11 @@ function format(value, type) {
  * columns marked "createable", and asks for its "extra" columns in a line under it; they fire "cellchange" too.
  * With editMode "click" a cell shows its value as a button that opens the control; Enter, Escape or leaving the
  * control closes it. Checkboxes and the cells of an "added" row are always open.
+ * A column with "source" { label, value, options: [{ label, value }] } has a choice in its heading that fires
+ * "sourcechange" { key, value }. A mark's "issues" { field: { message, asTyped, actions: [{ name, label }] } } stand under
+ * the cell, their actions firing "rowaction" { key, name, field }; with "asTyped" the cell is a text input, so that a
+ * value its own control could not hold stays in view. focusRow(key) brings a row into view and gives it the focus.
+ *
  * A column with "tones" { value: tone } fills the cells that hold one of those values, editable or not.
  *
  * A column with "picker" has no control of its own: its editable cell is a button that fires "celledit" { key, field,
@@ -232,6 +238,10 @@ export default class KilimDataList extends LightningElement {
             return {
                 key: column.key,
                 label: column.label,
+                source: column.source && {
+                    ...column.source,
+                    options: column.source.options.map((option) => ({ ...option, selected: option.value === column.source.value }))
+                },
                 headerClass: column.type === 'number' ? 'kilim-number' : '',
                 ariaSort: sorted ? (ascending ? 'ascending' : 'descending') : 'none',
                 mark: sorted ? (ascending ? '▲' : '▼') : ''
@@ -280,10 +290,21 @@ export default class KilimDataList extends LightningElement {
             const mark = this.marks?.[key] || {};
             const deleted = mark.state === 'deleted';
             const added = mark.state === 'added';
+            const issueOf = (column) => {
+                const issue = mark.issues?.[column.key];
+                return issue && {
+                    message: issue.message,
+                    asTyped: issue.asTyped,
+                    actions: (issue.actions || []).map((action) => ({ ...action, pickName: `${action.label}, ${name}` }))
+                };
+            };
+            // A value that could not be read is edited as text, which holds anything.
+            const editedAs = (column) => (issueOf(column)?.asTyped ? { ...column, type: 'text', multiline: false } : column);
             const extras = (added ? mark.extra || [] : []).map((column) => {
-                const control = this.controlOf({ ...column, editable: true }, row[column.key], false);
+                const control = this.controlOf({ ...editedAs(column), editable: true }, row[column.key], false);
                 return {
                     ...control,
+                    issue: issueOf(column),
                     key: column.key,
                     label: column.label,
                     required: column.required ? 'true' : null,
@@ -311,7 +332,8 @@ export default class KilimDataList extends LightningElement {
                     const value = row[column.key];
                     // A row marked for deletion is only read.
                     const editable = added ? Boolean(column.createable) : !deleted && column.editable;
-                    const control = this.controlOf({ ...column, editable }, value, isButton);
+                    const control = this.controlOf({ ...editedAs(column), editable }, value, isButton);
+                    const issue = issueOf(column);
                     const hasWas = !deleted && Boolean(mark.was) && Object.hasOwn(mark.was, column.key);
                     const wasText = hasWas ? this.savedText(column, mark.was[column.key]) : undefined;
                     const tone = !isBlank(value) && column.tones && Object.hasOwn(column.tones, value) && column.tones[value];
@@ -326,6 +348,7 @@ export default class KilimDataList extends LightningElement {
                     }
                     return {
                         ...control,
+                        issue,
                         isPlain: !hasControl && !closed && !control.isSearch && !isBadge && !isButton,
                         searchText: control.isSearch ? text || '—' : undefined,
                         searchName: control.isSearch ? this.editName(column, name, text) : null,
@@ -356,7 +379,8 @@ export default class KilimDataList extends LightningElement {
                         cellClass: [
                             column.type === 'number' ? 'kilim-number' : isFill ? 'kilim-fill' : '',
                             hasWas && 'kilim-dirty',
-                            tone && `kilim-toned kilim-tone-${toneOf(tone)}`
+                            tone && `kilim-toned kilim-tone-${toneOf(tone)}`,
+                            issue && 'kilim-issue-cell'
                         ]
                             .filter(Boolean)
                             .join(' ')
@@ -446,6 +470,20 @@ export default class KilimDataList extends LightningElement {
             ?.focus();
     }
 
+    @api
+    focusRow(key) {
+        const row = [...this.template.querySelectorAll('tbody tr[data-key]')].find((node) => node.dataset.key === String(key));
+        row?.scrollIntoView?.({ block: 'center' });
+        row?.querySelector('input, select, textarea, button')?.focus();
+    }
+
+    handleSource(event) {
+        event.stopPropagation();
+        const { key } = event.target.dataset;
+        const column = this.columns.find((candidate) => String(candidate.key) === key);
+        this.dispatchEvent(new CustomEvent('sourcechange', { detail: { key: column.key, value: event.target.value } }));
+    }
+
     handleSearch(event) {
         event.stopPropagation();
         const { key, field } = event.currentTarget.dataset;
@@ -517,7 +555,7 @@ export default class KilimDataList extends LightningElement {
         // The pressed button goes away; keep the keyboard where it was.
         const inCell = ['button.kilim-cell', 'input.kilim-check'];
         this.pendingFocus = field
-            ? { cell: `${key}:${field}`, selectors: inCell }
+            ? { cell: `${key}:${field}`, selectors: [...inCell, 'input.kilim-input', 'select.kilim-input'] }
             : { row: key, selectors: ['button.kilim-action', ...inCell] };
         const pending = this.pendingFocus;
         this.dispatchEvent(new CustomEvent('rowaction', { detail }));
@@ -530,7 +568,7 @@ export default class KilimDataList extends LightningElement {
     }
 
     stopOnPicker(event) {
-        if (event.currentTarget.querySelector('select, input, textarea, button.kilim-was, button.kilim-cell')) {
+        if (event.currentTarget.querySelector('select, input, textarea, button.kilim-was, button.kilim-cell, button.kilim-fix')) {
             event.stopPropagation();
         }
     }

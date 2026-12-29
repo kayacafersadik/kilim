@@ -86,6 +86,8 @@ private class KilimRelatedListControllerTest {
         Map<String, KilimRelatedListController.Column> columns = columnsOf(contacts(CONTACT_FIELDS, 10));
 
         Assert.areEqual('text', columns.get('Email').type, 'email');
+        Assert.isTrue(columns.get('Email').email, 'an email field says so');
+        Assert.isFalse(columns.get('Description').email, 'no other field does');
         Assert.areEqual('date', columns.get('Birthdate').type, 'date');
         Assert.areEqual('picklist', columns.get('LeadSource').type, 'picklist');
         Assert.areEqual('datetime', columns.get('CreatedDate').type, 'datetime');
@@ -573,5 +575,138 @@ private class KilimRelatedListControllerTest {
             Assert.isFalse(result.success, JSON.serialize(values));
         }
         Assert.areEqual(accountId(), contactNamed('Ada').AccountId, 'still a child');
+    }
+
+    private static List<String> known(Id recordId, List<String> addresses) {
+        return KilimRelatedListController.existingEmails(recordId, 'contact', 'accountid', 'email', addresses);
+    }
+
+    /** A user with no access but what the permission set made here grants. */
+    private static User minimumUser(String name, Boolean readsContacts) {
+        User user = new User(
+            ProfileId = [SELECT Id FROM Profile WHERE Name = 'Minimum Access - Salesforce'].Id,
+            LastName = name,
+            Alias = name.left(8),
+            Email = name + '@example.com',
+            Username = name + '.' + System.currentTimeMillis() + '@kilim.example.com',
+            TimeZoneSidKey = 'Europe/Istanbul',
+            LocaleSidKey = 'en_US',
+            LanguageLocaleKey = 'en_US',
+            EmailEncodingKey = 'UTF-8'
+        );
+        System.runAs(new User(Id = UserInfo.getUserId())) {
+            insert user;
+            PermissionSet granted = new PermissionSet(Name = 'Kilim_Test_' + name, Label = 'Kilim test ' + name);
+            insert granted;
+            List<ObjectPermissions> permissions = new List<ObjectPermissions>{
+                new ObjectPermissions(
+                    ParentId = granted.Id, SobjectType = 'Account', PermissionsRead = true,
+                    PermissionsViewAllRecords = true
+                )
+            };
+            if (readsContacts) {
+                permissions.add(new ObjectPermissions(
+                    ParentId = granted.Id, SobjectType = 'Contact', PermissionsRead = true,
+                    PermissionsViewAllRecords = true
+                ));
+            }
+            insert permissions;
+            insert new PermissionSetAssignment(AssigneeId = user.Id, PermissionSetId = granted.Id);
+        }
+        return user;
+    }
+
+    @IsTest
+    static void saysWhichAddressesAChildAlreadyHas() {
+        Id recordId = accountId();
+        update new Contact(Id = contactNamed('Elsewhere').Id, Email = 'far@example.com');
+
+        List<String> found = known(recordId, new List<String>{
+            ' ADA@Example.com ', 'far@example.com', 'new@example.com', 'ada@example.com', '', null
+        });
+
+        Assert.areEqual(new List<String>{ 'ada@example.com' }, found, 'lower case, once, children only');
+        Assert.isTrue(known(recordId, new List<String>()).isEmpty(), 'nothing asked');
+        Assert.isTrue(known(recordId, null).isEmpty(), 'no list');
+    }
+
+    @IsTest
+    static void findsAChildThatTheListDoesNotShow() {
+        Id recordId = accountId();
+        List<Contact> many = new List<Contact>();
+        for (Integer i = 0; i < 200; i++) {
+            many.add(new Contact(LastName = 'Bulk ' + i, AccountId = recordId, Email = 'bulk' + i + '@example.com'));
+        }
+        insert many;
+        List<String> asked = new List<String>();
+        for (Integer i = 0; i < 199; i++) {
+            asked.add('bulk' + i + '@example.com');
+        }
+        asked.add('ada@example.com');
+
+        Assert.isTrue(contacts(new List<String>{ 'LastName' }, 1).truncated, 'not every child is shown');
+        Assert.areEqual(200, known(recordId, asked).size(), 'every child counts');
+    }
+
+    @IsTest
+    static void refusesAnAddressQuestionItCannotAnswer() {
+        Id recordId = accountId();
+        List<String> tooMany = new List<String>();
+        for (Integer i = 0; i < 201; i++) {
+            tooMany.add(i + '@example.com');
+        }
+        for (List<Object> question : new List<List<Object>>{
+            new List<Object>{ 'Contact', 'AccountId', 'LastName', new List<String>{ 'ada@example.com' }, 'could not be read' },
+            new List<Object>{ 'Contact', 'AccountId', 'Email', tooMany, 'could not be read' },
+            new List<Object>{ 'Contact', 'AccountId', 'Nope', new List<String>(), 'Nope' },
+            new List<Object>{ 'Contact', 'AccountId', null, new List<String>(), 'could not be read' },
+            new List<Object>{ 'Contact', 'ReportsToId', 'Email', new List<String>(), 'ReportsToId' },
+            new List<Object>{ 'Nothing__c', 'AccountId', 'Email', new List<String>(), 'Nothing__c' }
+        }) {
+            try {
+                KilimRelatedListController.existingEmails(
+                    recordId, (String) question[0], (String) question[1], (String) question[2], (List<String>) question[3]
+                );
+                Assert.fail('answered: ' + question[2]);
+            } catch (AuraHandledException e) {
+                Assert.isTrue(e.getMessage().contains((String) question[4]), e.getMessage());
+            }
+        }
+    }
+
+    @IsTest
+    static void tellsAUserWithoutAccessNothingAboutAddresses() {
+        Id recordId = accountId();
+        User outsider = minimumUser('outsider', false);
+
+        System.runAs(outsider) {
+            try {
+                known(recordId, new List<String>{ 'ada@example.com' });
+                Assert.fail('told an outsider');
+            } catch (AuraHandledException e) {
+                Assert.isTrue(e.getMessage().contains('not an object'), e.getMessage());
+            }
+        }
+    }
+
+    @IsTest
+    static void comparesOnlyAnEmailFieldTheUserCanRead() {
+        Id recordId = accountId();
+        User partial = minimumUser('partial', true);
+        System.runAs(new User(Id = UserInfo.getUserId())) {
+            insert new FieldPermissions(
+                ParentId = [SELECT Id FROM PermissionSet WHERE Name = 'Kilim_Test_partial'].Id,
+                SobjectType = 'Contact', Field = 'Contact.AccountId', PermissionsRead = true
+            );
+        }
+
+        System.runAs(partial) {
+            try {
+                known(recordId, new List<String>{ 'ada@example.com' });
+                Assert.fail('compared a field the user cannot read');
+            } catch (AuraHandledException e) {
+                Assert.isTrue(e.getMessage().contains('no field called email'), e.getMessage());
+            }
+        }
     }
 }

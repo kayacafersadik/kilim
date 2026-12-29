@@ -261,6 +261,45 @@ tr.kilim-message td {
     background: var(--kilim-madder-soft);
 }
 
+/* A choice over a column's heading. */
+.kilim-source {
+    display: block;
+    max-width: 12rem;
+    margin-bottom: var(--kilim-space-1);
+    padding: 0 var(--kilim-space-1);
+    background: var(--kilim-sunk);
+    color: var(--kilim-text);
+    border: 1px solid var(--kilim-border);
+    border-radius: var(--kilim-radius);
+    font: inherit;
+}
+.kilim-source:focus-visible {
+    outline: 2px solid var(--kilim-focus);
+    outline-offset: 1px;
+}
+/* What is wrong with a value, under it. */
+.kilim-issue {
+    margin-top: var(--kilim-space-1);
+    padding: var(--kilim-space-1) var(--kilim-space-2);
+    background: var(--kilim-madder-soft);
+    color: var(--kilim-madder-ink);
+    border-radius: var(--kilim-radius);
+    font-size: var(--kilim-font-small);
+    text-align: left;
+}
+/* Also inside the fields under a new row, whose spans are otherwise weak. */
+.kilim-issue span,
+.kilim-extras .kilim-issue span {
+    display: block;
+    color: inherit;
+}
+.kilim-fix {
+    margin-right: var(--kilim-space-2);
+    color: var(--kilim-focus);
+    font-weight: 600;
+    text-decoration: underline;
+}
+
 /* Narrow: the headers become a row of sort buttons and each record a block of named values. */
 @media (max-width: 40rem) {
     table,
@@ -319,6 +358,12 @@ tr.kilim-message td {
     }
     .kilim-bar {
         display: none;
+    }
+    tbody td.kilim-issue-cell {
+        flex-wrap: wrap;
+    }
+    .kilim-issue {
+        flex-basis: 100%;
     }
     tbody td input.kilim-input,
     tbody td .kilim-input {

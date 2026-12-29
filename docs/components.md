@@ -270,6 +270,33 @@ handleRowAction(event) {
 - `actions` are buttons at the end of the row; each fires `rowaction` with its `name`.
 - `message` is shown under the row. `extra: [column]` asks, under an added row, for fields the table does not show.
 
+### Values to fix and a choice in a heading
+
+`issues` in a mark says what is wrong with a cell. A column's `source` puts a choice above its heading, such as which column of a file feeds it.
+
+```js
+columns = [
+    {
+        key: 'email',
+        label: 'Email',
+        editable: true,
+        createable: true,
+        source: { label: 'Column for Email', value: '0', options: [{ label: 'Do not import', value: '' }, { label: 'E-mail', value: '0' }] }
+    }
+];
+rows = [{ id: 'new-1', email: 'ada(at)example.com' }];
+marks = {
+    'new-1': {
+        state: 'added',
+        issues: { email: { message: 'Not an email address', asTyped: true, actions: [{ name: 'use', label: 'Use ada@example.com' }] } }
+    }
+};
+```
+
+- `issues: { field: { message, asTyped, actions } }` shows the message and its buttons under the cell. A button fires `rowaction` `{ key, name, field }`. With `asTyped: true` the cell is a text input, so a value its own control could not hold stays in view.
+- Picking from a `source` fires `sourcechange` `{ key, value }`, where `key` is the column's; pass new `columns` and `rows`.
+- `focusRow(key)` scrolls a row into view and gives the focus to its first control.
+
 ## Kanban
 
 Columns of cards, moved by drag and drop or with the arrow buttons. A column's `tone` (a tone, default `indigo`) tints its header.
