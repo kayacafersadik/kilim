@@ -42,6 +42,8 @@ public with sharing class KilimRelatedListController {
         @AuraEnabled public Boolean multiline = false;
         @AuraEnabled public Boolean createable = false;
         @AuraEnabled public Boolean required = false;
+        /** An email field; its type stays "text". */
+        @AuraEnabled public Boolean email = false;
         /** For a lookup that can be searched: the object it points to and the field that names its records. */
         @AuraEnabled public String target;
         @AuraEnabled public String targetNameField;
@@ -222,6 +224,66 @@ public with sharing class KilimRelatedListController {
         return results;
     }
 
+    /**
+     * Which of the addresses already belong to a child of the record, whether or not the list shows that child.
+     * Only children and fields the user can read count.
+     *
+     * @param recordId parent record
+     * @param childObject API name of the child object
+     * @param relationshipField lookup on the child object that points to the parent
+     * @param emailField the email field of the child object to compare
+     * @param emails at most 200 addresses
+     * @return the ones found, in lower case, each once
+     */
+    @AuraEnabled
+    public static List<String> existingEmails(
+        Id recordId, String childObject, String relationshipField, String emailField, List<String> emails
+    ) {
+        Schema.DescribeSObjectResult child = objectNamed(childObject);
+        Map<String, Schema.SObjectField> fields = child.fields.getMap();
+        String lookup = lookupTo(recordId, child, fields, relationshipField);
+        Schema.DescribeFieldResult field = emailFieldOf(child, fields, emailField);
+        if (emails?.size() > MAX_ROWS) {
+            throw error(Label.Kilim_ListBadRequest);
+        }
+        Set<String> asked = new Set<String>();
+        for (String email : emails ?? new List<String>()) {
+            if (String.isNotBlank(email)) {
+                asked.add(email.trim().toLowerCase());
+            }
+        }
+        if (asked.isEmpty()) {
+            return new List<String>();
+        }
+        Set<String> found = new Set<String>();
+        // Grouped, so that many children with one address cannot crowd the others out of the answer.
+        for (SObject address : Database.queryWithBinds(
+            'SELECT ' + field.getName() + ' address FROM ' + child.getName() + ' WHERE ' + lookup +
+                ' = :recordId AND ' + field.getName() + ' IN :asked GROUP BY ' + field.getName(),
+            new Map<String, Object>{ 'recordId' => recordId, 'asked' => asked },
+            AccessLevel.USER_MODE
+        )) {
+            found.add(String.valueOf(address.get('address')).toLowerCase());
+        }
+        return new List<String>(found);
+    }
+
+    private static Schema.DescribeFieldResult emailFieldOf(
+        Schema.DescribeSObjectResult child, Map<String, Schema.SObjectField> fields, String name
+    ) {
+        if (String.isBlank(name)) {
+            throw error(Label.Kilim_ListBadRequest);
+        }
+        Schema.DescribeFieldResult field = fields.get(name.trim())?.getDescribe();
+        if (field == null || !field.isAccessible()) {
+            throw error(String.format(Label.Kilim_ListNoField, new List<String>{ child.getName(), name.trim() }));
+        }
+        if (field.getType() != Schema.DisplayType.EMAIL) {
+            throw error(Label.Kilim_ListBadRequest);
+        }
+        return field;
+    }
+
     private static void report(Result result, Boolean success, List<Database.Error> problems) {
         result.success = success;
         if (success) {
@@ -344,6 +406,7 @@ public with sharing class KilimRelatedListController {
         column.editable = canEdit && field.isUpdateable() && hasEditor(field) && field.getName() != lookup;
         column.createable = field.isCreateable() && hasEditor(field) && field.getName() != lookup;
         column.required = isRequired(field, lookup);
+        column.email = field.getType() == Schema.DisplayType.EMAIL;
         if (field.getType() == Schema.DisplayType.REFERENCE && canSearch(field)) {
             column.target = field.getReferenceTo()[0].getDescribe().getName();
             column.targetNameField = relatedNameField(field);
