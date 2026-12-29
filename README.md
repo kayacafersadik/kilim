@@ -8,7 +8,7 @@ A kilim is a woven rug: separate threads, one piece.
 
 **Site:** <https://kayacafersadik.github.io/kilim/>
 
-**Version 0.5.0.** Tried in a Developer Edition org and a scratch org, with made-up demo data.
+**Version 0.6.0.** Tried in a Developer Edition org and a scratch org, with made-up demo data.
 
 ## Shelf
 
@@ -56,11 +56,15 @@ Limits:
 
 **Upgrading from 0.5.0:** on pages that already have the list, lookups that point to one object become editable. Adding and deleting stay off until you turn them on.
 
+![Pasted rows under review in the related list: one email address to fix and one already on the record](docs/images/related-list-import.png)
+
 Full setup, for an agent or a person: [the related list recipe](docs/related-list-recipe.md).
 
 ## Warning banner
 
 What is urgent on a record, on its record page: the most severe matching condition large, with the record's own values, and the others one click away. Drag **Kilim Record Banner** onto the page and write rules such as `Phone=: No phone number` under Error rules, Warning rules or Info rules. No Apex and no permission set. It warns; it does not block a save.
+
+![The warning banner on an Account record without a phone number](docs/images/record-banner.png)
 
 Full setup, for an agent or a person: [the record banner recipe](docs/record-banner-recipe.md).
 
