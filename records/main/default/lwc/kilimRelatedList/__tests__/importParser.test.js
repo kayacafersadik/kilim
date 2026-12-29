@@ -212,6 +212,10 @@ describe('readValue', () => {
         expect(read('Email', 'ada@mail.example .com').suggestion).toBe('ada@mail.example.com');
     });
 
+    it.each(['john,.doe@x.com', 'a. .b@x.com', 'kaan@example,.com', 'kaan(at)example..com'])('offers no address that would be refused once taken: %s', (text) => {
+        expect(read('Email', text)).toEqual({ value: text, reason: 'email' });
+    });
+
     it('compares addresses without regard to case', () => {
         expect(sameEmail('Ada@Example.com ')).toBe('ada@example.com');
         expect(sameEmail(undefined)).toBe('');

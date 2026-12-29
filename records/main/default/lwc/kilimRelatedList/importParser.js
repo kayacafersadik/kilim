@@ -203,6 +203,9 @@ function readNumber(text, locale) {
     return `${sign}${digits}${fraction === undefined ? '' : `.${fraction}`}`;
 }
 
+/** An address the list accepts, typed or offered. */
+const isEmail = (text) => EMAIL.test(text) && !text.includes('..');
+
 /** Whether a space follows what already reads as an address: what comes after is other words, not the rest of it. */
 function wordsAfterAddress(text) {
     const parts = text.trim().split(/\s+/);
@@ -217,7 +220,7 @@ function correctedEmail(text) {
     }
     // Two addresses keep their two @ and get no offer. The offer shows the whole address before it is taken.
     const fixed = spaced.replace(/\s/g, '');
-    return fixed !== text && EMAIL.test(fixed) ? fixed : undefined;
+    return fixed !== text && isEmail(fixed) ? fixed : undefined;
 }
 
 /**
@@ -233,7 +236,7 @@ export function readValue(column, text, locale) {
     }
     const unread = (reason) => ({ value: typed, reason });
     if (column.email) {
-        if (EMAIL.test(typed) && !typed.includes('..')) {
+        if (isEmail(typed)) {
             return { value: typed };
         }
         const suggestion = correctedEmail(typed);
