@@ -1,0 +1,40 @@
+<template>
+    <template lwc:if={view}>
+        <div class={view.bandClass}>
+            <div class="kilim-warp" aria-hidden="true">
+                <template for:each={view.all} for:item="thread">
+                    <i key={thread.key} class={thread.toneClass}></i>
+                </template>
+            </div>
+            <div class="kilim-body">
+                <div class="kilim-top">
+                    <div class="kilim-lead" role={view.role}>
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <path d={view.lead.icon}></path>
+                        </svg>
+                        <span class="kilim-sr-only">{view.lead.name}: </span>
+                        <strong>{view.lead.message}</strong>
+                    </div>
+                    <button
+                        lwc:if={view.hasRest}
+                        type="button"
+                        aria-controls="rest"
+                        aria-expanded={expanded}
+                        onclick={handleToggle}
+                    >{view.moreLabel}</button>
+                </div>
+                <ul lwc:if={view.hasRest} id="rest" hidden={closed}>
+                    <template for:each={view.rest} for:item="item">
+                        <li key={item.key} class={item.toneClass}>
+                            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <path d={item.icon}></path>
+                            </svg>
+                            <span class="kilim-sr-only">{item.name}: </span>
+                            <span>{item.message}</span>
+                        </li>
+                    </template>
+                </ul>
+            </div>
+        </div>
+    </template>
+</template>

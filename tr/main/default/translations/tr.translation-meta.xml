@@ -544,4 +544,12 @@
         <label>Tek seferde en fazla {0} değişiklik kaydedilebilir.</label>
         <name>Kilim_ListTooMany</name>
     </customLabels>
+    <customLabels>
+        <label>+{0} tane daha</label>
+        <name>Kilim_BannerMore</name>
+    </customLabels>
+    <customLabels>
+        <label>Daha az göster</label>
+        <name>Kilim_BannerLess</name>
+    </customLabels>
 </Translations>
