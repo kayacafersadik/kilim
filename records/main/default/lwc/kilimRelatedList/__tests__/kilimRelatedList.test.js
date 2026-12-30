@@ -393,6 +393,74 @@ describe('c-kilim-related-list', () => {
         });
     });
 
+    describe('keyboard', () => {
+        const creatable = () => listing({ canCreate: true, requiredColumns: [] });
+        const pressed = async (element, key) => {
+            const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+            find(element, 'textarea.kilim-paste').dispatchEvent(event);
+            await flush();
+            return event;
+        };
+        async function open(element) {
+            button(element, 'c.Kilim_ImportOpen').click();
+            await flush();
+        }
+        const watch = (node, name = 'focus') => (node[name] = jest.fn());
+
+        it('closes the paste panel on Escape, keeps the key to itself and goes back to the button that opened it', async () => {
+            const element = await loaded(creatable(), { allowAdd: true });
+            await open(element);
+            const focus = watch(button(element, 'c.Kilim_ImportOpen'));
+            const event = await pressed(element, 'Escape');
+            expect(find(element, 'textarea.kilim-paste')).toBeNull();
+            expect(event.defaultPrevented).toBe(true);
+            expect(focus).toHaveBeenCalled();
+        });
+
+        it('leaves the paste panel open on other keys', async () => {
+            const element = await loaded(creatable(), { allowAdd: true });
+            await open(element);
+            const event = await pressed(element, 'a');
+            expect(find(element, 'textarea.kilim-paste')).not.toBeNull();
+            expect(event.defaultPrevented).toBe(false);
+        });
+
+        it('gives the focus back to Paste or import when the panel is closed', async () => {
+            const element = await loaded(creatable(), { allowAdd: true });
+            await open(element);
+            const focus = watch(button(element, 'c.Kilim_ImportOpen'));
+            button(element, 'c.Kilim_ListClose').click();
+            await flush();
+            expect(focus).toHaveBeenCalled();
+        });
+
+        it('moves the focus into a new row', async () => {
+            const element = await loaded(creatable(), { allowAdd: true });
+            const focusRow = watch(table(element), 'focusRow');
+            button(element, 'c.Kilim_ListAdd').click();
+            await flush();
+            expect(focusRow).toHaveBeenCalledWith('new-1');
+        });
+
+        it('gives the focus to Add row after Cancel', async () => {
+            const element = await loaded(creatable(), { allowAdd: true });
+            await edit(element, 'c1', 'LastName', 'Ece');
+            const focus = watch(button(element, 'c.Kilim_ListAdd'));
+            button(element, 'c.Kilim_ListCancel').click();
+            await flush();
+            expect(focus).toHaveBeenCalled();
+        });
+
+        it('goes to the first cell after Cancel where rows cannot be added', async () => {
+            const element = await loaded();
+            await edit(element, 'c1', 'LastName', 'Ece');
+            const focusCell = watch(table(element), 'focusCell');
+            button(element, 'c.Kilim_ListCancel').click();
+            await flush();
+            expect(focusCell).toHaveBeenCalledWith('c1', 'LastName');
+        });
+    });
+
     describe('adding', () => {
         const creatable = (extra) =>
             listing({
