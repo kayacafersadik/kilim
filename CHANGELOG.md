@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.7.1 — 2026-12-30
 
 - Related list, keyboard: Escape closes the paste or import panel. The focus no longer drops to the top of the page after Close or Cancel, and Add row moves it into the new row.
 
