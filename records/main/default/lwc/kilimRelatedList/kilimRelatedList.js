@@ -535,6 +535,23 @@ export default class KilimRelatedList extends NavigationMixin(LightningElement) 
             this.focusAdd = false;
             this.template.querySelector('lightning-button.kilim-add')?.focus?.();
         }
+        if (this.focusImport) {
+            this.focusImport = false;
+            this.template.querySelector('lightning-button.kilim-import-open')?.focus?.();
+        }
+        if (this.newRow) {
+            const key = this.newRow;
+            this.newRow = undefined;
+            this.template.querySelector('c-kilim-data-list')?.focusRow(key);
+        }
+        if (this.focusFirst) {
+            this.focusFirst = false;
+            const [row] = this.rows;
+            const [column] = this.listing.columns;
+            if (row) {
+                this.template.querySelector('c-kilim-data-list')?.focusCell(row.id, column.key);
+            }
+        }
     }
 
     /** A search that was just created takes the focus only once it says it is ready. */
@@ -670,6 +687,7 @@ export default class KilimRelatedList extends NavigationMixin(LightningElement) 
     handleAdd() {
         this.addedCount += 1;
         this.added = [{ key: `new-${this.addedCount}`, values: {} }, ...this.added];
+        this.newRow = `new-${this.addedCount}`;
     }
 
     openImport() {
@@ -679,6 +697,26 @@ export default class KilimRelatedList extends NavigationMixin(LightningElement) 
 
     closeImport() {
         this.importing = undefined;
+        this.focusImport = true;
+    }
+
+    /** Escape closes the panel only: a modal or a console around the page must not close with it. */
+    handleImportKey(event) {
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            event.stopPropagation();
+            this.closeImport();
+        }
+    }
+
+    /** Cancel takes its own button away, so the focus is given a place to go. */
+    handleCancel() {
+        this.discard();
+        if (this.offersAdd && !this.addDisabled) {
+            this.focusAdd = true;
+        } else {
+            this.focusFirst = true;
+        }
     }
 
     handlePaste(event) {

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Related list, keyboard: Escape closes the paste or import panel. The focus no longer drops to the top of the page after Close or Cancel, and Add row moves it into the new row.
+
 ## 0.7.0 — 2026-12-30
 
 - Kilim Related List and data list: where the region is narrow, each record is a card with its first field as the title, the state of an unsaved record beside it, and a **Sort by** choice. The layout follows the width of the component, not of the screen.

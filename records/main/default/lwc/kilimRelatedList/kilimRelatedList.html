@@ -13,7 +13,7 @@
                     <lightning-button class="kilim-add" label={labels.add} disabled={addDisabled} onclick={handleAdd}></lightning-button>
                 </div>
             </div>
-            <div lwc:if={importing} class="kilim-import" ondragover={handleDragOver} ondrop={handleDrop}>
+            <div lwc:if={importing} class="kilim-import" onkeydown={handleImportKey} ondragover={handleDragOver} ondrop={handleDrop}>
                 <label class="kilim-field">
                     <span>{labels.importPaste}</span>
                     <textarea class="kilim-paste" rows="3" onpaste={handlePaste} onchange={handlePasteChange}></textarea>
@@ -41,7 +41,7 @@
                     </template>
                 </div>
                 <div lwc:if={dirty} class="kilim-acts">
-                    <lightning-button label={labels.cancel} disabled={busy} onclick={discard}></lightning-button>
+                    <lightning-button label={labels.cancel} disabled={busy} onclick={handleCancel}></lightning-button>
                     <lightning-button variant="brand" label={labels.save} disabled={saveDisabled} onclick={handleSave}></lightning-button>
                 </div>
             </div>
